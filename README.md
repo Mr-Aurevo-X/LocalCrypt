@@ -36,9 +36,10 @@ Si `.venv` n’est pas présent ou vient d’un autre OS, le script en recrée u
 
 ### Codage (onglet Convertir)
 
-1. Choisir Morse, Binaire ou Substitution.
+1. Choisir Morse, Binaire, Substitution ou **Substitution+**.
 2. Saisir le texte clair → **Encoder**, ou le texte codé → **Décoder**.
 3. Substitution : éditer la map `A=P;B=+;…`, importer/exporter JSON, QR ou kit.
+4. **Substitution+** (niveau moyen+) : mot-clé long (≥ 8 lettres) → polyalphabétique **autokey**, texte normalisé (sans accents/espaces), groupes de 5. Toujours **pas** un secret militaire — pour ça → AES.
 
 ### Chiffrement (onglet AES)
 

@@ -12,13 +12,16 @@ from typing import Any
 from PIL import ImageTk
 
 from greatuit import __version__
-from greatuit import aes_crypto, binary, morse, substitute
+from greatuit import aes_crypto, binary, morse, poly_subst, substitute
 from greatuit.aes_crypto import AesError
 from greatuit.clipboard_guard import ClipboardGuard
-from greatuit.keys import KeyError_, load_aes_key, load_substitution_key, save_json
+from greatuit.keys import KeyError_, load_aes_key, load_poly_key, load_substitution_key, save_json
+from greatuit.poly_subst import PolySubstError
+from greatuit.poly_subst import key_document as poly_key_document
 from greatuit.qr_share import QrShareError, contains_raw_secret, image_to_key, payload_to_qr_image, save_qr_png
 from greatuit.share_kit import export_share_kit
-from greatuit.substitute import SubstitutionError, key_document
+from greatuit.substitute import SubstitutionError
+from greatuit.substitute import key_document as subst_key_document
 
 IDLE_LOCK_MS = 5 * 60 * 1000
 DEFAULT_SUBST_MAP = {
@@ -59,7 +62,10 @@ class GreatuitApp(tk.Tk):
         self.minsize(800, 520)
 
         self.clipboard_guard = ClipboardGuard(self, delay_ms=30_000)
-        self.subst_doc: dict[str, Any] = key_document("exemple", DEFAULT_SUBST_MAP)
+        self.subst_doc: dict[str, Any] = subst_key_document("exemple", DEFAULT_SUBST_MAP)
+        self.poly_doc: dict[str, Any] = poly_key_document(
+            "renforcee", "MOTCLELONGEXEMPLE"
+        )
         self.aes_doc: dict[str, Any] | None = None
         self._last_activity = time.monotonic()
         self._idle_after: str | None = None
@@ -101,11 +107,11 @@ class GreatuitApp(tk.Tk):
         ttk.Combobox(
             row,
             textvariable=self.convert_mode,
-            values=["Morse", "Binaire", "Substitution"],
+            values=["Morse", "Binaire", "Substitution", "Substitution+"],
             state="readonly",
             width=18,
         ).pack(side=tk.LEFT, padx=6)
-        self.convert_mode.trace_add("write", lambda *_: self._update_subst_panel())
+        self.convert_mode.trace_add("write", lambda *_: self._update_key_panels())
 
         panes = ttk.Panedwindow(f, orient=tk.HORIZONTAL)
         panes.pack(fill=tk.BOTH, expand=True)
@@ -134,14 +140,13 @@ class GreatuitApp(tk.Tk):
             side=tk.LEFT, padx=2
         )
 
-        self.subst_frame = ttk.LabelFrame(f, text="Clé de substitution (codage)", padding=6)
-        self.subst_frame.pack(fill=tk.X, pady=4)
+        self.subst_frame = ttk.LabelFrame(f, text="Clé de substitution (codage simple)", padding=6)
         self.subst_map_var = tk.StringVar()
         self._refresh_subst_map_field()
         ttk.Entry(self.subst_frame, textvariable=self.subst_map_var).pack(fill=tk.X, pady=2)
         ttk.Label(
             self.subst_frame,
-            text="Format : A=P;B=+;C=\"  (un symbole par lettre)",
+            text="Format : A=P;B=+;C=\"  (un symbole par lettre) — faible face à l’analyse",
         ).pack(anchor=tk.W)
         sbtns = ttk.Frame(self.subst_frame)
         sbtns.pack(fill=tk.X, pady=4)
@@ -155,10 +160,47 @@ class GreatuitApp(tk.Tk):
             side=tk.LEFT, padx=2
         )
         ttk.Button(sbtns, text="Importer QR", command=self._import_subst_qr).pack(side=tk.LEFT, padx=2)
-        ttk.Button(sbtns, text="Exporter kit", command=lambda: self._export_kit(self.subst_doc, "cle-subst.greatuit.json")).pack(
+        ttk.Button(
+            sbtns,
+            text="Exporter kit",
+            command=lambda: self._export_kit(self.subst_doc, "cle-subst.greatuit.json"),
+        ).pack(side=tk.LEFT, padx=2)
+
+        self.poly_frame = ttk.LabelFrame(
+            f,
+            text="Substitution+ (polyalphabétique autokey — niveau moyen+)",
+            padding=6,
+        )
+        self.poly_keyword_var = tk.StringVar(value=str(self.poly_doc.get("keyword", "")))
+        ttk.Label(self.poly_frame, text="Mot-clé (min. 8 lettres, plus = mieux) :").pack(anchor=tk.W)
+        ttk.Entry(self.poly_frame, textvariable=self.poly_keyword_var, show="•").pack(fill=tk.X, pady=2)
+        ttk.Label(
+            self.poly_frame,
+            text="Normalise (sans accents/espaces), autokey Vigenère, groupes de 5. "
+            "Pas inviolable — pour un secret réel → AES.",
+            wraplength=900,
+        ).pack(anchor=tk.W)
+        pbtns = ttk.Frame(self.poly_frame)
+        pbtns.pack(fill=tk.X, pady=4)
+        ttk.Button(pbtns, text="Appliquer mot-clé", command=self._apply_poly_keyword).pack(
             side=tk.LEFT, padx=2
         )
-        self._update_subst_panel()
+        ttk.Button(pbtns, text="Importer JSON", command=self._import_poly_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Exporter JSON", command=self._export_poly_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Afficher QR", command=lambda: self._show_qr(self.poly_doc)).pack(
+            side=tk.LEFT, padx=2
+        )
+        ttk.Button(pbtns, text="Sauver QR", command=lambda: self._save_qr(self.poly_doc)).pack(
+            side=tk.LEFT, padx=2
+        )
+        ttk.Button(pbtns, text="Importer QR", command=self._import_poly_qr).pack(side=tk.LEFT, padx=2)
+        ttk.Button(
+            pbtns,
+            text="Exporter kit",
+            command=lambda: self._export_kit(self.poly_doc, "cle-poly.greatuit.json"),
+        ).pack(side=tk.LEFT, padx=2)
+
+        self._update_key_panels()
 
     def _build_aes_tab(self) -> None:
         f = self.tab_aes
@@ -274,11 +316,14 @@ class GreatuitApp(tk.Tk):
             self.clipboard_clear()
             self.clipboard_append(text)
 
-    def _update_subst_panel(self) -> None:
-        if self.convert_mode.get() == "Substitution":
+    def _update_key_panels(self) -> None:
+        mode = self.convert_mode.get()
+        self.subst_frame.pack_forget()
+        self.poly_frame.pack_forget()
+        if mode == "Substitution":
             self.subst_frame.pack(fill=tk.X, pady=4)
-        else:
-            self.subst_frame.pack_forget()
+        elif mode == "Substitution+":
+            self.poly_frame.pack(fill=tk.X, pady=4)
 
     def _refresh_subst_map_field(self) -> None:
         m = self.subst_doc.get("map") or {}
@@ -303,10 +348,23 @@ class GreatuitApp(tk.Tk):
     def _apply_subst_map(self) -> None:
         try:
             mapping = self._parse_map_field()
-            self.subst_doc = key_document(self.subst_doc.get("name") or "cle", mapping)
+            self.subst_doc = subst_key_document(self.subst_doc.get("name") or "cle", mapping)
             self._refresh_subst_map_field()
             self._set_status("Map de substitution appliquée")
         except SubstitutionError as exc:
+            self._err(str(exc))
+
+    def _apply_poly_keyword(self) -> None:
+        try:
+            self.poly_doc = poly_key_document(
+                self.poly_doc.get("name") or "renforcee",
+                self.poly_keyword_var.get(),
+                strip_non_letters=bool(self.poly_doc.get("stripNonLetters", True)),
+                group_size=int(self.poly_doc.get("groupSize", 5)),
+            )
+            self.poly_keyword_var.set(str(self.poly_doc["keyword"]))
+            self._set_status("Mot-clé Substitution+ appliqué")
+        except PolySubstError as exc:
             self._err(str(exc))
 
     # ----- convert -----
@@ -319,9 +377,23 @@ class GreatuitApp(tk.Tk):
                 out = morse.encode(text)
             elif mode == "Binaire":
                 out = binary.encode(text)
+            elif mode == "Substitution+":
+                self.poly_doc = poly_key_document(
+                    self.poly_doc.get("name") or "renforcee",
+                    self.poly_keyword_var.get(),
+                    strip_non_letters=bool(self.poly_doc.get("stripNonLetters", True)),
+                    group_size=int(self.poly_doc.get("groupSize", 5)),
+                )
+                self.poly_keyword_var.set(str(self.poly_doc["keyword"]))
+                out = poly_subst.encode(
+                    text,
+                    self.poly_doc["keyword"],
+                    strip_non_letters=bool(self.poly_doc.get("stripNonLetters", True)),
+                    group_size=int(self.poly_doc.get("groupSize", 5)),
+                )
             else:
                 mapping = self._parse_map_field()
-                self.subst_doc = key_document(self.subst_doc.get("name") or "cle", mapping)
+                self.subst_doc = subst_key_document(self.subst_doc.get("name") or "cle", mapping)
                 out = substitute.encode(
                     text,
                     self.subst_doc["map"],
@@ -330,7 +402,7 @@ class GreatuitApp(tk.Tk):
             self.coded_text.delete("1.0", tk.END)
             self.coded_text.insert("1.0", out)
             self._set_status(f"Encodé ({mode})")
-        except (ValueError, SubstitutionError) as exc:
+        except (ValueError, SubstitutionError, PolySubstError) as exc:
             self._err(str(exc))
 
     def _decode(self) -> None:
@@ -341,9 +413,22 @@ class GreatuitApp(tk.Tk):
                 out = morse.decode(text)
             elif mode == "Binaire":
                 out = binary.decode(text)
+            elif mode == "Substitution+":
+                self.poly_doc = poly_key_document(
+                    self.poly_doc.get("name") or "renforcee",
+                    self.poly_keyword_var.get(),
+                    strip_non_letters=bool(self.poly_doc.get("stripNonLetters", True)),
+                    group_size=int(self.poly_doc.get("groupSize", 5)),
+                )
+                self.poly_keyword_var.set(str(self.poly_doc["keyword"]))
+                out = poly_subst.decode(
+                    text,
+                    self.poly_doc["keyword"],
+                    strip_non_letters=bool(self.poly_doc.get("stripNonLetters", True)),
+                )
             else:
                 mapping = self._parse_map_field()
-                self.subst_doc = key_document(self.subst_doc.get("name") or "cle", mapping)
+                self.subst_doc = subst_key_document(self.subst_doc.get("name") or "cle", mapping)
                 out = substitute.decode(
                     text,
                     self.subst_doc["map"],
@@ -352,7 +437,7 @@ class GreatuitApp(tk.Tk):
             self.plain_text.delete("1.0", tk.END)
             self.plain_text.insert("1.0", out)
             self._set_status(f"Décodé ({mode})")
-        except (ValueError, SubstitutionError) as exc:
+        except (ValueError, SubstitutionError, PolySubstError) as exc:
             self._err(str(exc))
 
     def _import_subst_json(self) -> None:
@@ -392,6 +477,47 @@ class GreatuitApp(tk.Tk):
             self._refresh_subst_map_field()
             self._set_status("Clé substitution importée depuis QR")
         except (QrShareError, KeyError_, SubstitutionError) as exc:
+            self._err(str(exc))
+
+    def _import_poly_json(self) -> None:
+        path = filedialog.askopenfilename(filetypes=[("Clé Greatuit", "*.json"), ("Tous", "*.*")])
+        if not path:
+            return
+        try:
+            self.poly_doc = load_poly_key(Path(path))
+            self.poly_keyword_var.set(str(self.poly_doc.get("keyword", "")))
+            self._set_status(f"Clé Substitution+ importée : {self.poly_doc.get('name')}")
+        except KeyError_ as exc:
+            self._err(str(exc))
+
+    def _export_poly_json(self) -> None:
+        try:
+            self._apply_poly_keyword()
+        except Exception:
+            return
+        if not self.poly_doc.get("keyword"):
+            return
+        path = filedialog.asksaveasfilename(
+            defaultextension=".greatuit.json",
+            filetypes=[("Clé Greatuit", "*.greatuit.json"), ("JSON", "*.json")],
+        )
+        if not path:
+            return
+        save_json(Path(path), self.poly_doc)
+        self._set_status("Clé Substitution+ exportée")
+
+    def _import_poly_qr(self) -> None:
+        path = filedialog.askopenfilename(filetypes=[("Images", "*.png;*.jpg;*.jpeg;*.bmp"), ("Tous", "*.*")])
+        if not path:
+            return
+        try:
+            doc = image_to_key(Path(path))
+            if doc.get("type") != "poly-subst":
+                raise QrShareError("Le QR ne contient pas une clé Substitution+.")
+            self.poly_doc = doc
+            self.poly_keyword_var.set(str(doc.get("keyword", "")))
+            self._set_status("Clé Substitution+ importée depuis QR")
+        except (QrShareError, KeyError_, PolySubstError) as exc:
             self._err(str(exc))
 
     # ----- AES -----

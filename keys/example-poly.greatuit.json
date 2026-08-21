@@ -1,0 +1,9 @@
+{
+  "greatuit": 1,
+  "type": "poly-subst",
+  "name": "exemple-renforcee",
+  "variant": "autokey",
+  "keyword": "MOTCLELONGEXEMPLE",
+  "stripNonLetters": true,
+  "groupSize": 5
+}

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from greatuit.poly_subst import PolySubstError, validate_doc as validate_poly_doc
 from greatuit.substitute import SubstitutionError, validate_map
 
 
@@ -41,6 +42,16 @@ def load_substitution_key(path: Path) -> dict[str, Any]:
     return doc
 
 
+def load_poly_key(path: Path) -> dict[str, Any]:
+    doc = load_json(path)
+    if doc.get("type") != "poly-subst":
+        raise KeyError_("Ce fichier n'est pas une clé Substitution+.")
+    try:
+        return validate_poly_doc(doc)
+    except PolySubstError as exc:
+        raise KeyError_(str(exc)) from exc
+
+
 def load_aes_key(path: Path) -> dict[str, Any]:
     doc = load_json(path)
     if doc.get("type") != "aes-gcm":
@@ -57,6 +68,11 @@ def parse_key_dict(doc: dict[str, Any]) -> dict[str, Any]:
         doc = dict(doc)
         doc["map"] = validate_map(doc.get("map") or {}, case_sensitive=case_sensitive)
         return doc
+    if t == "poly-subst":
+        try:
+            return validate_poly_doc(doc)
+        except PolySubstError as exc:
+            raise KeyError_(str(exc)) from exc
     if t == "aes-gcm":
         return doc
     raise KeyError_(f"Type de clé inconnu : {t!r}")
