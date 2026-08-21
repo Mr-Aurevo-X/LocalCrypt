@@ -10,6 +10,7 @@ build/
 *.localcrypt.enc
 *.greatuit.vault
 *.localcrypt.vault
+keys/.legal-accepted.json
 keys/mes-cles/*
 !keys/mes-cles/.gitkeep
 !keys/mes-cles/LISEZMOI.txt

@@ -13,6 +13,7 @@ from PIL import ImageTk
 
 from localcrypt import APP_NAME, __version__
 from localcrypt import aes_crypto, binary, morse, poly_subst, substitute
+from localcrypt.about_dialog import open_about
 from localcrypt.aes_crypto import AesError
 from localcrypt.clipboard_guard import ClipboardGuard
 from localcrypt.keys import (
@@ -32,7 +33,7 @@ from localcrypt.qr_share import QrShareError, contains_raw_secret, image_to_key,
 from localcrypt.share_kit import export_share_kit
 from localcrypt.substitute import SubstitutionError
 from localcrypt.substitute import key_document as subst_key_document
-from localcrypt.theme import BG, PANEL2, apply_void_glow, style_listbox, style_text_widget
+from localcrypt.theme import apply_void_glow, style_listbox, style_text_widget
 from localcrypt.vault import SecureVault, VaultError, vault_path
 from localcrypt.vault_dialog import prompt_reunlock, run_vault_gate
 
@@ -117,7 +118,10 @@ class LocalCryptApp(tk.Tk):
         status.pack(fill=tk.X)
         self.status_var = tk.StringVar(value="Coffre sécurisé actif")
         ttk.Label(status, textvariable=self.status_var).pack(side=tk.LEFT)
-        ttk.Label(status, text=f"{APP_NAME} · Void Glow · local", style="Status.TLabel").pack(side=tk.RIGHT)
+        ttk.Button(status, text="À propos / dons", command=lambda: open_about(self)).pack(
+            side=tk.RIGHT, padx=(8, 0)
+        )
+        ttk.Label(status, text=f"{APP_NAME} · © Mr-Aurevo-X", style="Status.TLabel").pack(side=tk.RIGHT)
 
     def _build_convert_tab(self) -> None:
         f = self.tab_convert
@@ -1053,8 +1057,13 @@ class LocalCryptApp(tk.Tk):
 
 
 def main() -> None:
+    from localcrypt.about_dialog import run_legal_gate
+
     bootstrap = tk.Tk()
     bootstrap.withdraw()
+    if not run_legal_gate(bootstrap):
+        bootstrap.destroy()
+        return
     vault = SecureVault()
     if not run_vault_gate(bootstrap, vault):
         bootstrap.destroy()

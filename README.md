@@ -1,6 +1,7 @@
 # LocalCrypt
 
-Application **bureau** 100 % locale (Windows et Linux) — thème **Void Glow**.
+Application **bureau** 100 % locale (Windows et Linux) — thème **Void Glow**.  
+© 2026 Mr-Aurevo-X · Licence **PolyForm Noncommercial 1.0.0** (`LICENSE`).
 
 - **Coder / décoder** : Morse, binaire UTF-8, substitution, Substitution+ (autokey)
 - **Chiffrer / déchiffrer** : AES-256-GCM (Argon2id ou clé raw) — texte et fichiers
@@ -10,6 +11,21 @@ Application **bureau** 100 % locale (Windows et Linux) — thème **Void Glow**.
 Ancien nom : Greatuit (fichiers `.greatuit.*` encore lisibles).
 
 > Le hash n’est pas inclus (déjà dans la Suite).
+
+## Légal / protection
+
+- Premier lancement : acceptation des **CGU** + licence
+- Dossier `legal/` : CGU, confidentialité, mentions, licences, note LocalCrypt
+- Bouton **À propos / dons** dans l’app (textes + liens)
+- Fourni **en l’état** ; usage **non commercial** ; pas de télémétrie éditeur
+
+## Soutien (dons facultatifs)
+
+Un don **n’est pas** un prix de licence et n’achète ni support ni mises à jour.
+
+- PayPal : https://www.paypal.com/paypalme/aurevo1
+- Revolut : https://revolut.me/mr_aurevo_x
+- Discord (contact) : https://discord.com/users/406891052516114442
 
 ## Lancer (Windows)
 
@@ -38,6 +54,7 @@ Au lancement : créer / déverrouiller `keys/coffre.localcrypt.vault`.
 - `keys/mes-cles/` — ancien clair (à migrer)
 - `keys/*.localcrypt.json` — exemples
 - `exports/` — QR / kits
+- `legal/` — CGU / RGPD / mentions
 
 ## Mode USB
 

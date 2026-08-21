@@ -1,6 +1,10 @@
-"""LocalCrypt — codage et chiffrement 100 % locaux."""
+"""LocalCrypt — codage et chiffrement 100 % locaux.
 
-__version__ = "1.4.0"
+Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+"""
+
+__version__ = "1.4.1"
 
 APP_NAME = "LocalCrypt"
 SCHEMA_KEY = "localcrypt"
