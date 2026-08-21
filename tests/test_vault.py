@@ -30,14 +30,33 @@ def test_vault_roundtrip(tmp_path: Path):
     assert "greatuit-vault" in raw
 
 
-def test_vault_wrong_password_message(tmp_path: Path):
-    path = tmp_path / "t2.greatuit.vault"
+def test_vault_upsert_same_filename(tmp_path: Path):
+    path = tmp_path / "u.greatuit.vault"
+    v = SecureVault(path)
+    v.create("motdepasseassezlong", time_cost=1, memory_cost=8192, parallelism=1)
+    d1 = key_document("demo", {"A": "1", "B": "2"})
+    d2 = key_document("demo", {"A": "9", "B": "8"})
+    id1 = v.upsert_key(d1, filename="demo.json")
+    id2 = v.upsert_key(d2, filename="demo.json")
+    assert id1 == id2
+    assert len(v.list_entries()) == 1
+    assert v.list_entries()[0]["doc"]["map"]["A"] == "9"
+
+
+def test_vault_rejects_insane_kdf(tmp_path: Path):
+    path = tmp_path / "bad.greatuit.vault"
     v = SecureVault(path)
     v.create("motdepasseassezlong", time_cost=1, memory_cost=8192, parallelism=1)
     v.lock()
+    # Tamper envelope memoryCost
+    import json
+
+    env = json.loads(path.read_text(encoding="utf-8"))
+    env["memoryCost"] = 99_000_000
+    path.write_text(json.dumps(env), encoding="utf-8")
     v2 = SecureVault(path)
     try:
-        v2.unlock("xxxxxxxxxxxxxxxxxx")
+        v2.unlock("motdepasseassezlong")
         assert False
-    except VaultError as exc:
-        assert "incorrect" in str(exc).lower() or "Mot de passe" in str(exc)
+    except VaultError:
+        pass

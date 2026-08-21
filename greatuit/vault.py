@@ -107,6 +107,13 @@ class SecureVault:
             "memoryCost": int(envelope.get("memoryCost", ARGON2_MEMORY_COST)),
             "parallelism": int(envelope.get("parallelism", ARGON2_PARALLELISM)),
         }
+        # Cap KDF to avoid DoS via malicious vault file
+        if params["timeCost"] < 1 or params["timeCost"] > 10:
+            raise VaultError("Paramètres KDF du coffre invalides (timeCost).")
+        if params["memoryCost"] < 8192 or params["memoryCost"] > 524288:
+            raise VaultError("Paramètres KDF du coffre invalides (memoryCost).")
+        if params["parallelism"] < 1 or params["parallelism"] > 16:
+            raise VaultError("Paramètres KDF du coffre invalides (parallelism).")
         try:
             key = derive_key(
                 master_password,
@@ -119,7 +126,7 @@ class SecureVault:
                 {"type": "aes-ciphertext", "iv": envelope["iv"], "ct": envelope["ct"]},
                 key,
             )
-        except AesError as exc:
+        except (AesError, KeyError, ValueError, TypeError) as exc:
             raise VaultError("Mot de passe maître incorrect.") from exc
         data = json.loads(raw.decode("utf-8"))
         self._master_key = key
@@ -189,6 +196,13 @@ class SecureVault:
                     e["updated"] = datetime.now(timezone.utc).isoformat()
                     self._persist()
                     return entry_id
+        # Update existing entry with same filename (avoid duplicates on Enregistrer)
+        for e in self._entries:
+            if e.get("filename") == fname:
+                e["doc"] = deepcopy(doc)
+                e["updated"] = datetime.now(timezone.utc).isoformat()
+                self._persist()
+                return str(e["id"])
         new_id = str(uuid.uuid4())
         self._entries.append(
             {

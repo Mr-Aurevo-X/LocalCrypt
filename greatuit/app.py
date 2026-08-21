@@ -377,7 +377,16 @@ class GreatuitApp(tk.Tk):
     def _lock_vault(self, silent: bool = False) -> None:
         self.vault.lock()
         self._lock_aes_session(silent=True)
-        self.poly_keyword_var.set("")
+        # Purge key material from UI/memory
+        self.aes_doc = None
+        if hasattr(self, "aes_key_label"):
+            self.aes_key_label.set("Aucune clé AES chargée")
+        self.subst_doc = subst_key_document("exemple", DEFAULT_SUBST_MAP)
+        if hasattr(self, "subst_map_var"):
+            self._refresh_subst_map_field()
+        self.poly_doc = poly_key_document("renforcee", "MOTCLELONGEXEMPLE")
+        if hasattr(self, "poly_keyword_var"):
+            self.poly_keyword_var.set("")
         if hasattr(self, "keys_list"):
             self.keys_list.delete(0, tk.END)
             self._vault_entry_ids = []
