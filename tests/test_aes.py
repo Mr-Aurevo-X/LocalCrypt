@@ -1,0 +1,47 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from greatuit import aes_crypto
+from greatuit.aes_crypto import AesError
+
+
+def test_aes_text_roundtrip_passphrase(tmp_path: Path):
+    salt = aes_crypto.new_salt()
+    doc = aes_crypto.make_passphrase_key_doc("t", salt, time_cost=1, memory_cost=8192, parallelism=1)
+    key = aes_crypto.resolve_aes_key(doc, "mot-de-passe-fort")
+    payload = aes_crypto.encrypt_text("Bonjour Café 🎉", key, key_ref="t")
+    assert aes_crypto.decrypt_text(payload, key) == "Bonjour Café 🎉"
+
+
+def test_aes_wrong_passphrase():
+    salt = aes_crypto.new_salt()
+    doc = aes_crypto.make_passphrase_key_doc("t", salt, time_cost=1, memory_cost=8192, parallelism=1)
+    key_ok = aes_crypto.resolve_aes_key(doc, "bon")
+    key_bad = aes_crypto.resolve_aes_key(doc, "mauvais")
+    payload = aes_crypto.encrypt_text("secret", key_ok)
+    with pytest.raises(AesError):
+        aes_crypto.decrypt_text(payload, key_bad)
+
+
+def test_aes_file_roundtrip(tmp_path: Path):
+    salt = aes_crypto.new_salt()
+    doc = aes_crypto.make_passphrase_key_doc("f", salt, time_cost=1, memory_cost=8192, parallelism=1)
+    key = aes_crypto.resolve_aes_key(doc, "x")
+    src = tmp_path / "data.bin"
+    src.write_bytes(b"\x00\x01\xffhello")
+    enc = tmp_path / "data.greatuit.enc"
+    out = tmp_path / "out.bin"
+    aes_crypto.encrypt_file(src, enc, key, key_ref="f")
+    aes_crypto.decrypt_file(enc, out, key)
+    assert out.read_bytes() == src.read_bytes()
+
+
+def test_aes_raw_key_roundtrip():
+    raw = aes_crypto.generate_raw_key()
+    doc = aes_crypto.make_raw_key_doc("raw", raw)
+    key = aes_crypto.resolve_aes_key(doc)
+    payload = aes_crypto.encrypt_text("raw-ok", key)
+    assert aes_crypto.decrypt_text(payload, key) == "raw-ok"
+    assert "iv" in payload and "ct" in payload

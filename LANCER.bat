@@ -1,0 +1,18 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+
+if not exist ".venv\Scripts\python.exe" (
+  echo Creation de l'environnement virtuel...
+  python -m venv .venv
+  if errorlevel 1 (
+    echo Python introuvable. Installez Python 3.11+ depuis python.org
+    pause
+    exit /b 1
+  )
+  ".venv\Scripts\python.exe" -m pip install --upgrade pip
+  ".venv\Scripts\pip.exe" install -r requirements.txt
+)
+
+".venv\Scripts\python.exe" -m greatuit
+if errorlevel 1 pause
