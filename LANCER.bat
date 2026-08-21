@@ -14,5 +14,5 @@ if not exist ".venv\Scripts\python.exe" (
   ".venv\Scripts\pip.exe" install -r requirements.txt
 )
 
-".venv\Scripts\python.exe" -m greatuit
+".venv\Scripts\python.exe" -m localcrypt
 if errorlevel 1 pause

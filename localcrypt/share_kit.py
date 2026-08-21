@@ -6,23 +6,23 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from greatuit.keys import save_json
-from greatuit.qr_share import QrShareError, contains_raw_secret, save_qr_png
+from localcrypt.keys import save_json
+from localcrypt.qr_share import QrShareError, contains_raw_secret, save_qr_png
 
-LISEZMOI = """Greatuit — kit de partage de clé
+LISEZMOI = """LocalCrypt — kit de partage de clé
 ================================
 
-1. Installez / lancez Greatuit sur cet ordinateur (LANCER.bat ou LANCER.sh).
+1. Installez / lancez LocalCrypt sur cet ordinateur (LANCER.bat ou LANCER.sh).
 2. Ouvrez l'onglet adapté (Convertir = substitution, AES = chiffrement).
 3. Importez le fichier .json de clé, OU le PNG du QR (Importer depuis image QR).
-4. Si la clé utilise une passphrase (Argon2id), saisissez la MÊME passphrase
+4. Si la clé utilise une passphrase (Argon2id), saisissez la MÃŠME passphrase
    que sur l'ordinateur d'origine. Elle n'est PAS dans ce kit.
 5. Déchiffrez / décodez votre message ou fichier.
 
 Rappel : Morse, binaire et substitution sont des CODAGES (pas un secret fort).
 AES-GCM protège vraiment le contenu si la passphrase est forte.
 
-Greatuit fonctionne 100 % en local, sans réseau.
+LocalCrypt fonctionne 100 % en local, sans réseau.
 """
 
 

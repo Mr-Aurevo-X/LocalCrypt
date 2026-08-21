@@ -1,4 +1,4 @@
-from greatuit import morse
+from localcrypt import morse
 
 
 def test_morse_roundtrip_basic():

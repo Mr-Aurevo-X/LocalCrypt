@@ -7,7 +7,9 @@ dist/
 build/
 .kit_tmp/
 *.greatuit.enc
+*.localcrypt.enc
 *.greatuit.vault
+*.localcrypt.vault
 keys/mes-cles/*
 !keys/mes-cles/.gitkeep
 !keys/mes-cles/LISEZMOI.txt

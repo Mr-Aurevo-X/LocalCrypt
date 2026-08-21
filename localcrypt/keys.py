@@ -1,4 +1,4 @@
-"""Import / export des fichiers de clés Greatuit."""
+"""Import / export des fichiers de clés LocalCrypt."""
 
 from __future__ import annotations
 
@@ -6,12 +6,32 @@ import json
 from pathlib import Path
 from typing import Any
 
-from greatuit.poly_subst import PolySubstError, validate_doc as validate_poly_doc
-from greatuit.substitute import SubstitutionError, validate_map
+from localcrypt import LEGACY_SCHEMA_KEY, SCHEMA_KEY, SCHEMA_VERSION
+from localcrypt.poly_subst import PolySubstError, validate_doc as validate_poly_doc
+from localcrypt.substitute import SubstitutionError, validate_map
 
 
 class KeyError_(ValueError):
     pass
+
+
+def _schema_ok(data: dict[str, Any]) -> bool:
+    if data.get(SCHEMA_KEY) == SCHEMA_VERSION:
+        return True
+    if data.get(LEGACY_SCHEMA_KEY) == SCHEMA_VERSION:
+        return True
+    # Bulk-rename artifact
+    if data.get("LocalCrypt") == SCHEMA_VERSION:
+        return True
+    return False
+
+
+def stamp_schema(doc: dict[str, Any]) -> dict[str, Any]:
+    out = dict(doc)
+    out.pop(LEGACY_SCHEMA_KEY, None)
+    out.pop("LocalCrypt", None)
+    out[SCHEMA_KEY] = SCHEMA_VERSION
+    return out
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -21,14 +41,17 @@ def load_json(path: Path) -> dict[str, Any]:
         raise KeyError_(f"Impossible de lire {path.name}: {exc}") from exc
     if not isinstance(data, dict):
         raise KeyError_("JSON de clé invalide.")
-    if data.get("greatuit") != 1:
-        raise KeyError_("Version Greatuit non supportée.")
-    return data
+    if not _schema_ok(data):
+        raise KeyError_("Version LocalCrypt non supportée.")
+    return stamp_schema(data)
 
 
 def save_json(path: Path, doc: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(stamp_schema(doc), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 def safe_filename(name: str, suffix: str) -> str:
@@ -87,8 +110,9 @@ def load_aes_key(path: Path) -> dict[str, Any]:
 
 
 def parse_key_dict(doc: dict[str, Any]) -> dict[str, Any]:
-    if doc.get("greatuit") != 1:
-        raise KeyError_("Version Greatuit non supportée.")
+    if not _schema_ok(doc):
+        raise KeyError_("Version LocalCrypt non supportée.")
+    doc = stamp_schema(doc)
     t = doc.get("type")
     if t == "substitution":
         case_sensitive = bool(doc.get("caseSensitive", False))
@@ -106,4 +130,4 @@ def parse_key_dict(doc: dict[str, Any]) -> dict[str, Any]:
 
 
 def dumps_compact(doc: dict[str, Any]) -> str:
-    return json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(stamp_schema(doc), ensure_ascii=False, separators=(",", ":"))

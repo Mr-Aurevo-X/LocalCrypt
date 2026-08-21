@@ -3,16 +3,16 @@ from pathlib import Path
 
 import pytest
 
-from greatuit import aes_crypto
-from greatuit.aes_crypto import AesError
+from localcrypt import aes_crypto
+from localcrypt.aes_crypto import AesError
 
 
 def test_aes_text_roundtrip_passphrase(tmp_path: Path):
     salt = aes_crypto.new_salt()
     doc = aes_crypto.make_passphrase_key_doc("t", salt, time_cost=1, memory_cost=8192, parallelism=1)
     key = aes_crypto.resolve_aes_key(doc, "mot-de-passe-fort")
-    payload = aes_crypto.encrypt_text("Bonjour Café 🎉", key, key_ref="t")
-    assert aes_crypto.decrypt_text(payload, key) == "Bonjour Café 🎉"
+    payload = aes_crypto.encrypt_text("Bonjour CafÃ© ðŸŽ‰", key, key_ref="t")
+    assert aes_crypto.decrypt_text(payload, key) == "Bonjour CafÃ© ðŸŽ‰"
 
 
 def test_aes_wrong_passphrase():
@@ -31,7 +31,7 @@ def test_aes_file_roundtrip(tmp_path: Path):
     key = aes_crypto.resolve_aes_key(doc, "x")
     src = tmp_path / "data.bin"
     src.write_bytes(b"\x00\x01\xffhello")
-    enc = tmp_path / "data.greatuit.enc"
+    enc = tmp_path / "data.localcrypt.enc"
     out = tmp_path / "out.bin"
     aes_crypto.encrypt_file(src, enc, key, key_ref="f")
     aes_crypto.decrypt_file(enc, out, key)

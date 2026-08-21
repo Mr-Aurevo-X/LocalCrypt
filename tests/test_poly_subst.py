@@ -1,4 +1,4 @@
-from greatuit.poly_subst import decode, encode, key_document, normalize_plaintext
+from localcrypt.poly_subst import decode, encode, key_document, normalize_plaintext
 
 
 def test_poly_roundtrip():

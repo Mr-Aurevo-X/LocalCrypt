@@ -1,4 +1,4 @@
-"""Interface Tkinter française — Greatuit."""
+"""Interface Tkinter française — localcrypt."""
 
 from __future__ import annotations
 
@@ -11,11 +11,11 @@ from typing import Any
 
 from PIL import ImageTk
 
-from greatuit import __version__
-from greatuit import aes_crypto, binary, morse, poly_subst, substitute
-from greatuit.aes_crypto import AesError
-from greatuit.clipboard_guard import ClipboardGuard
-from greatuit.keys import (
+from localcrypt import APP_NAME, __version__
+from localcrypt import aes_crypto, binary, morse, poly_subst, substitute
+from localcrypt.aes_crypto import AesError
+from localcrypt.clipboard_guard import ClipboardGuard
+from localcrypt.keys import (
     KeyError_,
     describe_key,
     load_aes_key,
@@ -25,15 +25,16 @@ from greatuit.keys import (
     safe_filename,
     save_json,
 )
-from greatuit.paths import exports_dir, keys_dir, open_in_file_manager, user_keys_dir
-from greatuit.poly_subst import PolySubstError
-from greatuit.poly_subst import key_document as poly_key_document
-from greatuit.qr_share import QrShareError, contains_raw_secret, image_to_key, payload_to_qr_image, save_qr_png
-from greatuit.share_kit import export_share_kit
-from greatuit.substitute import SubstitutionError
-from greatuit.substitute import key_document as subst_key_document
-from greatuit.vault import SecureVault, VaultError, vault_path
-from greatuit.vault_dialog import prompt_reunlock, run_vault_gate
+from localcrypt.paths import exports_dir, keys_dir, open_in_file_manager, user_keys_dir
+from localcrypt.poly_subst import PolySubstError
+from localcrypt.poly_subst import key_document as poly_key_document
+from localcrypt.qr_share import QrShareError, contains_raw_secret, image_to_key, payload_to_qr_image, save_qr_png
+from localcrypt.share_kit import export_share_kit
+from localcrypt.substitute import SubstitutionError
+from localcrypt.substitute import key_document as subst_key_document
+from localcrypt.theme import BG, PANEL2, apply_void_glow, style_listbox, style_text_widget
+from localcrypt.vault import SecureVault, VaultError, vault_path
+from localcrypt.vault_dialog import prompt_reunlock, run_vault_gate
 
 IDLE_LOCK_MS = 5 * 60 * 1000
 DEFAULT_SUBST_MAP = {
@@ -66,13 +67,14 @@ DEFAULT_SUBST_MAP = {
 }
 
 
-class GreatuitApp(tk.Tk):
+class LocalCryptApp(tk.Tk):
     def __init__(self, vault: SecureVault) -> None:
         super().__init__()
         self.vault = vault
-        self.title(f"Greatuit {__version__}")
+        self.title(f"{APP_NAME} {__version__}")
         self.geometry("1000x700")
         self.minsize(860, 560)
+        apply_void_glow(self)
 
         self.clipboard_guard = ClipboardGuard(self, delay_ms=30_000)
         self.subst_doc: dict[str, Any] = subst_key_document("exemple", DEFAULT_SUBST_MAP)
@@ -115,7 +117,7 @@ class GreatuitApp(tk.Tk):
         status.pack(fill=tk.X)
         self.status_var = tk.StringVar(value="Coffre sécurisé actif")
         ttk.Label(status, textvariable=self.status_var).pack(side=tk.LEFT)
-        ttk.Label(status, text="Greatuit · coffre AES local").pack(side=tk.RIGHT)
+        ttk.Label(status, text=f"{APP_NAME} · Void Glow · local", style="Status.TLabel").pack(side=tk.RIGHT)
 
     def _build_convert_tab(self) -> None:
         f = self.tab_convert
@@ -142,15 +144,17 @@ class GreatuitApp(tk.Tk):
 
         ttk.Label(left, text="Texte clair").pack(anchor=tk.W)
         self.plain_text = tk.Text(left, height=12, wrap=tk.WORD)
+        style_text_widget(self.plain_text)
         self.plain_text.pack(fill=tk.BOTH, expand=True)
 
         ttk.Label(right, text="Texte codé").pack(anchor=tk.W)
         self.coded_text = tk.Text(right, height=12, wrap=tk.WORD)
+        style_text_widget(self.coded_text)
         self.coded_text.pack(fill=tk.BOTH, expand=True)
 
         btns = ttk.Frame(f)
         btns.pack(fill=tk.X, pady=6)
-        ttk.Button(btns, text="Encoder →", command=self._encode).pack(side=tk.LEFT, padx=2)
+        ttk.Button(btns, text="Encoder →", style="Accent.TButton", command=self._encode).pack(side=tk.LEFT, padx=2)
         ttk.Button(btns, text="← Décoder", command=self._decode).pack(side=tk.LEFT, padx=2)
         ttk.Button(btns, text="Copier codé", command=lambda: self._copy_from(self.coded_text)).pack(
             side=tk.LEFT, padx=2
@@ -165,14 +169,14 @@ class GreatuitApp(tk.Tk):
         ttk.Entry(self.subst_frame, textvariable=self.subst_map_var).pack(fill=tk.X, pady=2)
         ttk.Label(
             self.subst_frame,
-            text="Format : A=P;B=+;C=\"  (un symbole par lettre) — faible face à l’analyse",
+            text="Format : A=P;B=+;C=\"  (un symbole par lettre) — faible face Ã  l'analyse",
         ).pack(anchor=tk.W)
         sbtns = ttk.Frame(self.subst_frame)
         sbtns.pack(fill=tk.X, pady=4)
         ttk.Button(sbtns, text="Appliquer map", command=self._apply_subst_map).pack(side=tk.LEFT, padx=2)
-        ttk.Button(sbtns, text="Charger…", command=self._import_subst_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="Charger"¦", command=self._import_subst_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(sbtns, text="Enregistrer", command=self._quick_save_subst).pack(side=tk.LEFT, padx=2)
-        ttk.Button(sbtns, text="Enregistrer sous…", command=self._export_subst_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="Enregistrer sous"¦", command=self._export_subst_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(sbtns, text="Afficher QR", command=lambda: self._show_qr(self.subst_doc)).pack(
             side=tk.LEFT, padx=2
         )
@@ -183,9 +187,9 @@ class GreatuitApp(tk.Tk):
         ttk.Button(
             sbtns,
             text="Kit ZIP",
-            command=lambda: self._export_kit(self.subst_doc, "cle-subst.greatuit.json"),
+            command=lambda: self._export_kit(self.subst_doc, "cle-subst.localcrypt.json"),
         ).pack(side=tk.LEFT, padx=2)
-        ttk.Button(sbtns, text="Où sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="OÃ¹ sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
 
         self.poly_frame = ttk.LabelFrame(
             f,
@@ -194,7 +198,7 @@ class GreatuitApp(tk.Tk):
         )
         self.poly_keyword_var = tk.StringVar(value=str(self.poly_doc.get("keyword", "")))
         ttk.Label(self.poly_frame, text="Mot-clé (min. 8 lettres, plus = mieux) :").pack(anchor=tk.W)
-        ttk.Entry(self.poly_frame, textvariable=self.poly_keyword_var, show="•").pack(fill=tk.X, pady=2)
+        ttk.Entry(self.poly_frame, textvariable=self.poly_keyword_var, show=""¢").pack(fill=tk.X, pady=2)
         ttk.Label(
             self.poly_frame,
             text="Normalise (sans accents/espaces), autokey Vigenère, groupes de 5. "
@@ -206,9 +210,9 @@ class GreatuitApp(tk.Tk):
         ttk.Button(pbtns, text="Appliquer mot-clé", command=self._apply_poly_keyword).pack(
             side=tk.LEFT, padx=2
         )
-        ttk.Button(pbtns, text="Charger…", command=self._import_poly_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Charger"¦", command=self._import_poly_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(pbtns, text="Enregistrer", command=self._quick_save_poly).pack(side=tk.LEFT, padx=2)
-        ttk.Button(pbtns, text="Enregistrer sous…", command=self._export_poly_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Enregistrer sous"¦", command=self._export_poly_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(pbtns, text="Afficher QR", command=lambda: self._show_qr(self.poly_doc)).pack(
             side=tk.LEFT, padx=2
         )
@@ -219,9 +223,9 @@ class GreatuitApp(tk.Tk):
         ttk.Button(
             pbtns,
             text="Kit ZIP",
-            command=lambda: self._export_kit(self.poly_doc, "cle-poly.greatuit.json"),
+            command=lambda: self._export_kit(self.poly_doc, "cle-poly.localcrypt.json"),
         ).pack(side=tk.LEFT, padx=2)
-        ttk.Button(pbtns, text="Où sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="OÃ¹ sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
 
         self._update_key_panels()
 
@@ -238,7 +242,7 @@ class GreatuitApp(tk.Tk):
         keyrow.pack(fill=tk.X, pady=2)
         ttk.Label(keyrow, text="Passphrase :").pack(side=tk.LEFT)
         self.passphrase_var = tk.StringVar()
-        self.passphrase_entry = ttk.Entry(keyrow, textvariable=self.passphrase_var, show="•", width=40)
+        self.passphrase_entry = ttk.Entry(keyrow, textvariable=self.passphrase_var, show=""¢", width=40)
         self.passphrase_entry.pack(side=tk.LEFT, padx=6)
         ttk.Button(keyrow, text="Nouvelle clé (passphrase)", command=self._new_aes_pass_key).pack(
             side=tk.LEFT, padx=2
@@ -247,14 +251,14 @@ class GreatuitApp(tk.Tk):
 
         kbtns = ttk.Frame(f)
         kbtns.pack(fill=tk.X, pady=4)
-        ttk.Button(kbtns, text="Charger clé…", command=self._import_aes_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Charger clé"¦", command=self._import_aes_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Enregistrer", command=self._quick_save_aes).pack(side=tk.LEFT, padx=2)
-        ttk.Button(kbtns, text="Enregistrer sous…", command=self._export_aes_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Enregistrer sous"¦", command=self._export_aes_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Afficher QR clé", command=self._show_aes_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Sauver QR clé", command=self._save_aes_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Importer QR clé", command=self._import_aes_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Kit ZIP", command=self._export_aes_kit).pack(side=tk.LEFT, padx=2)
-        ttk.Button(kbtns, text="Où sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="OÃ¹ sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
 
         self.aes_key_label = tk.StringVar(value="Aucune clé AES chargée")
         ttk.Label(f, textvariable=self.aes_key_label).pack(anchor=tk.W, pady=4)
@@ -268,9 +272,11 @@ class GreatuitApp(tk.Tk):
 
         ttk.Label(left, text="Texte clair").pack(anchor=tk.W)
         self.aes_plain = tk.Text(left, height=10, wrap=tk.WORD)
+        style_text_widget(self.aes_plain)
         self.aes_plain.pack(fill=tk.BOTH, expand=True)
         ttk.Label(right, text="Ciphertext JSON").pack(anchor=tk.W)
         self.aes_cipher = tk.Text(right, height=10, wrap=tk.WORD)
+        style_text_widget(self.aes_cipher)
         self.aes_cipher.pack(fill=tk.BOTH, expand=True)
 
         abtns = ttk.Frame(f)
@@ -280,15 +286,15 @@ class GreatuitApp(tk.Tk):
         ttk.Button(abtns, text="Copier ciphertext", command=lambda: self._copy_from(self.aes_cipher, secret=True)).pack(
             side=tk.LEFT, padx=2
         )
-        ttk.Button(abtns, text="Chiffrer fichier…", command=self._aes_encrypt_file).pack(side=tk.LEFT, padx=2)
-        ttk.Button(abtns, text="Déchiffrer fichier…", command=self._aes_decrypt_file).pack(side=tk.LEFT, padx=2)
+        ttk.Button(abtns, text="Chiffrer fichier"¦", command=self._aes_encrypt_file).pack(side=tk.LEFT, padx=2)
+        ttk.Button(abtns, text="Déchiffrer fichier"¦", command=self._aes_decrypt_file).pack(side=tk.LEFT, padx=2)
         ttk.Button(abtns, text="Verrouiller session", command=self._lock_aes_session).pack(side=tk.RIGHT, padx=2)
 
     def _build_keys_tab(self) -> None:
         f = self.tab_keys
         ttk.Label(
             f,
-            text="Coffre chiffré (AES-256-GCM + Argon2id) : les clés ne sont lisibles qu’après "
+            text="Coffre chiffré (AES-256-GCM + Argon2id) : les clés ne sont lisibles qu'après "
             "le mot de passe maître. Sur le disque = un seul fichier illisible.",
             wraplength=920,
         ).pack(anchor=tk.W, pady=(0, 6))
@@ -307,6 +313,7 @@ class GreatuitApp(tk.Tk):
         list_frame = ttk.Frame(f)
         list_frame.pack(fill=tk.BOTH, expand=True, pady=6)
         self.keys_list = tk.Listbox(list_frame, height=16)
+        style_listbox(self.keys_list)
         scroll = ttk.Scrollbar(list_frame, orient=tk.VERTICAL, command=self.keys_list.yview)
         self.keys_list.configure(yscrollcommand=scroll.set)
         self.keys_list.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -550,14 +557,14 @@ class GreatuitApp(tk.Tk):
             return
         save_json(Path(path), doc)
         self._set_status(f"Export clair → {path}")
-        if messagebox.askyesno("Greatuit", f"Fichier exporté :\n{path}\n\nOuvrir le dossier ?"):
+        if messagebox.askyesno("LocalCrypt", f"Fichier exporté :\n{path}\n\nOuvrir le dossier ?"):
             open_in_file_manager(Path(path))
 
     def _pick_open_key(self) -> str:
         return filedialog.askopenfilename(
             initialdir=str(user_keys_dir()),
             filetypes=[
-                ("Clés Greatuit", "*.json"),
+                ("Clés LocalCrypt", "*.json"),
                 ("Tous", "*.*"),
             ],
         )
@@ -582,7 +589,7 @@ class GreatuitApp(tk.Tk):
         self.status_var.set(msg)
 
     def _err(self, msg: str) -> None:
-        messagebox.showerror("Greatuit", msg)
+        messagebox.showerror("LocalCrypt", msg)
         self._set_status(msg)
 
     def _copy_from(self, widget: tk.Text, *, secret: bool = True) -> None:
@@ -734,7 +741,7 @@ class GreatuitApp(tk.Tk):
     def _quick_save_subst(self) -> None:
         try:
             self._apply_subst_map()
-            self._quick_save_doc(self.subst_doc, ".greatuit.json")
+            self._quick_save_doc(self.subst_doc, ".localcrypt.json")
         except Exception:
             return
 
@@ -743,11 +750,11 @@ class GreatuitApp(tk.Tk):
             self._apply_subst_map()
         except Exception:
             return
-        name = safe_filename(str(self.subst_doc.get("name") or "cle-subst"), ".greatuit.json")
+        name = safe_filename(str(self.subst_doc.get("name") or "cle-subst"), ".localcrypt.json")
         self._save_as_dialog(
             self.subst_doc,
             name,
-            [("Clé Greatuit", "*.greatuit.json"), ("JSON", "*.json")],
+            [("Clé LocalCrypt", "*.localcrypt.json"), ("JSON", "*.json")],
         )
 
     def _import_subst_qr(self) -> None:
@@ -781,7 +788,7 @@ class GreatuitApp(tk.Tk):
     def _quick_save_poly(self) -> None:
         try:
             self._apply_poly_keyword()
-            self._quick_save_doc(self.poly_doc, ".greatuit.json")
+            self._quick_save_doc(self.poly_doc, ".localcrypt.json")
         except Exception:
             return
 
@@ -792,11 +799,11 @@ class GreatuitApp(tk.Tk):
             return
         if not self.poly_doc.get("keyword"):
             return
-        name = safe_filename(str(self.poly_doc.get("name") or "cle-poly"), ".greatuit.json")
+        name = safe_filename(str(self.poly_doc.get("name") or "cle-poly"), ".localcrypt.json")
         self._save_as_dialog(
             self.poly_doc,
             name,
-            [("Clé Greatuit", "*.greatuit.json"), ("JSON", "*.json")],
+            [("Clé LocalCrypt", "*.localcrypt.json"), ("JSON", "*.json")],
         )
 
     def _import_poly_qr(self) -> None:
@@ -825,10 +832,10 @@ class GreatuitApp(tk.Tk):
         return aes_crypto.resolve_aes_key(self.aes_doc, pw if self.aes_doc.get("kdf") != "raw" else None)
 
     def _new_aes_pass_key(self) -> None:
-        name = simpledialog.askstring("Greatuit", "Nom de la clé :", initialvalue="cle-partage")
+        name = simpledialog.askstring("LocalCrypt", "Nom de la clé :", initialvalue="cle-partage")
         if not name:
             return
-        hint = simpledialog.askstring("Greatuit", "Indice (sans la passphrase) :", initialvalue="") or ""
+        hint = simpledialog.askstring("LocalCrypt", "Indice (sans la passphrase) :", initialvalue="") or ""
         salt = aes_crypto.new_salt()
         self.aes_doc = aes_crypto.make_passphrase_key_doc(name, salt, hint=hint)
         self.aes_key_label.set(f"Clé Argon2id « {name} » — saisissez la passphrase pour chiffrer/déchiffrer")
@@ -836,11 +843,11 @@ class GreatuitApp(tk.Tk):
 
     def _new_aes_raw_key(self) -> None:
         if not messagebox.askyesno(
-            "Greatuit",
+            "LocalCrypt",
             "Une clé raw contient le secret dans le fichier/QR.\nContinuer ?",
         ):
             return
-        name = simpledialog.askstring("Greatuit", "Nom de la clé :", initialvalue="cle-raw")
+        name = simpledialog.askstring("LocalCrypt", "Nom de la clé :", initialvalue="cle-raw")
         if not name:
             return
         key = aes_crypto.generate_raw_key()
@@ -858,27 +865,27 @@ class GreatuitApp(tk.Tk):
             kdf = self.aes_doc.get("kdf")
             self.aes_key_label.set(f"Clé « {name} » ({kdf})")
             if contains_raw_secret(self.aes_doc):
-                messagebox.showwarning("Greatuit", "Cette clé raw contient le secret.")
+                messagebox.showwarning("LocalCrypt", "Cette clé raw contient le secret.")
             self._set_status(f"Clé AES chargée : {Path(path).name}")
         except KeyError_ as exc:
             self._err(str(exc))
 
     def _quick_save_aes(self) -> None:
         if not self.aes_doc:
-            self._err("Aucune clé AES à enregistrer.")
+            self._err("Aucune clé AES Ã  enregistrer.")
             return
-        suffix = ".greatuit-aes.json"
+        suffix = ".localcrypt-aes.json"
         self._quick_save_doc(self.aes_doc, suffix)
 
     def _export_aes_json(self) -> None:
         if not self.aes_doc:
-            self._err("Aucune clé AES à enregistrer.")
+            self._err("Aucune clé AES Ã  enregistrer.")
             return
-        name = safe_filename(str(self.aes_doc.get("name") or "cle-aes"), ".greatuit-aes.json")
+        name = safe_filename(str(self.aes_doc.get("name") or "cle-aes"), ".localcrypt-aes.json")
         self._save_as_dialog(
             self.aes_doc,
             name,
-            [("Clé AES Greatuit", "*.greatuit-aes.json"), ("JSON", "*.json")],
+            [("Clé AES LocalCrypt", "*.localcrypt-aes.json"), ("JSON", "*.json")],
         )
 
     def _show_aes_qr(self) -> None:
@@ -904,7 +911,7 @@ class GreatuitApp(tk.Tk):
             self.aes_doc = doc
             self.aes_key_label.set(f"Clé « {doc.get('name')} » ({doc.get('kdf')})")
             if contains_raw_secret(doc):
-                messagebox.showwarning("Greatuit", "Ce QR contient le secret (clé raw).")
+                messagebox.showwarning("LocalCrypt", "Ce QR contient le secret (clé raw).")
             self._set_status("Clé AES importée depuis QR")
         except (QrShareError, KeyError_) as exc:
             self._err(str(exc))
@@ -913,7 +920,7 @@ class GreatuitApp(tk.Tk):
         if not self.aes_doc:
             self._err("Aucune clé AES.")
             return
-        self._export_kit(self.aes_doc, "cle.greatuit-aes.json")
+        self._export_kit(self.aes_doc, "cle.localcrypt-aes.json")
 
     def _aes_encrypt_text(self) -> None:
         try:
@@ -944,13 +951,13 @@ class GreatuitApp(tk.Tk):
         except AesError as exc:
             self._err(str(exc))
             return
-        src = filedialog.askopenfilename(title="Fichier à chiffrer")
+        src = filedialog.askopenfilename(title="Fichier Ã  chiffrer")
         if not src:
             return
         dest = filedialog.asksaveasfilename(
             title="Enregistrer le fichier chiffré",
-            defaultextension=".greatuit.enc",
-            filetypes=[("Greatuit enc", "*.greatuit.enc"), ("JSON", "*.json")],
+            defaultextension=".localcrypt.enc",
+            filetypes=[("LocalCrypt enc", "*.localcrypt.enc"), ("JSON", "*.json")],
         )
         if not dest:
             return
@@ -970,7 +977,7 @@ class GreatuitApp(tk.Tk):
             return
         src = filedialog.askopenfilename(
             title="Fichier chiffré",
-            filetypes=[("Greatuit enc", "*.greatuit.enc"), ("JSON", "*.json"), ("Tous", "*.*")],
+            filetypes=[("LocalCrypt enc", "*.localcrypt.enc"), ("JSON", "*.json"), ("Tous", "*.*")],
         )
         if not src:
             return
@@ -989,7 +996,7 @@ class GreatuitApp(tk.Tk):
         try:
             if contains_raw_secret(doc):
                 messagebox.showwarning(
-                    "Greatuit",
+                    "LocalCrypt",
                     "Ce QR contient le secret — ne le photographiez pas en public.",
                 )
             img = payload_to_qr_image(doc)
@@ -997,7 +1004,7 @@ class GreatuitApp(tk.Tk):
             self._err(str(exc))
             return
         win = tk.Toplevel(self)
-        win.title("QR Greatuit")
+        win.title("QR LocalCrypt")
         photo = ImageTk.PhotoImage(img)
         win._photo = photo  # noqa: SLF001 — keep ref
         ttk.Label(win, image=photo).pack(padx=12, pady=12)
@@ -1016,12 +1023,12 @@ class GreatuitApp(tk.Tk):
                 return
             if contains_raw_secret(doc):
                 messagebox.showwarning(
-                    "Greatuit",
+                    "LocalCrypt",
                     "Ce QR contient le secret — ne le photographiez pas en public.",
                 )
             save_qr_png(doc, Path(path))
             self._set_status(f"QR enregistré : {path}")
-            if messagebox.askyesno("Greatuit", f"QR sauvé :\n{path}\n\nOuvrir le dossier ?"):
+            if messagebox.askyesno("LocalCrypt", f"QR sauvé :\n{path}\n\nOuvrir le dossier ?"):
                 open_in_file_manager(Path(path))
         except QrShareError as exc:
             self._err(str(exc))
@@ -1039,7 +1046,7 @@ class GreatuitApp(tk.Tk):
         try:
             export_share_kit(Path(path), doc, key_filename=key_filename)
             self._set_status(f"Kit exporté : {path}")
-            if messagebox.askyesno("Greatuit", f"Kit sauvé :\n{path}\n\nOuvrir le dossier ?"):
+            if messagebox.askyesno("LocalCrypt", f"Kit sauvé :\n{path}\n\nOuvrir le dossier ?"):
                 open_in_file_manager(Path(path))
         except Exception as exc:
             self._err(str(exc))
@@ -1053,7 +1060,7 @@ def main() -> None:
         bootstrap.destroy()
         return
     bootstrap.destroy()
-    app = GreatuitApp(vault)
+    app = LocalCryptApp(vault)
     app.mainloop()
 
 

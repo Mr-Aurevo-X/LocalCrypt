@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from greatuit.keys import describe_key, safe_filename
-from greatuit.paths import keys_dir, user_keys_dir
-from greatuit.substitute import key_document
+from localcrypt.keys import describe_key, safe_filename
+from localcrypt.paths import keys_dir, user_keys_dir
+from localcrypt.substitute import key_document
 
 
 def test_user_keys_dir_exists():
@@ -12,8 +12,8 @@ def test_user_keys_dir_exists():
 
 
 def test_safe_filename():
-    name = safe_filename("Ma Cle 1", ".greatuit.json")
-    assert name.endswith(".greatuit.json")
+    name = safe_filename("Ma Cle 1", ".localcrypt.json")
+    assert name.endswith(".localcrypt.json")
     assert " " not in name
 
 
@@ -24,4 +24,4 @@ def test_describe_key():
 
 
 def test_keys_dir_under_app():
-    assert (keys_dir() / "example-subst.greatuit.json").exists() or keys_dir().is_dir()
+    assert (keys_dir() / "example-subst.localcrypt.json").exists() or keys_dir().is_dir()

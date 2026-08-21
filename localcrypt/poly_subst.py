@@ -1,10 +1,12 @@
-"""Substitution renforcée — polyalphabétique (autokey) moyen+."""
+"""Substitution renforcee — polyalphabetique (autokey) moyen+."""
 
 from __future__ import annotations
 
 import re
 import unicodedata
 from typing import Any
+
+from localcrypt import SCHEMA_KEY, SCHEMA_VERSION
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -13,60 +15,24 @@ class PolySubstError(ValueError):
     pass
 
 
-_ACCENT_FOLD = str.maketrans(
-    {
-        "À": "A",
-        "Á": "A",
-        "Â": "A",
-        "Ã": "A",
-        "Ä": "A",
-        "Å": "A",
-        "Æ": "AE",
-        "Ç": "C",
-        "È": "E",
-        "É": "E",
-        "Ê": "E",
-        "Ë": "E",
-        "Ì": "I",
-        "Í": "I",
-        "Î": "I",
-        "Ï": "I",
-        "Ñ": "N",
-        "Ò": "O",
-        "Ó": "O",
-        "Ô": "O",
-        "Õ": "O",
-        "Ö": "O",
-        "Ù": "U",
-        "Ú": "U",
-        "Û": "U",
-        "Ü": "U",
-        "Ý": "Y",
-        "Ÿ": "Y",
-    }
-)
+def _fold_letters(text: str) -> str:
+    folded = unicodedata.normalize("NFKD", text.upper())
+    return "".join(c for c in folded if not unicodedata.combining(c))
 
 
 def normalize_keyword(keyword: str) -> str:
-    folded = unicodedata.normalize("NFKD", keyword.upper())
-    folded = "".join(c for c in folded if not unicodedata.combining(c))
-    folded = folded.translate(_ACCENT_FOLD)
+    folded = _fold_letters(keyword)
     letters = "".join(c for c in folded if c in ALPHABET)
     if len(letters) < 8:
         raise PolySubstError(
-            "Mot-clé trop court (min. 8 lettres A–Z après normalisation). "
-            "Plus c’est long, plus c’est solide."
+            "Mot-cle trop court (min. 8 lettres A-Z apres normalisation). "
+            "Plus c'est long, plus c'est solide."
         )
     return letters
 
 
 def normalize_plaintext(text: str, *, strip_non_letters: bool = True) -> str:
-    folded = unicodedata.normalize("NFKD", text.upper())
-    folded = "".join(c for c in folded if not unicodedata.combining(c))
-    folded = folded.translate(_ACCENT_FOLD)
-    if strip_non_letters:
-        return "".join(c for c in folded if c in ALPHABET)
-    # keep letters only for cipher stream; spaces already removed for strength
+    folded = _fold_letters(text)
     return "".join(c for c in folded if c in ALPHABET)
 
 
@@ -79,7 +45,7 @@ def _ch(i: int) -> str:
 
 
 def encode(text: str, keyword: str, *, strip_non_letters: bool = True, group_size: int = 5) -> str:
-    """Autokey Vigenère : keystream = keyword + plaintext."""
+    """Autokey Vigenere : keystream = keyword + plaintext."""
     key = normalize_keyword(keyword)
     plain = normalize_plaintext(text, strip_non_letters=strip_non_letters)
     if not plain:
@@ -95,7 +61,7 @@ def encode(text: str, keyword: str, *, strip_non_letters: bool = True, group_siz
 
 
 def decode(cipher: str, keyword: str, *, strip_non_letters: bool = True) -> str:
-    """Decode autokey Vigenère (espaces de groupement ignorés)."""
+    """Decode autokey Vigenere (espaces de groupement ignores)."""
     key = normalize_keyword(keyword)
     raw = re.sub(r"[^A-Za-z]", "", cipher).upper()
     if not raw:
@@ -103,7 +69,7 @@ def decode(cipher: str, keyword: str, *, strip_non_letters: bool = True) -> str:
     plain: list[str] = []
     for i, ch in enumerate(raw):
         if ch not in ALPHABET:
-            raise PolySubstError(f"Caractère illégal dans le ciphertext : {ch!r}")
+            raise PolySubstError(f"Caractere illegal dans le ciphertext : {ch!r}")
         shift = _idx(key[i]) if i < len(key) else _idx(plain[i - len(key)])
         plain.append(_ch(_idx(ch) - shift))
     return "".join(plain)
@@ -118,7 +84,7 @@ def key_document(
 ) -> dict[str, Any]:
     normalized = normalize_keyword(keyword)
     return {
-        "greatuit": 1,
+        SCHEMA_KEY: SCHEMA_VERSION,
         "type": "poly-subst",
         "name": name,
         "variant": "autokey",
@@ -137,4 +103,7 @@ def validate_doc(doc: dict[str, Any]) -> dict[str, Any]:
     doc.setdefault("variant", "autokey")
     doc.setdefault("stripNonLetters", True)
     doc.setdefault("groupSize", 5)
+    doc[SCHEMA_KEY] = SCHEMA_VERSION
+    doc.pop("greatuit", None)
+    doc.pop("LocalCrypt", None)
     return doc

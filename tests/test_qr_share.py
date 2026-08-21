@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from greatuit.aes_crypto import generate_raw_key, make_passphrase_key_doc, make_raw_key_doc, new_salt
-from greatuit.qr_share import contains_raw_secret, image_to_key, save_qr_png
-from greatuit.substitute import key_document
+from localcrypt.aes_crypto import generate_raw_key, make_passphrase_key_doc, make_raw_key_doc, new_salt
+from localcrypt.qr_share import contains_raw_secret, image_to_key, save_qr_png
+from localcrypt.substitute import key_document
 
 
 def test_qr_subst_roundtrip(tmp_path: Path):

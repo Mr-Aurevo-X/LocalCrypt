@@ -1,5 +1,5 @@
 # Tes clés enregistrées
 
-Les fichiers JSON / QR / kits créés depuis Greatuit atterrissent ici par défaut.
+Les fichiers JSON / QR / kits créés depuis LocalCrypt atterrissent ici par défaut.
 
-Bouton dans l’app : **Mes clés** → **Ouvrir le dossier**.
+Bouton dans l'app : **Mes clés** â†’ **Ouvrir le dossier**.

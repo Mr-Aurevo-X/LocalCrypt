@@ -1,4 +1,4 @@
-"""Génération / lecture QR locale pour clés Greatuit."""
+"""Génération / lecture QR locale pour clés localcrypt."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import qrcode
 from PIL import Image
 from pyzbar.pyzbar import decode as zbar_decode
 
-from greatuit.keys import dumps_compact, parse_key_dict
+from localcrypt.keys import dumps_compact, parse_key_dict
 
 MAX_QR_BYTES = 1800
 GZ_PREFIX = "GZ1:"

@@ -1,4 +1,4 @@
-from greatuit import binary
+from localcrypt import binary
 
 
 def test_binary_roundtrip_ascii():
@@ -7,7 +7,7 @@ def test_binary_roundtrip_ascii():
 
 
 def test_binary_roundtrip_unicode():
-    text = "Café 🎉"
+    text = "CafÃ© ðŸŽ‰"
     assert binary.decode(binary.encode(text)) == text
 
 

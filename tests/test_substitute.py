@@ -1,4 +1,4 @@
-from greatuit.substitute import decode, encode, key_document, validate_map
+from localcrypt.substitute import decode, encode, key_document, validate_map
 
 
 def test_subst_roundtrip():
@@ -18,4 +18,4 @@ def test_subst_bijection_rejects_collision():
 def test_key_document():
     doc = key_document("t", {"A": "1", "B": "2"})
     assert doc["type"] == "substitution"
-    assert doc["greatuit"] == 1
+    assert doc["localcrypt"] == 1

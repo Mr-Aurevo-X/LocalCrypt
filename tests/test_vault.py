@@ -1,11 +1,11 @@
 from pathlib import Path
 
-from greatuit.substitute import key_document
-from greatuit.vault import SecureVault, VaultError
+from localcrypt.substitute import key_document
+from localcrypt.vault import SecureVault, VaultError
 
 
 def test_vault_roundtrip(tmp_path: Path):
-    path = tmp_path / "t.greatuit.vault"
+    path = tmp_path / "t.localcrypt.vault"
     v = SecureVault(path)
     v.create("motdepasseassezlong", time_cost=1, memory_cost=8192, parallelism=1)
     doc = key_document("demo", {"A": "1", "B": "2"})
@@ -27,11 +27,11 @@ def test_vault_roundtrip(tmp_path: Path):
     # disk file must not contain plaintext map
     raw = path.read_text(encoding="utf-8")
     assert '"A": "1"' not in raw
-    assert "greatuit-vault" in raw
+    assert "localcrypt-vault" in raw
 
 
 def test_vault_upsert_same_filename(tmp_path: Path):
-    path = tmp_path / "u.greatuit.vault"
+    path = tmp_path / "u.localcrypt.vault"
     v = SecureVault(path)
     v.create("motdepasseassezlong", time_cost=1, memory_cost=8192, parallelism=1)
     d1 = key_document("demo", {"A": "1", "B": "2"})
@@ -44,7 +44,7 @@ def test_vault_upsert_same_filename(tmp_path: Path):
 
 
 def test_vault_rejects_insane_kdf(tmp_path: Path):
-    path = tmp_path / "bad.greatuit.vault"
+    path = tmp_path / "bad.localcrypt.vault"
     v = SecureVault(path)
     v.create("motdepasseassezlong", time_cost=1, memory_cost=8192, parallelism=1)
     v.lock()

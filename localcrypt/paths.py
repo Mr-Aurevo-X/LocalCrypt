@@ -9,8 +9,8 @@ from pathlib import Path
 
 
 def app_root() -> Path:
-    """Racine du projet Greatuit (dossier contenant LANCER.bat / keys/)."""
-    # greatuit/paths.py → parent package dir → project root
+    """Racine du projet LocalCrypt (dossier contenant LANCER.bat / keys/)."""
+    # LocalCrypt/paths.py â†’ parent package dir â†’ project root
     return Path(__file__).resolve().parent.parent
 
 
@@ -21,7 +21,7 @@ def keys_dir() -> Path:
 
 
 def user_keys_dir() -> Path:
-    """Clés créées par l'utilisateur (faciles à retrouver)."""
+    """Clés créées par l'utilisateur (faciles Ã  retrouver)."""
     path = keys_dir() / "mes-cles"
     path.mkdir(parents=True, exist_ok=True)
     return path

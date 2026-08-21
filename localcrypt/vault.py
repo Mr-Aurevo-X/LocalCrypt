@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from greatuit.aes_crypto import (
+from localcrypt.aes_crypto import (
     ARGON2_MEMORY_COST,
     ARGON2_PARALLELISM,
     ARGON2_TIME_COST,
@@ -20,7 +20,7 @@ from greatuit.aes_crypto import (
     encrypt_bytes,
     new_salt,
 )
-from greatuit.keys import parse_key_dict
+from localcrypt.keys import parse_key_dict
 
 
 class VaultError(ValueError):
@@ -39,9 +39,15 @@ def _b64d(text: str) -> bytes:
 
 
 def vault_path() -> Path:
-    from greatuit.paths import keys_dir
+    from localcrypt.paths import keys_dir
 
-    return keys_dir() / "coffre.greatuit.vault"
+    modern = keys_dir() / "coffre.localcrypt.vault"
+    legacy = keys_dir() / "coffre.greatuit.vault"
+    if modern.is_file():
+        return modern
+    if legacy.is_file():
+        return legacy
+    return modern
 
 
 class SecureVault:
@@ -76,7 +82,7 @@ class SecureVault:
         if len(master_password) < MIN_MASTER_LEN:
             raise VaultError(f"Mot de passe maître : minimum {MIN_MASTER_LEN} caractères.")
         if self.exists():
-            raise VaultError("Un coffre existe déjà.")
+            raise VaultError("Un coffre existe déjÃ .")
         if time_cost is not None:
             self._kdf_params["timeCost"] = time_cost
         if memory_cost is not None:
@@ -99,7 +105,7 @@ class SecureVault:
         if not self.exists():
             raise VaultError("Aucun coffre. Créez-en un d'abord.")
         envelope = json.loads(self.path.read_text(encoding="utf-8"))
-        if envelope.get("type") != "greatuit-vault":
+        if envelope.get("type") not in ("localcrypt-vault", "greatuit-vault", "LocalCrypt-vault"):
             raise VaultError("Fichier coffre invalide.")
         salt = _b64d(envelope["salt"])
         params = {
@@ -156,8 +162,8 @@ class SecureVault:
         blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         enc = encrypt_bytes(blob, key, key_ref="vault")
         envelope = {
-            "greatuit": 1,
-            "type": "greatuit-vault",
+            "localcrypt": 1,
+            "type": "localcrypt-vault",
             "kdf": "Argon2id",
             "timeCost": self._kdf_params["timeCost"],
             "memoryCost": self._kdf_params["memoryCost"],
@@ -183,7 +189,7 @@ class SecureVault:
         return None
 
     def upsert_key(self, doc: dict[str, Any], *, filename: str | None = None, entry_id: str | None = None) -> str:
-        """Ajoute ou met à jour une clé dans le coffre. Retourne l'id."""
+        """Ajoute ou met Ã  jour une clé dans le coffre. Retourne l'id."""
         self._require_unlocked()
         parse_key_dict(doc)  # validate
         name = str(doc.get("name") or "cle")
