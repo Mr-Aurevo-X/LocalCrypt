@@ -25,13 +25,15 @@ from greatuit.keys import (
     safe_filename,
     save_json,
 )
-from greatuit.paths import exports_dir, keys_dir, list_key_files, open_in_file_manager, user_keys_dir
+from greatuit.paths import exports_dir, keys_dir, open_in_file_manager, user_keys_dir
 from greatuit.poly_subst import PolySubstError
 from greatuit.poly_subst import key_document as poly_key_document
 from greatuit.qr_share import QrShareError, contains_raw_secret, image_to_key, payload_to_qr_image, save_qr_png
 from greatuit.share_kit import export_share_kit
 from greatuit.substitute import SubstitutionError
 from greatuit.substitute import key_document as subst_key_document
+from greatuit.vault import SecureVault, VaultError, vault_path
+from greatuit.vault_dialog import prompt_reunlock, run_vault_gate
 
 IDLE_LOCK_MS = 5 * 60 * 1000
 DEFAULT_SUBST_MAP = {
@@ -65,8 +67,9 @@ DEFAULT_SUBST_MAP = {
 
 
 class GreatuitApp(tk.Tk):
-    def __init__(self) -> None:
+    def __init__(self, vault: SecureVault) -> None:
         super().__init__()
+        self.vault = vault
         self.title(f"Greatuit {__version__}")
         self.geometry("1000x700")
         self.minsize(860, 560)
@@ -79,12 +82,15 @@ class GreatuitApp(tk.Tk):
         self.aes_doc: dict[str, Any] | None = None
         self._last_activity = time.monotonic()
         self._idle_after: str | None = None
+        self._vault_entry_ids: list[str] = []
 
         self._build()
         self._arm_idle()
         self.bind_all("<Key>", self._on_activity)
         self.bind_all("<Button>", self._on_activity)
         self.protocol("WM_DELETE_WINDOW", self._on_close)
+        self._set_status(f"Coffre déverrouillé — {vault_path().name}")
+
 
     def _build(self) -> None:
         top = ttk.Frame(self, padding=8)
@@ -107,11 +113,9 @@ class GreatuitApp(tk.Tk):
 
         status = ttk.Frame(self, padding=(8, 4))
         status.pack(fill=tk.X)
-        self.status_var = tk.StringVar(
-            value=f"Local — clés enregistrées dans : {user_keys_dir()}"
-        )
+        self.status_var = tk.StringVar(value="Coffre sécurisé actif")
         ttk.Label(status, textvariable=self.status_var).pack(side=tk.LEFT)
-        ttk.Label(status, text="Greatuit · 100 % local").pack(side=tk.RIGHT)
+        ttk.Label(status, text="Greatuit · coffre AES local").pack(side=tk.RIGHT)
 
     def _build_convert_tab(self) -> None:
         f = self.tab_convert
@@ -284,19 +288,21 @@ class GreatuitApp(tk.Tk):
         f = self.tab_keys
         ttk.Label(
             f,
-            text="Toutes tes clés JSON sont listées ici. Par défaut elles sont sauvées dans le dossier mes-clés.",
+            text="Coffre chiffré (AES-256-GCM + Argon2id) : les clés ne sont lisibles qu’après "
+            "le mot de passe maître. Sur le disque = un seul fichier illisible.",
             wraplength=920,
         ).pack(anchor=tk.W, pady=(0, 6))
 
-        self.keys_path_var = tk.StringVar(value=str(user_keys_dir()))
+        self.keys_path_var = tk.StringVar(value=str(vault_path()))
         path_row = ttk.Frame(f)
         path_row.pack(fill=tk.X, pady=4)
-        ttk.Label(path_row, text="Dossier :").pack(side=tk.LEFT)
+        ttk.Label(path_row, text="Conteneur :").pack(side=tk.LEFT)
         ttk.Entry(path_row, textvariable=self.keys_path_var, state="readonly").pack(
             side=tk.LEFT, fill=tk.X, expand=True, padx=6
         )
         ttk.Button(path_row, text="Ouvrir le dossier", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
         ttk.Button(path_row, text="Rafraîchir", command=self._refresh_keys_list).pack(side=tk.LEFT, padx=2)
+        ttk.Button(path_row, text="Verrouiller coffre", command=self._lock_vault).pack(side=tk.LEFT, padx=2)
 
         list_frame = ttk.Frame(f)
         list_frame.pack(fill=tk.BOTH, expand=True, pady=6)
@@ -306,20 +312,24 @@ class GreatuitApp(tk.Tk):
         self.keys_list.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         scroll.pack(side=tk.RIGHT, fill=tk.Y)
         self.keys_list.bind("<Double-Button-1>", lambda _e: self._load_selected_key())
-        self._key_list_paths: list[Path] = []
+        self._vault_entry_ids = []
 
         actions = ttk.Frame(f)
         actions.pack(fill=tk.X)
-        ttk.Button(actions, text="Charger la clé sélectionnée", command=self._load_selected_key).pack(
+        ttk.Button(actions, text="Charger", command=self._load_selected_key).pack(side=tk.LEFT, padx=2)
+        ttk.Button(actions, text="Supprimer du coffre", command=self._delete_selected_vault_key).pack(
             side=tk.LEFT, padx=2
         )
-        ttk.Button(actions, text="Ouvrir le fichier", command=self._reveal_selected_key).pack(
+        ttk.Button(actions, text="Importer JSON → coffre", command=self._import_file_into_vault).pack(
+            side=tk.LEFT, padx=2
+        )
+        ttk.Button(actions, text="Migrer mes-cles/ → coffre", command=self._migrate_plaintext_keys).pack(
             side=tk.LEFT, padx=2
         )
         ttk.Label(
             actions,
-            text="Astuce : double-clic = charger · bouton Enregistrer (autres onglets) = sauve ici",
-        ).pack(side=tk.LEFT, padx=10)
+            text="Enregistrer (autres onglets) = dans le coffre · Enregistrer sous = export clair (partage)",
+        ).pack(side=tk.LEFT, padx=8)
 
         self._refresh_keys_list()
 
@@ -339,7 +349,7 @@ class GreatuitApp(tk.Tk):
     def _check_idle(self) -> None:
         elapsed_ms = (time.monotonic() - self._last_activity) * 1000
         if elapsed_ms >= IDLE_LOCK_MS:
-            self._lock_aes_session(silent=True)
+            self._lock_vault(silent=True)
         self._arm_idle()
 
     def _on_tab_change(self, _event: object | None = None) -> None:
@@ -348,103 +358,181 @@ class GreatuitApp(tk.Tk):
         except Exception:
             tab = ""
         if tab == "Mes clés":
+            if not self._ensure_vault_unlocked():
+                return
             self._refresh_keys_list()
         else:
             self._lock_aes_session(silent=True)
 
+    def _ensure_vault_unlocked(self) -> bool:
+        if self.vault.unlocked:
+            return True
+        if prompt_reunlock(self, self.vault):
+            self._set_status("Coffre déverrouillé")
+            self._refresh_keys_list()
+            return True
+        self._set_status("Coffre verrouillé")
+        return False
+
+    def _lock_vault(self, silent: bool = False) -> None:
+        self.vault.lock()
+        self._lock_aes_session(silent=True)
+        self.poly_keyword_var.set("")
+        if hasattr(self, "keys_list"):
+            self.keys_list.delete(0, tk.END)
+            self._vault_entry_ids = []
+        if not silent:
+            self._set_status("Coffre verrouillé")
+            messagebox.showinfo(
+                "Coffre",
+                "Coffre verrouillé. Les clés ne sont plus en mémoire.\n"
+                "Il faudra le mot de passe maître pour continuer.",
+            )
+        else:
+            self._set_status("Coffre verrouillé (inactivité)")
+
     def _open_keys_folder(self) -> None:
-        folder = user_keys_dir()
+        folder = keys_dir()
         open_in_file_manager(folder)
-        self._set_status(f"Dossier ouvert : {folder}")
+        self._set_status(f"Dossier ouvert : {folder} (fichier {vault_path().name})")
 
     def _refresh_keys_list(self) -> None:
         if not hasattr(self, "keys_list"):
             return
+        if not self._ensure_vault_unlocked():
+            return
         self.keys_list.delete(0, tk.END)
-        self._key_list_paths = []
-        for path in list_key_files():
-            try:
-                doc = load_any_key(path)
-                try:
-                    rel = path.relative_to(keys_dir())
-                except ValueError:
-                    rel = path.name
-                label = f"{describe_key(doc)}  ·  {rel}"
-            except Exception:
-                label = f"(illisible) {path.name}"
+        self._vault_entry_ids = []
+        try:
+            entries = self.vault.list_entries()
+        except VaultError as exc:
+            self._err(str(exc))
+            return
+        for entry in entries:
+            doc = entry.get("doc") or {}
+            label = f"{describe_key(doc)}  ·  {entry.get('filename', '')}"
             self.keys_list.insert(tk.END, label)
-            self._key_list_paths.append(path)
-        self.keys_path_var.set(str(user_keys_dir()))
-        self._set_status(f"{len(self._key_list_paths)} clé(s) trouvée(s)")
+            self._vault_entry_ids.append(str(entry.get("id")))
+        self.keys_path_var.set(str(vault_path()))
+        self._set_status(f"Coffre : {len(self._vault_entry_ids)} clé(s)")
 
-    def _selected_key_path(self) -> Path | None:
+    def _selected_vault_id(self) -> str | None:
+        if not self._ensure_vault_unlocked():
+            return None
         sel = self.keys_list.curselection()
         if not sel:
             self._err("Sélectionne une clé dans la liste.")
             return None
-        return self._key_list_paths[int(sel[0])]
+        return self._vault_entry_ids[int(sel[0])]
 
     def _load_selected_key(self) -> None:
-        path = self._selected_key_path()
-        if path is None:
+        entry_id = self._selected_vault_id()
+        if entry_id is None:
             return
-        try:
-            doc = load_any_key(path)
-        except KeyError_ as exc:
-            self._err(str(exc))
+        entry = self.vault.get_entry(entry_id)
+        if not entry:
+            self._err("Entrée introuvable.")
             return
+        doc = entry.get("doc") or {}
         t = doc.get("type")
         if t == "substitution":
             self.subst_doc = doc
             self._refresh_subst_map_field()
             self.convert_mode.set("Substitution")
             self.notebook.select(self.tab_convert)
-            self._set_status(f"Clé substitution chargée : {path.name}")
+            self._set_status(f"Clé substitution chargée depuis le coffre")
         elif t == "poly-subst":
             self.poly_doc = doc
             self.poly_keyword_var.set(str(doc.get("keyword", "")))
             self.convert_mode.set("Substitution+")
             self.notebook.select(self.tab_convert)
-            self._set_status(f"Clé Substitution+ chargée : {path.name}")
+            self._set_status("Clé Substitution+ chargée depuis le coffre")
         elif t == "aes-gcm":
             self.aes_doc = doc
             self.aes_key_label.set(f"Clé « {doc.get('name')} » ({doc.get('kdf')})")
             self.notebook.select(self.tab_aes)
-            self._set_status(f"Clé AES chargée : {path.name}")
+            self._set_status("Clé AES chargée depuis le coffre")
         else:
             self._err(f"Type de clé non géré : {t}")
 
-    def _reveal_selected_key(self) -> None:
-        path = self._selected_key_path()
-        if path is None:
+    def _delete_selected_vault_key(self) -> None:
+        entry_id = self._selected_vault_id()
+        if entry_id is None:
             return
-        open_in_file_manager(path)
-
-    def _after_save(self, path: Path) -> None:
-        self._set_status(f"Enregistré → {path}")
-        if hasattr(self, "keys_list"):
+        if not messagebox.askyesno("Coffre", "Supprimer cette clé du coffre ?"):
+            return
+        try:
+            self.vault.remove_entry(entry_id)
             self._refresh_keys_list()
-        if messagebox.askyesno(
-            "Greatuit",
-            f"Clé enregistrée :\n{path}\n\nOuvrir le dossier maintenant ?",
+            self._set_status("Clé supprimée du coffre")
+        except VaultError as exc:
+            self._err(str(exc))
+
+    def _import_file_into_vault(self) -> None:
+        if not self._ensure_vault_unlocked():
+            return
+        path = self._pick_open_key()
+        if not path:
+            return
+        try:
+            doc = load_any_key(Path(path))
+            self.vault.upsert_key(doc, filename=Path(path).name)
+            self._refresh_keys_list()
+            self._set_status(f"Importé dans le coffre : {Path(path).name}")
+        except (KeyError_, VaultError) as exc:
+            self._err(str(exc))
+
+    def _migrate_plaintext_keys(self) -> None:
+        if not self._ensure_vault_unlocked():
+            return
+        folder = user_keys_dir()
+        files = sorted(folder.glob("*.json"))
+        if not files:
+            messagebox.showinfo("Coffre", f"Aucun JSON trouvé dans\n{folder}")
+            return
+        if not messagebox.askyesno(
+            "Coffre",
+            f"Importer {len(files)} fichier(s) de mes-cles/ dans le coffre chiffré ?\n"
+            "Tu pourras ensuite supprimer les JSON en clair.",
         ):
-            open_in_file_manager(path)
+            return
+        try:
+            n = self.vault.import_plaintext_files(files)
+            self._refresh_keys_list()
+            if messagebox.askyesno(
+                "Coffre",
+                f"{n} clé(s) importée(s).\nSupprimer les fichiers JSON en clair de mes-cles/ ?",
+            ):
+                for p in files:
+                    p.unlink(missing_ok=True)
+            self._set_status(f"Migration : {n} clé(s) dans le coffre")
+        except (KeyError_, VaultError, OSError) as exc:
+            self._err(str(exc))
+
+    def _after_vault_save(self, name: str) -> None:
+        self._refresh_keys_list()
+        self._set_status(f"Enregistré dans le coffre : {name}")
 
     def _quick_save_doc(self, doc: dict[str, Any], suffix: str) -> None:
+        if not self._ensure_vault_unlocked():
+            return
         name = str(doc.get("name") or "cle")
-        path = user_keys_dir() / safe_filename(name, suffix)
-        if path.exists():
-            if not messagebox.askyesno(
-                "Greatuit",
-                f"Le fichier existe déjà :\n{path.name}\n\nÉcraser ?",
-            ):
-                return
-        save_json(path, doc)
-        self._after_save(path)
+        fname = safe_filename(name, suffix)
+        try:
+            self.vault.upsert_key(doc, filename=fname)
+            self._after_vault_save(fname)
+        except VaultError as exc:
+            self._err(str(exc))
 
     def _save_as_dialog(self, doc: dict[str, Any], default_name: str, patterns: list[tuple[str, str]]) -> None:
+        if not messagebox.askyesno(
+            "Export en clair",
+            "« Enregistrer sous » crée un fichier JSON lisible hors du coffre "
+            "(pour partage USB/autre PC).\n\nContinuer ?",
+        ):
+            return
         path = filedialog.asksaveasfilename(
-            initialdir=str(user_keys_dir()),
+            initialdir=str(exports_dir()),
             initialfile=default_name,
             defaultextension=Path(default_name).suffix or ".json",
             filetypes=patterns + [("Tous", "*.*")],
@@ -452,7 +540,9 @@ class GreatuitApp(tk.Tk):
         if not path:
             return
         save_json(Path(path), doc)
-        self._after_save(Path(path))
+        self._set_status(f"Export clair → {path}")
+        if messagebox.askyesno("Greatuit", f"Fichier exporté :\n{path}\n\nOuvrir le dossier ?"):
+            open_in_file_manager(Path(path))
 
     def _pick_open_key(self) -> str:
         return filedialog.askopenfilename(
@@ -470,11 +560,10 @@ class GreatuitApp(tk.Tk):
             self.aes_cipher.delete("1.0", tk.END)
         if not silent:
             self.status_var.set("Session AES verrouillée (passphrase oubliée)")
-        else:
-            self.status_var.set("Local — aucune connexion réseau · session AES verrouillée")
 
     def _on_close(self) -> None:
         self.clipboard_guard.cancel()
+        self.vault.lock()
         self._lock_aes_session(silent=True)
         self.destroy()
 
@@ -948,7 +1037,14 @@ class GreatuitApp(tk.Tk):
 
 
 def main() -> None:
-    app = GreatuitApp()
+    bootstrap = tk.Tk()
+    bootstrap.withdraw()
+    vault = SecureVault()
+    if not run_vault_gate(bootstrap, vault):
+        bootstrap.destroy()
+        return
+    bootstrap.destroy()
+    app = GreatuitApp(vault)
     app.mainloop()
 
 

@@ -24,16 +24,25 @@ chmod +x LANCER.sh
 ./LANCER.sh
 ```
 
+## Coffre sécurisé (conteneur)
+
+Au lancement : création ou déverrouillage d’un **coffre** AES-256-GCM (`keys/coffre.greatuit.vault`).
+
+- **Enregistrer** → clé stockée **dans le coffre** (chiffrée au repos)
+- **Enregistrer sous…** → export JSON **en clair** (pour partager) — à utiliser volontairement
+- Inactivité / **Verrouiller coffre** → clés effacées de la mémoire
+- Onglet **Mes clés** → contenu du coffre + migration depuis `mes-cles/`
+
+Sans le mot de passe maître, le fichier coffre est illisible.
+
+Complement OS recommandé : BitLocker (Windows) ou chiffrement disque Linux.
+
 ## Où sont mes clés ?
 
-Tout est local dans le dossier Greatuit :
-
-- **`keys/mes-cles/`** — tes JSON enregistrés (bouton **Enregistrer**)
-- **`keys/`** — exemples fournis
-- **`exports/`** — QR PNG et kits ZIP
-
-Dans l’app : onglet **Mes clés** → liste + **Ouvrir le dossier**.
-Bouton **Où sont mes clés ?** aussi sur les onglets Convertir / AES.
+- **`keys/coffre.greatuit.vault`** — conteneur chiffré (source de vérité)
+- **`keys/mes-cles/`** — ancien stockage clair (à migrer puis supprimer)
+- **`keys/`** — exemples fournis (non secrets)
+- **`exports/`** — QR / kits / exports volontaires en clair
 
 ## Mode USB portable
 
