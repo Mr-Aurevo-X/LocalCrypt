@@ -3,18 +3,27 @@
 SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
-À propos / légal / dons — Tkinter Void Glow.
+À propos / légal / dons / vérif maj — Tkinter Void Glow.
 """
 
 from __future__ import annotations
 
+import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox, ttk
+from typing import Any
 
 from localcrypt import APP_NAME, __version__
 from localcrypt.legal_accept import LEGAL_VERSION, is_legal_accepted, mark_legal_accepted
 from localcrypt.paths import app_root
+from localcrypt.release_notice import (
+    check_latest,
+    is_github_update_check_enabled,
+    open_release_url,
+    read_local_version,
+    set_github_update_check,
+)
 from localcrypt.support import open_support
 from localcrypt.theme import apply_void_glow, style_text_widget
 
@@ -109,27 +118,112 @@ def run_legal_gate(parent: tk.Tk | tk.Toplevel | None = None) -> bool:
 def open_about(parent: tk.Misc) -> None:
     win = tk.Toplevel(parent)
     win.title(f"À propos — {APP_NAME}")
-    win.geometry("780x560")
-    win.minsize(700, 480)
+    win.geometry("820x640")
+    win.minsize(720, 520)
     apply_void_glow(win)
     win.transient(parent)
     win.grab_set()
 
+    local_ver = read_local_version() or f"v{__version__}"
+
     head = ttk.Frame(win, padding=12)
     head.pack(fill=tk.X)
-    ttk.Label(head, text=f"{APP_NAME} {__version__}", style="Accent.TLabel").pack(anchor=tk.W)
+    ttk.Label(head, text=f"{APP_NAME} {local_ver}", style="Accent.TLabel").pack(anchor=tk.W)
     ttk.Label(
         head,
-        text="© 2026 Mr-Aurevo-X · Usage non commercial · Sans télémétrie",
+        text="Éditeur : Mr-Aurevo-X · Usage non commercial · Sans télémétrie",
         style="Muted.TLabel",
     ).pack(anchor=tk.W)
     ttk.Label(
         head,
-        text="Licence : PolyForm Noncommercial 1.0.0 · CGU acceptées (v"
-        + LEGAL_VERSION
-        + ")",
+        text=(
+            "Licence : PolyForm Noncommercial 1.0.0 · CGU v"
+            + LEGAL_VERSION
+            + " · Fourni « en l'état »"
+        ),
         style="Muted.TLabel",
     ).pack(anchor=tk.W)
+
+    # Mises à jour (comme SoftTunes / hubs)
+    updates = ttk.LabelFrame(win, text="Mises à jour", padding=10)
+    updates.pack(fill=tk.X, padx=12, pady=(0, 6))
+    ttk.Label(
+        updates,
+        text=(
+            "Comparaison lecture seule avec GitHub Latest (api.github.com). "
+            "Pas de téléchargement automatique — un clic ouvre la page release."
+        ),
+        style="Muted.TLabel",
+        wraplength=760,
+    ).pack(anchor=tk.W, pady=(0, 6))
+
+    update_var = tk.StringVar(value="Cliquez sur « Vérifier » ou attendez la vérif auto…")
+    ttk.Label(updates, textvariable=update_var).pack(anchor=tk.W)
+
+    check_enabled = tk.BooleanVar(value=is_github_update_check_enabled())
+
+    def on_toggle() -> None:
+        set_github_update_check(check_enabled.get())
+        if not check_enabled.get():
+            update_var.set("Vérification désactivée (préférence enregistrée).")
+            open_btn.configure(state=tk.DISABLED)
+        else:
+            update_var.set("Vérification réactivée — cliquez « Vérifier ».")
+
+    ttk.Checkbutton(
+        updates,
+        text="Vérifier les mises à jour GitHub au démarrage / dans À propos",
+        variable=check_enabled,
+        command=on_toggle,
+    ).pack(anchor=tk.W, pady=(6, 4))
+
+    last_info: dict[str, Any] = {}
+
+    def apply_info(info: dict[str, Any]) -> None:
+        last_info.clear()
+        last_info.update(info or {})
+        msg = str(info.get("message") or info.get("error") or "—")
+        update_var.set(msg)
+        if info.get("updateAvailable") and info.get("releaseUrl"):
+            open_btn.configure(state=tk.NORMAL)
+        else:
+            open_btn.configure(state=tk.DISABLED)
+
+    def do_check(*, silent_fail: bool = False) -> None:
+        if not check_enabled.get():
+            update_var.set("Vérification désactivée.")
+            open_btn.configure(state=tk.DISABLED)
+            return
+        update_var.set("Vérification en cours…")
+
+        def worker() -> None:
+            info = check_latest()
+            win.after(0, lambda: apply_info(info))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def do_open_release() -> None:
+        url = str(last_info.get("releaseUrl") or "")
+        if not url:
+            messagebox.showinfo(APP_NAME, "Aucune URL de release.", parent=win)
+            return
+        result = open_release_url(url)
+        if not result.get("ok"):
+            messagebox.showerror(
+                APP_NAME,
+                f"Lien release refusé : {result.get('error')}",
+                parent=win,
+            )
+
+    row = ttk.Frame(updates)
+    row.pack(fill=tk.X, pady=(4, 0))
+    ttk.Button(row, text="Vérifier maintenant", style="Accent.TButton", command=do_check).pack(
+        side=tk.LEFT, padx=(0, 4)
+    )
+    open_btn = ttk.Button(
+        row, text="Ouvrir la release", command=do_open_release, state=tk.DISABLED
+    )
+    open_btn.pack(side=tk.LEFT, padx=4)
 
     nb = ttk.Notebook(win, padding=8)
     nb.pack(fill=tk.BOTH, expand=True, padx=8, pady=4)
@@ -153,7 +247,6 @@ def open_about(parent: tk.Misc) -> None:
         text.insert("1.0", _read_legal(filename))
         text.configure(state=tk.DISABLED)
 
-    # Dons / soutien
     support = ttk.LabelFrame(win, text="Soutien facultatif (dons)", padding=10)
     support.pack(fill=tk.X, padx=12, pady=(0, 8))
     ttk.Label(
@@ -163,24 +256,29 @@ def open_about(parent: tk.Misc) -> None:
             "Un clic ouvre le navigateur et quitte le mode 100 % local."
         ),
         style="Muted.TLabel",
-        wraplength=720,
+        wraplength=760,
     ).pack(anchor=tk.W, pady=(0, 8))
 
-    row = ttk.Frame(support)
-    row.pack(fill=tk.X)
+    don_row = ttk.Frame(support)
+    don_row.pack(fill=tk.X)
 
     def _don(kind: str, label: str) -> None:
         if not open_support(kind):
             messagebox.showerror(APP_NAME, f"Lien {label} refusé (hors allowlist).", parent=win)
 
-    ttk.Button(row, text="PayPal (don)", style="Accent.TButton", command=lambda: _don("paypal", "PayPal")).pack(
+    ttk.Button(
+        don_row, text="PayPal (don)", style="Accent.TButton", command=lambda: _don("paypal", "PayPal")
+    ).pack(side=tk.LEFT, padx=4)
+    ttk.Button(don_row, text="Revolut (don)", command=lambda: _don("revolut", "Revolut")).pack(
         side=tk.LEFT, padx=4
     )
-    ttk.Button(row, text="Revolut (don)", command=lambda: _don("revolut", "Revolut")).pack(side=tk.LEFT, padx=4)
-    ttk.Button(row, text="Discord (contact)", command=lambda: _don("discord", "Discord")).pack(
+    ttk.Button(don_row, text="Discord (contact)", command=lambda: _don("discord", "Discord")).pack(
         side=tk.LEFT, padx=4
     )
 
     foot = ttk.Frame(win, padding=8)
     foot.pack(fill=tk.X)
     ttk.Button(foot, text="Fermer", command=win.destroy).pack(side=tk.RIGHT)
+
+    # Auto-check on open (like hubs / SoftTunes About)
+    win.after(200, do_check)

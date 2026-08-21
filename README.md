@@ -16,8 +16,14 @@ Ancien nom : Greatuit (fichiers `.greatuit.*` encore lisibles).
 
 - Premier lancement : acceptation des **CGU** + licence
 - Dossier `legal/` : CGU, confidentialité, mentions, licences, note LocalCrypt
-- Bouton **À propos / dons** dans l’app (textes + liens)
+- Bouton **À propos / dons** : textes + **vérif maj GitHub** + liens de soutien
 - Fourni **en l’état** ; usage **non commercial** ; pas de télémétrie éditeur
+
+## Mises à jour
+
+Comparaison lecture seule avec GitHub Latest (`Mr-Aurevo-X/LocalCrypt`).  
+Pas de téléchargement auto — bandeau + bouton « Ouvrir la release ».  
+Désactivable dans À propos (`checkGithubUpdates` dans les réglages Mr-Aurevo-X).
 
 ## Soutien (dons facultatifs)
 

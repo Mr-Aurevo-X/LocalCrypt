@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 import tkinter as tk
 from pathlib import Path
@@ -30,6 +31,7 @@ from localcrypt.paths import exports_dir, keys_dir, open_in_file_manager, user_k
 from localcrypt.poly_subst import PolySubstError
 from localcrypt.poly_subst import key_document as poly_key_document
 from localcrypt.qr_share import QrShareError, contains_raw_secret, image_to_key, payload_to_qr_image, save_qr_png
+from localcrypt.release_notice import check_latest, open_release_url
 from localcrypt.share_kit import export_share_kit
 from localcrypt.substitute import SubstitutionError
 from localcrypt.substitute import key_document as subst_key_document
@@ -86,6 +88,7 @@ class LocalCryptApp(tk.Tk):
         self._last_activity = time.monotonic()
         self._idle_after: str | None = None
         self._vault_entry_ids: list[str] = []
+        self._release_info: dict[str, Any] | None = None
 
         self._build()
         self._arm_idle()
@@ -93,11 +96,25 @@ class LocalCryptApp(tk.Tk):
         self.bind_all("<Button>", self._on_activity)
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self._set_status(f"Coffre déverrouillé — {vault_path().name}")
-
+        self.after(800, self._start_release_check)
 
     def _build(self) -> None:
+        # Bandeau maj (comme SoftTunes / hubs) — masqué par défaut
+        self.release_banner = ttk.Frame(self, padding=(8, 6))
+        self.release_msg = tk.StringVar(value="")
+        ttk.Label(self.release_banner, textvariable=self.release_msg, style="Accent.TLabel").pack(
+            side=tk.LEFT, fill=tk.X, expand=True
+        )
+        ttk.Button(
+            self.release_banner, text="Ouvrir la release", command=self._open_release_banner
+        ).pack(side=tk.RIGHT, padx=4)
+        ttk.Button(self.release_banner, text="×", width=3, command=self._dismiss_release_banner).pack(
+            side=tk.RIGHT
+        )
+
         top = ttk.Frame(self, padding=8)
         top.pack(fill=tk.BOTH, expand=True)
+        self._content_top = top
 
         self.notebook = ttk.Notebook(top)
         self.notebook.pack(fill=tk.BOTH, expand=True)
@@ -348,6 +365,35 @@ class LocalCryptApp(tk.Tk):
 
     def _on_activity(self, _event: tk.Event | None = None) -> None:
         self._last_activity = time.monotonic()
+
+    def _start_release_check(self) -> None:
+        def worker() -> None:
+            info = check_latest()
+            self.after(0, lambda: self._apply_release_info(info))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _apply_release_info(self, info: dict[str, Any]) -> None:
+        self._release_info = info
+        if not info.get("ok") or not info.get("updateAvailable"):
+            return
+        self.release_msg.set(str(info.get("message") or "Nouvelle version disponible"))
+        if not self.release_banner.winfo_ismapped():
+            self.release_banner.pack(fill=tk.X, before=self._content_top)
+
+    def _dismiss_release_banner(self) -> None:
+        self.release_banner.pack_forget()
+
+    def _open_release_banner(self) -> None:
+        url = ""
+        if self._release_info:
+            url = str(self._release_info.get("releaseUrl") or "")
+        if not url:
+            open_about(self)
+            return
+        result = open_release_url(url)
+        if not result.get("ok"):
+            self._err(f"Lien release refusé : {result.get('error')}")
 
     def _arm_idle(self) -> None:
         if self._idle_after is not None:

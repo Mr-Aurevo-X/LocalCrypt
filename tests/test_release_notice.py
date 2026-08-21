@@ -1,0 +1,69 @@
+from localcrypt.release_notice import (
+    GITHUB_REPO,
+    check_latest,
+    is_remote_newer,
+    normalize_version,
+    open_release_url,
+    read_local_version,
+)
+
+
+def test_normalize_version():
+    assert normalize_version("1.4.1") == "v1.4.1"
+    assert normalize_version("v1.4.1") == "v1.4.1"
+
+
+def test_is_remote_newer():
+    assert is_remote_newer("v1.5.0", "v1.4.1") is True
+    assert is_remote_newer("v1.4.1", "v1.4.1") is False
+    assert is_remote_newer("v1.4.0", "v1.4.1") is False
+
+
+def test_read_local_version_from_version_json():
+    ver = read_local_version()
+    assert ver is not None
+    assert ver.startswith("v")
+
+
+def test_check_latest_skipped(monkeypatch):
+    monkeypatch.setattr(
+        "localcrypt.release_notice.is_github_update_check_enabled",
+        lambda: False,
+    )
+    info = check_latest()
+    assert info["ok"] is True
+    assert info.get("skipped") is True
+    assert info["updateAvailable"] is False
+
+
+def test_check_latest_with_mock(monkeypatch):
+    monkeypatch.setattr(
+        "localcrypt.release_notice.is_github_update_check_enabled",
+        lambda: True,
+    )
+    monkeypatch.setattr(
+        "localcrypt.release_notice.read_local_version",
+        lambda _app_dir=None: "v1.0.0",
+    )
+
+    def fake_api(repo: str):
+        assert repo == GITHUB_REPO
+        return {
+            "tag_name": "v9.9.9",
+            "html_url": f"https://github.com/{GITHUB_REPO}/releases/tag/v9.9.9",
+            "assets": [],
+        }
+
+    monkeypatch.setattr("localcrypt.release_notice._api_latest_release", fake_api)
+    info = check_latest()
+    assert info["ok"] is True
+    assert info["updateAvailable"] is True
+    assert info["remote"] == "v9.9.9"
+
+
+def test_open_release_url_rejects_evil(monkeypatch):
+    monkeypatch.setattr("localcrypt.release_notice.webbrowser.open", lambda _u: True)
+    bad = open_release_url("https://evil.example/releases/latest")
+    assert bad["ok"] is False
+    good = open_release_url(f"https://github.com/{GITHUB_REPO}/releases/latest")
+    assert good["ok"] is True
