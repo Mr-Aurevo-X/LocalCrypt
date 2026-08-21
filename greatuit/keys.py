@@ -27,7 +27,34 @@ def load_json(path: Path) -> dict[str, Any]:
 
 
 def save_json(path: Path, doc: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def safe_filename(name: str, suffix: str) -> str:
+    cleaned = "".join(c if c.isalnum() or c in "-_" else "-" for c in (name or "cle").strip())
+    cleaned = cleaned.strip("-_") or "cle"
+    if not suffix.startswith("."):
+        suffix = "." + suffix
+    return f"{cleaned}{suffix}"
+
+
+def describe_key(doc: dict[str, Any]) -> str:
+    t = doc.get("type", "?")
+    name = doc.get("name", "sans-nom")
+    if t == "substitution":
+        n = len(doc.get("map") or {})
+        return f"{name} · substitution ({n} symboles)"
+    if t == "poly-subst":
+        return f"{name} · Substitution+ (autokey)"
+    if t == "aes-gcm":
+        return f"{name} · AES ({doc.get('kdf', '?')})"
+    return f"{name} · {t}"
+
+
+def load_any_key(path: Path) -> dict[str, Any]:
+    doc = load_json(path)
+    return parse_key_dict(doc)
 
 
 def load_substitution_key(path: Path) -> dict[str, Any]:

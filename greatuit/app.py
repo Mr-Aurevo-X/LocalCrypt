@@ -15,7 +15,17 @@ from greatuit import __version__
 from greatuit import aes_crypto, binary, morse, poly_subst, substitute
 from greatuit.aes_crypto import AesError
 from greatuit.clipboard_guard import ClipboardGuard
-from greatuit.keys import KeyError_, load_aes_key, load_poly_key, load_substitution_key, save_json
+from greatuit.keys import (
+    KeyError_,
+    describe_key,
+    load_aes_key,
+    load_any_key,
+    load_poly_key,
+    load_substitution_key,
+    safe_filename,
+    save_json,
+)
+from greatuit.paths import exports_dir, keys_dir, list_key_files, open_in_file_manager, user_keys_dir
 from greatuit.poly_subst import PolySubstError
 from greatuit.poly_subst import key_document as poly_key_document
 from greatuit.qr_share import QrShareError, contains_raw_secret, image_to_key, payload_to_qr_image, save_qr_png
@@ -58,8 +68,8 @@ class GreatuitApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title(f"Greatuit {__version__}")
-        self.geometry("960x640")
-        self.minsize(800, 520)
+        self.geometry("1000x700")
+        self.minsize(860, 560)
 
         self.clipboard_guard = ClipboardGuard(self, delay_ms=30_000)
         self.subst_doc: dict[str, Any] = subst_key_document("exemple", DEFAULT_SUBST_MAP)
@@ -86,15 +96,20 @@ class GreatuitApp(tk.Tk):
 
         self.tab_convert = ttk.Frame(self.notebook, padding=8)
         self.tab_aes = ttk.Frame(self.notebook, padding=8)
+        self.tab_keys = ttk.Frame(self.notebook, padding=8)
         self.notebook.add(self.tab_convert, text="Convertir (codage)")
         self.notebook.add(self.tab_aes, text="AES (chiffrement)")
+        self.notebook.add(self.tab_keys, text="Mes clés")
 
         self._build_convert_tab()
         self._build_aes_tab()
+        self._build_keys_tab()
 
         status = ttk.Frame(self, padding=(8, 4))
         status.pack(fill=tk.X)
-        self.status_var = tk.StringVar(value="Local — aucune connexion réseau")
+        self.status_var = tk.StringVar(
+            value=f"Local — clés enregistrées dans : {user_keys_dir()}"
+        )
         ttk.Label(status, textvariable=self.status_var).pack(side=tk.LEFT)
         ttk.Label(status, text="Greatuit · 100 % local").pack(side=tk.RIGHT)
 
@@ -151,8 +166,9 @@ class GreatuitApp(tk.Tk):
         sbtns = ttk.Frame(self.subst_frame)
         sbtns.pack(fill=tk.X, pady=4)
         ttk.Button(sbtns, text="Appliquer map", command=self._apply_subst_map).pack(side=tk.LEFT, padx=2)
-        ttk.Button(sbtns, text="Importer JSON", command=self._import_subst_json).pack(side=tk.LEFT, padx=2)
-        ttk.Button(sbtns, text="Exporter JSON", command=self._export_subst_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="Charger…", command=self._import_subst_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="Enregistrer", command=self._quick_save_subst).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="Enregistrer sous…", command=self._export_subst_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(sbtns, text="Afficher QR", command=lambda: self._show_qr(self.subst_doc)).pack(
             side=tk.LEFT, padx=2
         )
@@ -162,9 +178,10 @@ class GreatuitApp(tk.Tk):
         ttk.Button(sbtns, text="Importer QR", command=self._import_subst_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(
             sbtns,
-            text="Exporter kit",
+            text="Kit ZIP",
             command=lambda: self._export_kit(self.subst_doc, "cle-subst.greatuit.json"),
         ).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="Où sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
 
         self.poly_frame = ttk.LabelFrame(
             f,
@@ -185,8 +202,9 @@ class GreatuitApp(tk.Tk):
         ttk.Button(pbtns, text="Appliquer mot-clé", command=self._apply_poly_keyword).pack(
             side=tk.LEFT, padx=2
         )
-        ttk.Button(pbtns, text="Importer JSON", command=self._import_poly_json).pack(side=tk.LEFT, padx=2)
-        ttk.Button(pbtns, text="Exporter JSON", command=self._export_poly_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Charger…", command=self._import_poly_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Enregistrer", command=self._quick_save_poly).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Enregistrer sous…", command=self._export_poly_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(pbtns, text="Afficher QR", command=lambda: self._show_qr(self.poly_doc)).pack(
             side=tk.LEFT, padx=2
         )
@@ -196,9 +214,10 @@ class GreatuitApp(tk.Tk):
         ttk.Button(pbtns, text="Importer QR", command=self._import_poly_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(
             pbtns,
-            text="Exporter kit",
+            text="Kit ZIP",
             command=lambda: self._export_kit(self.poly_doc, "cle-poly.greatuit.json"),
         ).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Où sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
 
         self._update_key_panels()
 
@@ -224,12 +243,14 @@ class GreatuitApp(tk.Tk):
 
         kbtns = ttk.Frame(f)
         kbtns.pack(fill=tk.X, pady=4)
-        ttk.Button(kbtns, text="Importer clé JSON", command=self._import_aes_json).pack(side=tk.LEFT, padx=2)
-        ttk.Button(kbtns, text="Exporter clé JSON", command=self._export_aes_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Charger clé…", command=self._import_aes_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Enregistrer", command=self._quick_save_aes).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Enregistrer sous…", command=self._export_aes_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Afficher QR clé", command=self._show_aes_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Sauver QR clé", command=self._save_aes_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Importer QR clé", command=self._import_aes_qr).pack(side=tk.LEFT, padx=2)
-        ttk.Button(kbtns, text="Exporter kit", command=self._export_aes_kit).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Kit ZIP", command=self._export_aes_kit).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Où sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
 
         self.aes_key_label = tk.StringVar(value="Aucune clé AES chargée")
         ttk.Label(f, textvariable=self.aes_key_label).pack(anchor=tk.W, pady=4)
@@ -259,6 +280,49 @@ class GreatuitApp(tk.Tk):
         ttk.Button(abtns, text="Déchiffrer fichier…", command=self._aes_decrypt_file).pack(side=tk.LEFT, padx=2)
         ttk.Button(abtns, text="Verrouiller session", command=self._lock_aes_session).pack(side=tk.RIGHT, padx=2)
 
+    def _build_keys_tab(self) -> None:
+        f = self.tab_keys
+        ttk.Label(
+            f,
+            text="Toutes tes clés JSON sont listées ici. Par défaut elles sont sauvées dans le dossier mes-clés.",
+            wraplength=920,
+        ).pack(anchor=tk.W, pady=(0, 6))
+
+        self.keys_path_var = tk.StringVar(value=str(user_keys_dir()))
+        path_row = ttk.Frame(f)
+        path_row.pack(fill=tk.X, pady=4)
+        ttk.Label(path_row, text="Dossier :").pack(side=tk.LEFT)
+        ttk.Entry(path_row, textvariable=self.keys_path_var, state="readonly").pack(
+            side=tk.LEFT, fill=tk.X, expand=True, padx=6
+        )
+        ttk.Button(path_row, text="Ouvrir le dossier", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
+        ttk.Button(path_row, text="Rafraîchir", command=self._refresh_keys_list).pack(side=tk.LEFT, padx=2)
+
+        list_frame = ttk.Frame(f)
+        list_frame.pack(fill=tk.BOTH, expand=True, pady=6)
+        self.keys_list = tk.Listbox(list_frame, height=16)
+        scroll = ttk.Scrollbar(list_frame, orient=tk.VERTICAL, command=self.keys_list.yview)
+        self.keys_list.configure(yscrollcommand=scroll.set)
+        self.keys_list.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scroll.pack(side=tk.RIGHT, fill=tk.Y)
+        self.keys_list.bind("<Double-Button-1>", lambda _e: self._load_selected_key())
+        self._key_list_paths: list[Path] = []
+
+        actions = ttk.Frame(f)
+        actions.pack(fill=tk.X)
+        ttk.Button(actions, text="Charger la clé sélectionnée", command=self._load_selected_key).pack(
+            side=tk.LEFT, padx=2
+        )
+        ttk.Button(actions, text="Ouvrir le fichier", command=self._reveal_selected_key).pack(
+            side=tk.LEFT, padx=2
+        )
+        ttk.Label(
+            actions,
+            text="Astuce : double-clic = charger · bouton Enregistrer (autres onglets) = sauve ici",
+        ).pack(side=tk.LEFT, padx=10)
+
+        self._refresh_keys_list()
+
     # ----- activity / lock -----
 
     def _on_activity(self, _event: tk.Event | None = None) -> None:
@@ -279,7 +343,125 @@ class GreatuitApp(tk.Tk):
         self._arm_idle()
 
     def _on_tab_change(self, _event: object | None = None) -> None:
-        self._lock_aes_session(silent=True)
+        try:
+            tab = self.notebook.tab(self.notebook.select(), "text")
+        except Exception:
+            tab = ""
+        if tab == "Mes clés":
+            self._refresh_keys_list()
+        else:
+            self._lock_aes_session(silent=True)
+
+    def _open_keys_folder(self) -> None:
+        folder = user_keys_dir()
+        open_in_file_manager(folder)
+        self._set_status(f"Dossier ouvert : {folder}")
+
+    def _refresh_keys_list(self) -> None:
+        if not hasattr(self, "keys_list"):
+            return
+        self.keys_list.delete(0, tk.END)
+        self._key_list_paths = []
+        for path in list_key_files():
+            try:
+                doc = load_any_key(path)
+                try:
+                    rel = path.relative_to(keys_dir())
+                except ValueError:
+                    rel = path.name
+                label = f"{describe_key(doc)}  ·  {rel}"
+            except Exception:
+                label = f"(illisible) {path.name}"
+            self.keys_list.insert(tk.END, label)
+            self._key_list_paths.append(path)
+        self.keys_path_var.set(str(user_keys_dir()))
+        self._set_status(f"{len(self._key_list_paths)} clé(s) trouvée(s)")
+
+    def _selected_key_path(self) -> Path | None:
+        sel = self.keys_list.curselection()
+        if not sel:
+            self._err("Sélectionne une clé dans la liste.")
+            return None
+        return self._key_list_paths[int(sel[0])]
+
+    def _load_selected_key(self) -> None:
+        path = self._selected_key_path()
+        if path is None:
+            return
+        try:
+            doc = load_any_key(path)
+        except KeyError_ as exc:
+            self._err(str(exc))
+            return
+        t = doc.get("type")
+        if t == "substitution":
+            self.subst_doc = doc
+            self._refresh_subst_map_field()
+            self.convert_mode.set("Substitution")
+            self.notebook.select(self.tab_convert)
+            self._set_status(f"Clé substitution chargée : {path.name}")
+        elif t == "poly-subst":
+            self.poly_doc = doc
+            self.poly_keyword_var.set(str(doc.get("keyword", "")))
+            self.convert_mode.set("Substitution+")
+            self.notebook.select(self.tab_convert)
+            self._set_status(f"Clé Substitution+ chargée : {path.name}")
+        elif t == "aes-gcm":
+            self.aes_doc = doc
+            self.aes_key_label.set(f"Clé « {doc.get('name')} » ({doc.get('kdf')})")
+            self.notebook.select(self.tab_aes)
+            self._set_status(f"Clé AES chargée : {path.name}")
+        else:
+            self._err(f"Type de clé non géré : {t}")
+
+    def _reveal_selected_key(self) -> None:
+        path = self._selected_key_path()
+        if path is None:
+            return
+        open_in_file_manager(path)
+
+    def _after_save(self, path: Path) -> None:
+        self._set_status(f"Enregistré → {path}")
+        if hasattr(self, "keys_list"):
+            self._refresh_keys_list()
+        if messagebox.askyesno(
+            "Greatuit",
+            f"Clé enregistrée :\n{path}\n\nOuvrir le dossier maintenant ?",
+        ):
+            open_in_file_manager(path)
+
+    def _quick_save_doc(self, doc: dict[str, Any], suffix: str) -> None:
+        name = str(doc.get("name") or "cle")
+        path = user_keys_dir() / safe_filename(name, suffix)
+        if path.exists():
+            if not messagebox.askyesno(
+                "Greatuit",
+                f"Le fichier existe déjà :\n{path.name}\n\nÉcraser ?",
+            ):
+                return
+        save_json(path, doc)
+        self._after_save(path)
+
+    def _save_as_dialog(self, doc: dict[str, Any], default_name: str, patterns: list[tuple[str, str]]) -> None:
+        path = filedialog.asksaveasfilename(
+            initialdir=str(user_keys_dir()),
+            initialfile=default_name,
+            defaultextension=Path(default_name).suffix or ".json",
+            filetypes=patterns + [("Tous", "*.*")],
+        )
+        if not path:
+            return
+        save_json(Path(path), doc)
+        self._after_save(Path(path))
+
+    def _pick_open_key(self) -> str:
+        return filedialog.askopenfilename(
+            initialdir=str(user_keys_dir()),
+            filetypes=[
+                ("Clés Greatuit", "*.json"),
+                ("Tous", "*.*"),
+            ],
+        )
 
     def _lock_aes_session(self, silent: bool = False) -> None:
         self.passphrase_var.set("")
@@ -441,32 +623,40 @@ class GreatuitApp(tk.Tk):
             self._err(str(exc))
 
     def _import_subst_json(self) -> None:
-        path = filedialog.askopenfilename(filetypes=[("Clé Greatuit", "*.json"), ("Tous", "*.*")])
+        path = self._pick_open_key()
         if not path:
             return
         try:
             self.subst_doc = load_substitution_key(Path(path))
             self._refresh_subst_map_field()
-            self._set_status(f"Clé substitution importée : {self.subst_doc.get('name')}")
+            self._set_status(f"Clé substitution chargée : {Path(path).name}")
         except KeyError_ as exc:
             self._err(str(exc))
+
+    def _quick_save_subst(self) -> None:
+        try:
+            self._apply_subst_map()
+            self._quick_save_doc(self.subst_doc, ".greatuit.json")
+        except Exception:
+            return
 
     def _export_subst_json(self) -> None:
         try:
             self._apply_subst_map()
         except Exception:
             return
-        path = filedialog.asksaveasfilename(
-            defaultextension=".greatuit.json",
-            filetypes=[("Clé Greatuit", "*.greatuit.json"), ("JSON", "*.json")],
+        name = safe_filename(str(self.subst_doc.get("name") or "cle-subst"), ".greatuit.json")
+        self._save_as_dialog(
+            self.subst_doc,
+            name,
+            [("Clé Greatuit", "*.greatuit.json"), ("JSON", "*.json")],
         )
-        if not path:
-            return
-        save_json(Path(path), self.subst_doc)
-        self._set_status("Clé substitution exportée")
 
     def _import_subst_qr(self) -> None:
-        path = filedialog.askopenfilename(filetypes=[("Images", "*.png;*.jpg;*.jpeg;*.bmp"), ("Tous", "*.*")])
+        path = filedialog.askopenfilename(
+            initialdir=str(exports_dir()),
+            filetypes=[("Images", "*.png;*.jpg;*.jpeg;*.bmp"), ("Tous", "*.*")],
+        )
         if not path:
             return
         try:
@@ -480,15 +670,22 @@ class GreatuitApp(tk.Tk):
             self._err(str(exc))
 
     def _import_poly_json(self) -> None:
-        path = filedialog.askopenfilename(filetypes=[("Clé Greatuit", "*.json"), ("Tous", "*.*")])
+        path = self._pick_open_key()
         if not path:
             return
         try:
             self.poly_doc = load_poly_key(Path(path))
             self.poly_keyword_var.set(str(self.poly_doc.get("keyword", "")))
-            self._set_status(f"Clé Substitution+ importée : {self.poly_doc.get('name')}")
+            self._set_status(f"Clé Substitution+ chargée : {Path(path).name}")
         except KeyError_ as exc:
             self._err(str(exc))
+
+    def _quick_save_poly(self) -> None:
+        try:
+            self._apply_poly_keyword()
+            self._quick_save_doc(self.poly_doc, ".greatuit.json")
+        except Exception:
+            return
 
     def _export_poly_json(self) -> None:
         try:
@@ -497,17 +694,18 @@ class GreatuitApp(tk.Tk):
             return
         if not self.poly_doc.get("keyword"):
             return
-        path = filedialog.asksaveasfilename(
-            defaultextension=".greatuit.json",
-            filetypes=[("Clé Greatuit", "*.greatuit.json"), ("JSON", "*.json")],
+        name = safe_filename(str(self.poly_doc.get("name") or "cle-poly"), ".greatuit.json")
+        self._save_as_dialog(
+            self.poly_doc,
+            name,
+            [("Clé Greatuit", "*.greatuit.json"), ("JSON", "*.json")],
         )
-        if not path:
-            return
-        save_json(Path(path), self.poly_doc)
-        self._set_status("Clé Substitution+ exportée")
 
     def _import_poly_qr(self) -> None:
-        path = filedialog.askopenfilename(filetypes=[("Images", "*.png;*.jpg;*.jpeg;*.bmp"), ("Tous", "*.*")])
+        path = filedialog.askopenfilename(
+            initialdir=str(exports_dir()),
+            filetypes=[("Images", "*.png;*.jpg;*.jpeg;*.bmp"), ("Tous", "*.*")],
+        )
         if not path:
             return
         try:
@@ -536,7 +734,7 @@ class GreatuitApp(tk.Tk):
         salt = aes_crypto.new_salt()
         self.aes_doc = aes_crypto.make_passphrase_key_doc(name, salt, hint=hint)
         self.aes_key_label.set(f"Clé Argon2id « {name} » — saisissez la passphrase pour chiffrer/déchiffrer")
-        self._set_status("Nouvelle clé AES (passphrase) créée — exportez-la pour la partager")
+        self._set_status("Nouvelle clé AES créée — clique Enregistrer pour la retrouver dans Mes clés")
 
     def _new_aes_raw_key(self) -> None:
         if not messagebox.askyesno(
@@ -550,10 +748,10 @@ class GreatuitApp(tk.Tk):
         key = aes_crypto.generate_raw_key()
         self.aes_doc = aes_crypto.make_raw_key_doc(name, key)
         self.aes_key_label.set(f"Clé raw « {name} » — secret dans le fichier/QR")
-        self._set_status("Nouvelle clé AES raw créée")
+        self._set_status("Nouvelle clé AES raw — clique Enregistrer pour la sauver dans Mes clés")
 
     def _import_aes_json(self) -> None:
-        path = filedialog.askopenfilename(filetypes=[("Clé AES", "*.json"), ("Tous", "*.*")])
+        path = self._pick_open_key()
         if not path:
             return
         try:
@@ -563,22 +761,27 @@ class GreatuitApp(tk.Tk):
             self.aes_key_label.set(f"Clé « {name} » ({kdf})")
             if contains_raw_secret(self.aes_doc):
                 messagebox.showwarning("Greatuit", "Cette clé raw contient le secret.")
-            self._set_status("Clé AES importée")
+            self._set_status(f"Clé AES chargée : {Path(path).name}")
         except KeyError_ as exc:
             self._err(str(exc))
 
+    def _quick_save_aes(self) -> None:
+        if not self.aes_doc:
+            self._err("Aucune clé AES à enregistrer.")
+            return
+        suffix = ".greatuit-aes.json"
+        self._quick_save_doc(self.aes_doc, suffix)
+
     def _export_aes_json(self) -> None:
         if not self.aes_doc:
-            self._err("Aucune clé AES à exporter.")
+            self._err("Aucune clé AES à enregistrer.")
             return
-        path = filedialog.asksaveasfilename(
-            defaultextension=".greatuit-aes.json",
-            filetypes=[("Clé AES Greatuit", "*.greatuit-aes.json"), ("JSON", "*.json")],
+        name = safe_filename(str(self.aes_doc.get("name") or "cle-aes"), ".greatuit-aes.json")
+        self._save_as_dialog(
+            self.aes_doc,
+            name,
+            [("Clé AES Greatuit", "*.greatuit-aes.json"), ("JSON", "*.json")],
         )
-        if not path:
-            return
-        save_json(Path(path), self.aes_doc)
-        self._set_status("Clé AES exportée")
 
     def _show_aes_qr(self) -> None:
         if not self.aes_doc:
@@ -704,8 +907,12 @@ class GreatuitApp(tk.Tk):
 
     def _save_qr(self, doc: dict[str, Any]) -> None:
         try:
+            default = safe_filename(str(doc.get("name") or "cle"), ".png")
             path = filedialog.asksaveasfilename(
-                defaultextension=".png", filetypes=[("PNG", "*.png")]
+                initialdir=str(exports_dir()),
+                initialfile=default,
+                defaultextension=".png",
+                filetypes=[("PNG", "*.png")],
             )
             if not path:
                 return
@@ -715,12 +922,17 @@ class GreatuitApp(tk.Tk):
                     "Ce QR contient le secret — ne le photographiez pas en public.",
                 )
             save_qr_png(doc, Path(path))
-            self._set_status(f"QR enregistré : {Path(path).name}")
+            self._set_status(f"QR enregistré : {path}")
+            if messagebox.askyesno("Greatuit", f"QR sauvé :\n{path}\n\nOuvrir le dossier ?"):
+                open_in_file_manager(Path(path))
         except QrShareError as exc:
             self._err(str(exc))
 
     def _export_kit(self, doc: dict[str, Any], key_filename: str) -> None:
+        default = safe_filename(str(doc.get("name") or "kit"), ".zip")
         path = filedialog.asksaveasfilename(
+            initialdir=str(exports_dir()),
+            initialfile=default,
             defaultextension=".zip",
             filetypes=[("Kit ZIP", "*.zip")],
         )
@@ -728,7 +940,9 @@ class GreatuitApp(tk.Tk):
             return
         try:
             export_share_kit(Path(path), doc, key_filename=key_filename)
-            self._set_status(f"Kit exporté : {Path(path).name}")
+            self._set_status(f"Kit exporté : {path}")
+            if messagebox.askyesno("Greatuit", f"Kit sauvé :\n{path}\n\nOuvrir le dossier ?"):
+                open_in_file_manager(Path(path))
         except Exception as exc:
             self._err(str(exc))
 

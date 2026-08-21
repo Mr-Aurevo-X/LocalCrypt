@@ -7,5 +7,7 @@ dist/
 build/
 .kit_tmp/
 *.greatuit.enc
+keys/mes-cles/
+exports/
 .DS_Store
 Thumbs.db

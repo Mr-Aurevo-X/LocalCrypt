@@ -24,6 +24,17 @@ chmod +x LANCER.sh
 ./LANCER.sh
 ```
 
+## Où sont mes clés ?
+
+Tout est local dans le dossier Greatuit :
+
+- **`keys/mes-cles/`** — tes JSON enregistrés (bouton **Enregistrer**)
+- **`keys/`** — exemples fournis
+- **`exports/`** — QR PNG et kits ZIP
+
+Dans l’app : onglet **Mes clés** → liste + **Ouvrir le dossier**.
+Bouton **Où sont mes clés ?** aussi sur les onglets Convertir / AES.
+
 ## Mode USB portable
 
 1. Copiez **tout le dossier** Greatuit (y compris `.venv` si déjà créé) sur une clé USB.
