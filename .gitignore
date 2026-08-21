@@ -7,7 +7,9 @@ dist/
 build/
 .kit_tmp/
 *.greatuit.enc
-keys/mes-cles/
+keys/mes-cles/*
+!keys/mes-cles/.gitkeep
+!keys/mes-cles/LISEZMOI.txt
 exports/
 .DS_Store
 Thumbs.db
