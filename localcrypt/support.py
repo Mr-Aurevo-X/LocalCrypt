@@ -3,28 +3,18 @@
 SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
-Liens de soutien (dons / contact) — allowlist stricte, ouverture navigateur volontaire.
+Liens de soutien — Discord (navigateur) + dons crypto (presse-papiers).
 """
-
 from __future__ import annotations
 
 import webbrowser
+from typing import Any
 from urllib.parse import urlparse
 
-SUPPORT_URLS: dict[str, str] = {
-    "discord": "https://discord.com/users/406891052516114442",
-    "paypal": "https://www.paypal.com/paypalme/aurevo1",
-    "revolut": "https://revolut.me/mr_aurevo_x",
-}
+from . import hub_update
 
-_ALLOWED_HOSTS = frozenset(
-    {
-        "discord.com",
-        "www.paypal.com",
-        "paypal.com",
-        "revolut.me",
-    }
-)
+SUPPORT_URLS = hub_update.SUPPORT_URLS
+_ALLOWED_HOSTS = frozenset({"discord.com"})
 
 
 def support_url(kind: str) -> str:
@@ -32,8 +22,10 @@ def support_url(kind: str) -> str:
 
 
 def open_support(kind: str) -> bool:
-    """Ouvre un lien de soutien allowlisté. Retourne False si refusé."""
-    url = support_url(kind)
+    key = str(kind or "").lower()
+    if key == "crypto":
+        return False
+    url = support_url(key)
     if not url:
         return False
     host = (urlparse(url).hostname or "").lower()
@@ -41,3 +33,11 @@ def open_support(kind: str) -> bool:
         return False
     webbrowser.open(url)
     return True
+
+
+def list_crypto_donations() -> dict[str, Any]:
+    return hub_update.list_crypto_donations()
+
+
+def copy_crypto_address(asset_id: str) -> dict[str, Any]:
+    return hub_update.copy_crypto_address(asset_id)

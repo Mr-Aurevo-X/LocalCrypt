@@ -29,8 +29,7 @@ Désactivable dans À propos (`checkGithubUpdates` dans les réglages Mr-Aurevo-
 
 Un don **n’est pas** un prix de licence et n’achète ni support ni mises à jour.
 
-- PayPal : https://www.paypal.com/paypalme/aurevo1
-- Revolut : https://revolut.me/mr_aurevo_x
+- Dons crypto : https://github.com/Mr-Aurevo-X#user-content-support (ou copie depuis À propos)
 - Discord (contact) : https://discord.com/users/406891052516114442
 
 ## Lancer (Windows)

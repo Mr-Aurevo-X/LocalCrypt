@@ -24,13 +24,11 @@ from localcrypt.release_notice import (
     read_local_version,
     set_github_update_check,
 )
-from localcrypt.support import open_support
+from localcrypt.support import copy_crypto_address, list_crypto_donations, open_support
 from localcrypt.theme import apply_void_glow, style_text_widget
-
 
 def legal_dir() -> Path:
     return app_root() / "legal"
-
 
 def _read_legal(name: str) -> str:
     path = legal_dir() / name
@@ -40,7 +38,6 @@ def _read_legal(name: str) -> str:
         return path.read_text(encoding="utf-8")
     except OSError as exc:
         return f"(Impossible de lire {name} : {exc})"
-
 
 def run_legal_gate(parent: tk.Tk | tk.Toplevel | None = None) -> bool:
     """Premier lancement : accepter CGU + licence. True = continuer."""
@@ -65,7 +62,7 @@ def run_legal_gate(parent: tk.Tk | tk.Toplevel | None = None) -> bool:
         dlg,
         text=(
             "Logiciel gratuit pour usage non commercial. "
-            "Fourni « en l'état ». Les dons (PayPal / Revolut) sont facultatifs "
+            "Fourni « en l'état ». Les dons crypto sont facultatifs "
             "et n'achètent ni licence ni support."
         ),
         style="Muted.TLabel",
@@ -113,7 +110,6 @@ def run_legal_gate(parent: tk.Tk | tk.Toplevel | None = None) -> bool:
     dlg.protocol("WM_DELETE_WINDOW", on_cancel)
     dlg.wait_window()
     return bool(result["ok"])
-
 
 def open_about(parent: tk.Misc) -> None:
     win = tk.Toplevel(parent)
@@ -253,7 +249,7 @@ def open_about(parent: tk.Misc) -> None:
         support,
         text=(
             "Un don n'est pas un prix de licence et n'achète ni support ni mises à jour. "
-            "Un clic ouvre le navigateur et quitte le mode 100 % local."
+            "Discord ouvre le navigateur ; les adresses crypto se copient localement."
         ),
         style="Muted.TLabel",
         wraplength=760,
@@ -262,19 +258,41 @@ def open_about(parent: tk.Misc) -> None:
     don_row = ttk.Frame(support)
     don_row.pack(fill=tk.X)
 
-    def _don(kind: str, label: str) -> None:
-        if not open_support(kind):
-            messagebox.showerror(APP_NAME, f"Lien {label} refusé (hors allowlist).", parent=win)
+    def _don_discord() -> None:
+        if not open_support("discord"):
+            messagebox.showerror(APP_NAME, "Lien Discord refusé (hors allowlist).", parent=win)
 
-    ttk.Button(
-        don_row, text="PayPal (don)", style="Accent.TButton", command=lambda: _don("paypal", "PayPal")
-    ).pack(side=tk.LEFT, padx=4)
-    ttk.Button(don_row, text="Revolut (don)", command=lambda: _don("revolut", "Revolut")).pack(
-        side=tk.LEFT, padx=4
-    )
-    ttk.Button(don_row, text="Discord (contact)", command=lambda: _don("discord", "Discord")).pack(
-        side=tk.LEFT, padx=4
-    )
+    def _copy_crypto(asset_id: str, label: str) -> None:
+        res = copy_crypto_address(asset_id)
+        if res.get("ok"):
+            messagebox.showinfo(APP_NAME, f"Adresse {label} copiée.", parent=win)
+        else:
+            messagebox.showerror(
+                APP_NAME, f"Copie {label} impossible : {res.get('error')}", parent=win
+            )
+
+    ttk.Button(don_row, text="Discord (contact)", command=_don_discord).pack(side=tk.LEFT, padx=4)
+    assets = (list_crypto_donations() or {}).get("assets") or []
+    for row in assets[:4]:
+        aid = str(row.get("id") or "")
+        sym = str(row.get("symbol") or aid).upper()
+        ttk.Button(
+            don_row,
+            text=f"Copier {sym}",
+            style="Accent.TButton" if aid == "btc" else "TButton",
+            command=lambda a=aid, s=sym: _copy_crypto(a, s),
+        ).pack(side=tk.LEFT, padx=4)
+    if len(assets) > 4:
+        more = ttk.Frame(support)
+        more.pack(fill=tk.X, pady=(6, 0))
+        for row in assets[4:]:
+            aid = str(row.get("id") or "")
+            sym = str(row.get("symbol") or aid).upper()
+            ttk.Button(
+                more,
+                text=f"Copier {sym}",
+                command=lambda a=aid, s=sym: _copy_crypto(a, s),
+            ).pack(side=tk.LEFT, padx=4)
 
     foot = ttk.Frame(win, padding=8)
     foot.pack(fill=tk.X)
