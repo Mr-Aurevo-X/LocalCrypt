@@ -195,9 +195,9 @@ class LocalCryptApp(tk.Tk):
         sbtns = ttk.Frame(self.subst_frame)
         sbtns.pack(fill=tk.X, pady=4)
         ttk.Button(sbtns, text="Appliquer map", command=self._apply_subst_map).pack(side=tk.LEFT, padx=2)
-        ttk.Button(sbtns, text="Charger"¦", command=self._import_subst_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="Charger…", command=self._import_subst_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(sbtns, text="Enregistrer", command=self._quick_save_subst).pack(side=tk.LEFT, padx=2)
-        ttk.Button(sbtns, text="Enregistrer sous"¦", command=self._export_subst_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="Enregistrer sous…", command=self._export_subst_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(sbtns, text="Afficher QR", command=lambda: self._show_qr(self.subst_doc)).pack(
             side=tk.LEFT, padx=2
         )
@@ -219,7 +219,7 @@ class LocalCryptApp(tk.Tk):
         )
         self.poly_keyword_var = tk.StringVar(value=str(self.poly_doc.get("keyword", "")))
         ttk.Label(self.poly_frame, text="Mot-clé (min. 8 lettres, plus = mieux) :").pack(anchor=tk.W)
-        ttk.Entry(self.poly_frame, textvariable=self.poly_keyword_var, show=""¢").pack(fill=tk.X, pady=2)
+        ttk.Entry(self.poly_frame, textvariable=self.poly_keyword_var, show="•").pack(fill=tk.X, pady=2)
         ttk.Label(
             self.poly_frame,
             text="Normalise (sans accents/espaces), autokey Vigenère, groupes de 5. "
@@ -231,9 +231,9 @@ class LocalCryptApp(tk.Tk):
         ttk.Button(pbtns, text="Appliquer mot-clé", command=self._apply_poly_keyword).pack(
             side=tk.LEFT, padx=2
         )
-        ttk.Button(pbtns, text="Charger"¦", command=self._import_poly_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Charger…", command=self._import_poly_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(pbtns, text="Enregistrer", command=self._quick_save_poly).pack(side=tk.LEFT, padx=2)
-        ttk.Button(pbtns, text="Enregistrer sous"¦", command=self._export_poly_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Enregistrer sous…", command=self._export_poly_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(pbtns, text="Afficher QR", command=lambda: self._show_qr(self.poly_doc)).pack(
             side=tk.LEFT, padx=2
         )
@@ -263,7 +263,7 @@ class LocalCryptApp(tk.Tk):
         keyrow.pack(fill=tk.X, pady=2)
         ttk.Label(keyrow, text="Passphrase :").pack(side=tk.LEFT)
         self.passphrase_var = tk.StringVar()
-        self.passphrase_entry = ttk.Entry(keyrow, textvariable=self.passphrase_var, show=""¢", width=40)
+        self.passphrase_entry = ttk.Entry(keyrow, textvariable=self.passphrase_var, show="•", width=40)
         self.passphrase_entry.pack(side=tk.LEFT, padx=6)
         ttk.Button(keyrow, text="Nouvelle clé (passphrase)", command=self._new_aes_pass_key).pack(
             side=tk.LEFT, padx=2
@@ -272,9 +272,9 @@ class LocalCryptApp(tk.Tk):
 
         kbtns = ttk.Frame(f)
         kbtns.pack(fill=tk.X, pady=4)
-        ttk.Button(kbtns, text="Charger clé"¦", command=self._import_aes_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Charger clé…", command=self._import_aes_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Enregistrer", command=self._quick_save_aes).pack(side=tk.LEFT, padx=2)
-        ttk.Button(kbtns, text="Enregistrer sous"¦", command=self._export_aes_json).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Enregistrer sous…", command=self._export_aes_json).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Afficher QR clé", command=self._show_aes_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Sauver QR clé", command=self._save_aes_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Importer QR clé", command=self._import_aes_qr).pack(side=tk.LEFT, padx=2)
@@ -307,8 +307,8 @@ class LocalCryptApp(tk.Tk):
         ttk.Button(abtns, text="Copier ciphertext", command=lambda: self._copy_from(self.aes_cipher, secret=True)).pack(
             side=tk.LEFT, padx=2
         )
-        ttk.Button(abtns, text="Chiffrer fichier"¦", command=self._aes_encrypt_file).pack(side=tk.LEFT, padx=2)
-        ttk.Button(abtns, text="Déchiffrer fichier"¦", command=self._aes_decrypt_file).pack(side=tk.LEFT, padx=2)
+        ttk.Button(abtns, text="Chiffrer fichier…", command=self._aes_encrypt_file).pack(side=tk.LEFT, padx=2)
+        ttk.Button(abtns, text="Déchiffrer fichier…", command=self._aes_decrypt_file).pack(side=tk.LEFT, padx=2)
         ttk.Button(abtns, text="Verrouiller session", command=self._lock_aes_session).pack(side=tk.RIGHT, padx=2)
 
     def _build_keys_tab(self) -> None:

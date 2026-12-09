@@ -40,7 +40,7 @@ def run_vault_gate(parent: tk.Tk, vault: SecureVault) -> bool:
         ).pack(pady=(0, 10))
         ttk.Label(frame, text="Mot de passe maître :").pack(anchor=tk.W)
         pw = tk.StringVar()
-        entry = ttk.Entry(frame, textvariable=pw, show=""¢", width=36)
+        entry = ttk.Entry(frame, textvariable=pw, show="•", width=36)
         entry.pack(fill=tk.X, pady=4)
         entry.focus_set()
 
@@ -67,9 +67,9 @@ def run_vault_gate(parent: tk.Tk, vault: SecureVault) -> bool:
         )
         pw1 = tk.StringVar()
         pw2 = tk.StringVar()
-        ttk.Entry(frame, textvariable=pw1, show=""¢", width=36).pack(fill=tk.X, pady=2)
+        ttk.Entry(frame, textvariable=pw1, show="•", width=36).pack(fill=tk.X, pady=2)
         ttk.Label(frame, text="Confirmer :").pack(anchor=tk.W)
-        ttk.Entry(frame, textvariable=pw2, show=""¢", width=36).pack(fill=tk.X, pady=2)
+        ttk.Entry(frame, textvariable=pw2, show="•", width=36).pack(fill=tk.X, pady=2)
 
         def do_create() -> None:
             if pw1.get() != pw2.get():
