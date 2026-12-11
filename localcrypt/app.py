@@ -115,6 +115,9 @@ class LocalCryptApp(tk.Tk):
             side=tk.RIGHT
         )
 
+        # Created before the tabs: building the keys tab already writes a status message.
+        self.status_var = tk.StringVar(value="Coffre sécurisé actif")
+
         top = ttk.Frame(self, padding=8)
         top.pack(fill=tk.BOTH, expand=True)
         self._content_top = top
@@ -136,7 +139,6 @@ class LocalCryptApp(tk.Tk):
 
         status = ttk.Frame(self, padding=(8, 4))
         status.pack(fill=tk.X)
-        self.status_var = tk.StringVar(value="Coffre sécurisé actif")
         ttk.Label(status, textvariable=self.status_var).pack(side=tk.LEFT)
         ttk.Button(status, text="À propos / dons", command=lambda: open_about(self)).pack(
             side=tk.RIGHT, padx=(8, 0)
