@@ -34,9 +34,8 @@ def test_open_support_rejects_unknown(monkeypatch):
 def test_crypto_donations_catalog():
     res = list_crypto_donations()
     assert res.get("ok") is True
-    assert res.get("count", 0) >= 11
-    ids = {a["id"] for a in res["assets"]}
-    assert "btc" in ids and "eth" in ids
+    symbols = {a["symbol"] for a in res["assets"]}
+    assert symbols == {"BTC", "ETH", "SOL", "XRP", "LTC", "DOGE", "BCH", "USDT", "USDC", "HYPE"}
 
 def test_copy_crypto_rejects_unknown():
     res = copy_crypto_address("not-real")
