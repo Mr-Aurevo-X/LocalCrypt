@@ -254,7 +254,9 @@ def open_about(parent: tk.Misc) -> None:
     ttk.Label(
         support,
         text=(
-            "Un don n'est pas un prix de licence et n'achète ni support ni mises à jour. "
+            "Dons volontaires : ce n'est pas un prix de licence, ils n'achètent ni support, "
+            "ni mise à jour, ni aucun droit. Aucun remboursement (transaction irréversible). "
+            "Vérifiez l'adresse ET le réseau avant d'envoyer. "
             "Discord ouvre le navigateur ; les adresses crypto se copient localement."
         ),
         style="Muted.TLabel",
@@ -271,14 +273,23 @@ def open_about(parent: tk.Misc) -> None:
     def _copy_crypto(asset_id: str, label: str) -> None:
         res = copy_crypto_address(asset_id)
         if res.get("ok"):
-            messagebox.showinfo(APP_NAME, f"Adresse {label} copiée.", parent=win)
+            row = next((a for a in assets if a.get("id") == asset_id), {})
+            messagebox.showinfo(
+                APP_NAME,
+                f"Adresse {label} copiée.\n\n"
+                f"Réseau : {row.get('network', '?')}\n"
+                f"{row.get('address', '')}\n\n"
+                "Vérifiez l'adresse et le réseau avant d'envoyer : "
+                "une transaction est irréversible, aucun remboursement.",
+                parent=win,
+            )
         else:
             messagebox.showerror(
                 APP_NAME, f"Copie {label} impossible : {res.get('error')}", parent=win
             )
 
-    ttk.Button(don_row, text="Discord (contact)", command=_don_discord).pack(side=tk.LEFT, padx=4)
     assets = (list_crypto_donations() or {}).get("assets") or []
+    ttk.Button(don_row, text="Discord (contact)", command=_don_discord).pack(side=tk.LEFT, padx=4)
     for row in assets[:4]:
         aid = str(row.get("id") or "")
         sym = str(row.get("symbol") or aid).upper()
