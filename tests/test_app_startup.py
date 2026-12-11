@@ -27,3 +27,27 @@ def test_main_window_opens_with_an_unlocked_vault(tmp_path: Path, monkeypatch):
         assert app.keys_list.size() == 0
     finally:
         app.destroy()
+
+
+def test_vault_gate_is_visible_when_the_root_window_is_hidden(tmp_path: Path, monkeypatch):
+    from localcrypt import vault_dialog
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"no display: {exc}")
+    root.withdraw()
+    seen = {}
+
+    def fake_wait(self, window=None):
+        window = window or self
+        window.update()
+        seen["viewable"] = bool(window.winfo_viewable())
+        window.destroy()
+
+    monkeypatch.setattr(tk.Misc, "wait_window", fake_wait)
+    try:
+        vault_dialog.run_vault_gate(root, SecureVault(tmp_path / "coffre.localcrypt.vault"))
+    finally:
+        root.destroy()
+    assert seen.get("viewable") is True

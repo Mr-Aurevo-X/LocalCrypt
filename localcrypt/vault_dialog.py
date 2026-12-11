@@ -28,7 +28,9 @@ def run_vault_gate(parent: tk.Tk, vault: SecureVault) -> bool:
 
     dlg = tk.Toplevel(parent)
     dlg.title("LocalCrypt — Coffre sécurisé")
-    dlg.transient(parent)
+    # At startup the parent is a withdrawn root: a transient of a hidden window is never shown on Windows.
+    if parent.winfo_viewable():
+        dlg.transient(parent)
     dlg.grab_set()
     dlg.resizable(False, False)
 
