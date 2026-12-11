@@ -258,8 +258,9 @@ def open_about(parent: tk.Misc) -> None:
         text.insert("1.0", _read_legal(filename))
         text.configure(state=tk.DISABLED)
 
+    # Packed against the bottom before the tabs, so the tabs only take the space that is left.
     support = ttk.LabelFrame(win, text="Soutien facultatif (dons)", padding=10)
-    support.pack(fill=tk.X, padx=12, pady=(0, 8))
+    support.pack(side=tk.BOTTOM, fill=tk.X, padx=12, pady=(0, 8), before=nb)
     ttk.Label(
         support,
         text=(
@@ -321,7 +322,7 @@ def open_about(parent: tk.Misc) -> None:
             ).pack(side=tk.LEFT, padx=4)
 
     foot = ttk.Frame(win, padding=8)
-    foot.pack(fill=tk.X)
+    foot.pack(side=tk.BOTTOM, fill=tk.X, before=support)
     ttk.Button(foot, text="Fermer", command=win.destroy).pack(side=tk.RIGHT)
 
     win.after(200, do_check)
