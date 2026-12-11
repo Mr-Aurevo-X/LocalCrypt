@@ -31,6 +31,8 @@ BUNDLED_PACKAGES = [
     ("proxy_tools", "Helper used by pywebview"),
     ("typing_extensions", "Typing helpers used by pywebview"),
     ("pycparser", "C parser used by cffi"),
+    ("setuptools", "Pulled in through cffi (with its vendored jaraco, more_itertools, packaging, tomli, wheel, backports)"),
+    ("packaging", "Version parsing, pulled in through setuptools"),
     ("pyinstaller", "Bootloader that starts LocalCrypt.exe"),
 ]
 
