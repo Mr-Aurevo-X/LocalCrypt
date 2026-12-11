@@ -1,5 +1,5 @@
 {
-  "_comment": "Inno Setup settings read by installer/Build-Installer.ps1. appId is permanent: never change it. legal/ is bundled inside LocalCrypt.exe (_MEIPASS); keys/ is never shipped (user data, created next to the exe at first run and kept on uninstall).",
+  "_comment": "Inno Setup settings read by installer/Build-Installer.ps1. appId is permanent: never change it. legal/ is bundled inside LocalCrypt.exe (_MEIPASS); the web interface (ui/) is bundled too; WebView2 is checked at install time; keys/ is never shipped (user data, created next to the exe at first run and kept on uninstall).",
   "appName": "LocalCrypt",
   "appId": "D8412295-23B2-4913-A49A-7B24F1EB7D33",
   "exeName": "LocalCrypt.exe",
@@ -13,7 +13,7 @@
   "desktopIconChecked": false,
   "runAfterInstall": true,
   "prerequisites": {
-    "webview2": false
+    "webview2": true
   },
   "webview2Bootstrapper": "",
   "customIss": ""

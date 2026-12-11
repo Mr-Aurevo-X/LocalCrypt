@@ -16,5 +16,8 @@ if not exist ".venv\Scripts\python.exe" (
   ".venv\Scripts\pip.exe" install -r requirements.txt
 )
 
+REM An environment made before the web interface lacks pywebview: complete it.
+".venv\Scripts\python.exe" -c "import webview" 2>nul || ".venv\Scripts\pip.exe" install -r requirements.txt
+
 ".venv\Scripts\python.exe" -m localcrypt
 if errorlevel 1 pause

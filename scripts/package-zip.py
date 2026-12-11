@@ -5,7 +5,7 @@
 
 N'emballe que des fichiers suivis par git, jamais le dossier keys/ (ni exemples ni cles :
 l'app le cree au premier lancement), ni exports/, logs/, .venv, __pycache__.
-Inclut legal/ (lu par la fenetre des CGU au premier lancement).
+Inclut legal/ (CGU lues au premier lancement) et ui/ (interface web).
 
 Usage : python scripts/package-zip.py [dossier_de_sortie]
 """
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = [
     "LANCER.bat", "LANCER.sh", "README.md", "CHANGELOG.md", "requirements.txt", "version.json",
     "LICENSE", "NOTICE", "LICENSE.fr.md", "TRADEMARK.md", "SECURITY.md", "TERMS.md", "PRIVACY.md",
-    "THIRD_PARTY_NOTICES.md", "legal",
+    "THIRD_PARTY_NOTICES.md", "legal", "ui",
     "localcrypt/*.py", "localcrypt/*.json",
 ]
 FORBIDDEN_DIRS = {"keys", "exports", "logs", ".venv", ".venv-build", "build", "dist"}
@@ -36,6 +36,8 @@ def main() -> None:
         sys.exit(f"refus : fichiers utilisateur dans le zip : {forbidden}")
     if not any(f.startswith("legal/") for f in files):
         sys.exit("legal/ absent : la fenetre des CGU afficherait 'Fichier manquant'")
+    if "ui/index.html" not in files:
+        sys.exit("ui/ absent : l'interface ne pourrait pas s'ouvrir")
     out = out_dir / "LocalCrypt.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for f in files:

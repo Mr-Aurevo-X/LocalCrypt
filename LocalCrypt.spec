@@ -48,18 +48,20 @@ a = Analysis(
         ('legal', 'legal'),
         ('version.json', '.'),
         ('localcrypt/crypto_donations.json', 'localcrypt'),
+        ('ui', 'ui'),  # web interface (HTML, CSS, JS, fonts), loaded from disk by pywebview
     ],
     hiddenimports=[
-        'localcrypt.app',
+        'localcrypt.host',
         'cryptography.hazmat.primitives.ciphers.aead',
         'cryptography.hazmat.primitives.kdf.argon2',
         'pyzbar.pyzbar',
-        'PIL.ImageTk',
+        'webview.platforms.edgechromium',
+        'webview.platforms.winforms',
     ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['pytest', '_pytest', 'tests'],
+    excludes=['pytest', '_pytest', 'tests', 'tkinter', '_tkinter'],
     noarchive=False,
     optimize=0,
 )
