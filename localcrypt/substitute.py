@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from localcrypt import SCHEMA_KEY, SCHEMA_VERSION
+
 
 class SubstitutionError(ValueError):
     pass
@@ -73,9 +75,6 @@ def decode(text: str, mapping: dict[str, str], *, case_sensitive: bool = False, 
             out.append(text[i])
             i += 1
     return "".join(out)
-
-
-from localcrypt import SCHEMA_KEY, SCHEMA_VERSION
 
 
 def key_document(name: str, mapping: dict[str, str], *, case_sensitive: bool = False) -> dict[str, Any]:

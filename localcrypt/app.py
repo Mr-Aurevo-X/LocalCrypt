@@ -518,7 +518,7 @@ class LocalCryptApp(tk.Tk):
             self._refresh_subst_map_field()
             self.convert_mode.set("Substitution")
             self.notebook.select(self.tab_convert)
-            self._set_status(f"Clé substitution chargée depuis le coffre")
+            self._set_status("Clé substitution chargée depuis le coffre")
         elif t == "poly-subst":
             self.poly_doc = doc
             self.poly_keyword_var.set(str(doc.get("keyword", "")))
