@@ -9,9 +9,23 @@ from pathlib import Path
 
 
 def app_root() -> Path:
-    """Racine du projet LocalCrypt (dossier contenant LANCER.bat / keys/)."""
+    """Racine du projet LocalCrypt (dossier contenant LANCER.bat / keys/).
+
+    Exe PyInstaller : dossier de l'exe (keys/, exports/ persistants), jamais le
+    dossier temporaire _MEIPASS qui est supprime a la fermeture.
+    """
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
     # LocalCrypt/paths.py â†’ parent package dir â†’ project root
     return Path(__file__).resolve().parent.parent
+
+
+def resource_root() -> Path:
+    """Fichiers en lecture seule embarques (legal/, version.json)."""
+    meipass = getattr(sys, "_MEIPASS", None)
+    if getattr(sys, "frozen", False) and meipass:
+        return Path(meipass)
+    return app_root()
 
 
 def keys_dir() -> Path:

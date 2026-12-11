@@ -16,7 +16,7 @@ from typing import Any
 
 from localcrypt import APP_NAME, __version__
 from localcrypt.legal_accept import LEGAL_VERSION, is_legal_accepted, mark_legal_accepted
-from localcrypt.paths import app_root
+from localcrypt.paths import resource_root
 from localcrypt.release_notice import (
     check_latest,
     is_github_update_check_enabled,
@@ -28,7 +28,7 @@ from localcrypt.support import copy_crypto_address, list_crypto_donations, open_
 from localcrypt.theme import apply_void_glow, style_text_widget
 
 def legal_dir() -> Path:
-    return app_root() / "legal"
+    return resource_root() / "legal"
 
 def _read_legal(name: str) -> str:
     path = legal_dir() / name

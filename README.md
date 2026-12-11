@@ -32,7 +32,14 @@ Un don **n’est pas** un prix de licence et n’achète ni support ni mises à 
 - Dons crypto : https://github.com/Mr-Aurevo-X#user-content-support (ou copie depuis À propos)
 - Discord (contact) : https://discord.com/users/406891052516114442
 
-## Lancer (Windows)
+## Installer (Windows)
+
+1. Télécharge `LocalCrypt-Setup-1.4.7.exe` sur la page Releases et lance-le (**sans droits admin**).
+2. Installation dans `%LOCALAPPDATA%\Programs\LocalCrypt\`, raccourci menu Démarrer, désinstallation via Paramètres → Applications.
+3. Ton coffre et tes exports sont créés à côté de l’exe (`keys\`, `exports\`) : ils ne sont **jamais** inclus dans l’installeur et la désinstallation ne les supprime pas.
+4. Mise à jour : relance le nouveau setup.
+
+## Lancer depuis les sources (Windows)
 
 1. Python 3.11+ (Add to PATH).
 2. Double-clic `LANCER.bat`
