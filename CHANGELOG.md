@@ -14,7 +14,8 @@
 - Donations: full legal text, the network is shown when you copy an address, and only verified addresses remain
   (Stellar removed).
 - The update check identifies itself as `LocalCrypt/<version>`; the exe carries Windows file version details.
-- Fixed: the main window crashed right after the vault was unlocked.
+- Fixed: on Windows the vault window did not appear at startup, and the main window crashed right after the
+  vault was unlocked.
 - Pillow 13.0.0 (security fixes).
 - Issues are welcome; security reports go through GitHub private vulnerability reporting.
 
