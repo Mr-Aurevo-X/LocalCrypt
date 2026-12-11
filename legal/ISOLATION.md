@@ -1,43 +1,34 @@
-# Isolated runtime (Windows)
+# Isolated runtime - LocalCrypt
 
-PC Command hubs are **Windows desktop** apps: Python + UAC Administrator + Edge WebView2 + WinForms chrome. A Linux Docker image cannot run them. Isolation means a **frozen Windows runtime**, not a container OS swap.
+LocalCrypt is a local desktop app (Python + Tkinter) for Windows and Linux. It needs no administrator
+rights, no WebView2 and no network for encryption. Isolation means a pinned runtime, not a container.
 
-## 1. Pinned Python venv (recommended)
+## 1. Pinned Python venv (from source)
 
-Use a dedicated interpreter (3.12.x recommended) next to the hub:
+`LANCER.bat` (Windows) or `LANCER.sh` (Linux) creates `.venv` and installs `requirements.txt` on first run.
+Manually:
 
 ```bat
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-Lancer.cmd
+.venv\Scripts\python -m localcrypt
 ```
 
 `requirements.txt` uses **exact** `==` pins. Do not float versions if you want the same behavior next year.
 
 ## 2. Windows Sandbox
 
-Create a `.wsb` file (example):
-
-```xml
-<Configuration>
-  <MappedFolders>
-    <MappedFolder>
-      <HostFolder>C:\path\to\Hub-Systeme</HostFolder>
-      <ReadOnly>true</ReadOnly>
-    </MappedFolder>
-  </MappedFolders>
-  <LogonCommand>
-    <Command>cmd.exe /c echo Mounted hub is read-only. Copy to a writable folder to run Lancer.cmd</Command>
-  </LogonCommand>
-</Configuration>
-```
-
-Copy the hub to a writable folder inside the sandbox, install Python + WebView2 Runtime, then `Lancer.cmd`.
+Map the LocalCrypt folder read-only in a `.wsb` file, copy it to a writable folder inside the sandbox,
+then run the installed exe or `LANCER.bat`. Your vault (`keys\`) stays outside the sandbox unless you copy it in.
 
 ## 3. No OS-forever promise
 
-The publisher does **not** guarantee future Windows builds. Pinning + sandbox is how the app stays usable without waiting for patches.
+The publisher does **not** guarantee future Windows builds. Pinning + sandbox is how the app stays usable
+without waiting for patches.
 
-## 4. Windows SmartScreen (« potentially unsafe »)
+## 4. Windows SmartScreen ("potentially unsafe")
 
-Windows may flag the app as **potentially unsafe** or show « Windows protected your PC »: official `.exe` builds are **not Authenticode-signed** (no paid publisher code-signing certificate) and may lack Microsoft download reputation. That is a **SmartScreen reputation warning**, not an antivirus malware verdict. You can run from source via `Lancer.cmd` / Python if you prefer. See also `CGU.md` / `TERMS.md`.
+Official `.exe` builds are **not code-signed** (no paid publisher certificate) and may lack Microsoft download
+reputation, so Windows may show "Windows protected your PC". That is a **SmartScreen reputation warning**,
+not an antivirus malware verdict. You can run from source via `LANCER.bat` / Python instead.
+See also `legal/terms.en.md`.

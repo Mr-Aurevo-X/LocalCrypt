@@ -1,5 +1,7 @@
 # Licence — traduction informative (français)
 
+Produit : **LocalCrypt**.
+
 **Copyright (c) 2026 Mr-Aurevo-X. Tous droits réservés.**
 
 Le fichier `LICENSE` anglais contient le texte **verbatim** de la

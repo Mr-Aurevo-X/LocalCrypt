@@ -16,7 +16,7 @@ Formerly named Greatuit (`.greatuit.*` files can still be read).
 
 ## Install (Windows)
 
-1. Download `LocalCrypt-Setup-<version>.exe` from the Releases page and run it (**no admin rights** needed).
+1. Download `LocalCrypt-Setup-<version>.exe` from the [latest release](https://github.com/Mr-Aurevo-X/LocalCrypt/releases/latest) and run it (**no admin rights** needed).
 2. It installs into `%LOCALAPPDATA%\Programs\LocalCrypt\`, adds a Start menu shortcut, and can be
    uninstalled from Settings > Apps.
 3. Your vault and exports are created next to the exe (`keys\`, `exports\`). They are **never** part of

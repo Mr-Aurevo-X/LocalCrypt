@@ -17,3 +17,7 @@ keys/mes-cles/*
 exports/
 .DS_Store
 Thumbs.db
+logs/
+*.log
+.env
+.env.*
