@@ -70,3 +70,9 @@ def test_open_release_url_rejects_evil(monkeypatch):
     assert bad["ok"] is False
     good = open_release_url(f"https://github.com/{GITHUB_REPO}/releases/latest")
     assert good["ok"] is True
+
+
+def test_user_agent_names_app_version_and_source():
+    from localcrypt import USER_AGENT, __version__
+
+    assert USER_AGENT == f"LocalCrypt/{__version__} (+https://github.com/Mr-Aurevo-X/LocalCrypt)"

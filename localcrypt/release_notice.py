@@ -17,6 +17,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
+from localcrypt import USER_AGENT
 from localcrypt.paths import app_root
 
 GITHUB_REPO = "Mr-Aurevo-X/LocalCrypt"
@@ -146,7 +147,7 @@ def _api_latest_release(repo: str) -> dict[str, Any]:
         url,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": "LocalCrypt-ReleaseNotice",
+            "User-Agent": USER_AGENT,
             "X-GitHub-Api-Version": "2022-11-28",
         },
     )
