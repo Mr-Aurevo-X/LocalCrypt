@@ -1,43 +1,65 @@
-# Conditions générales d’utilisation — PC Command / Suite Mr-Aurevo-X
+# Conditions d'utilisation : LocalCrypt
 
-Éditeur : Mr-Aurevo-X  
-Produit : LocalCrypt  
-Copyright (c) 2026 Mr-Aurevo-X. Tous droits réservés.
+Éditeur : Mr-Aurevo-X · Produit : LocalCrypt · Copyright (C) 2026 Mr-Aurevo-X
+Code source : https://github.com/Mr-Aurevo-X/LocalCrypt
 
-Les présentes CGU s’appliquent aux hubs **PC Command**, à Install-Easy, aux standalones et aux apps vitrine sous marque Mr-Aurevo-X. Le fichier anglais `LICENSE` (PolyForm Noncommercial 1.0.0) est la licence. Ce document ajoute les règles d’usage. Ce n’est pas une seconde licence.
+Ces conditions expliquent comment LocalCrypt est fourni. Ce n'est **pas** une licence et elles ne
+limitent pas les droits que vous donne la licence publique générale GNU.
 
 ## 1. Licence
 
-Usage **non commercial** gratuit selon `LICENSE`. Revente, encapsulage payant, SaaS payant ou sous-licence : interdits sans accord écrit séparé.
+LocalCrypt est un logiciel libre sous **GNU General Public License v3.0 ou ultérieure** (fichier `LICENSE`,
+seul le texte anglais fait foi). Vous pouvez l'utiliser pour tout usage, l'étudier, le modifier et le
+redistribuer selon les termes de la GPL. Le code source complet est publié à l'adresse ci-dessus.
 
-Binaires officiels : Install-Easy et/ou Releases GitHub `Mr-Aurevo-X/MrAurevoX-Launcher` (`Launch-Hub-*.zip` par hub).
+Les versions publiées jusqu'à la v1.4.9 incluse restent sous leur ancienne licence (PolyForm
+Noncommercial 1.0.0).
 
-Conserver les mentions de copyright et en-têtes source. Ne pas retirer les textes À propos / légaux.
+## 2. Sans garantie
 
-## 2. Aucune mise à jour garantie
+LocalCrypt est fourni **« en l'état », sans aucune garantie**, expresse ou implicite, dans la limite
+permise par la loi (articles 15 et 16 de la GPL). Vous l'utilisez à vos risques.
 
-Le logiciel est livré comme un ensemble **autonome et fonctionnel**. L’éditeur n’a **aucune obligation** de fournir des versions futures, correctifs, adaptations OS ou maintenance. Pas de mise à jour automatique in-app : le hub peut afficher une notification si GitHub Latest est plus récent, avec un lien navigateur vers la release. Une nouvelle version se prend manuellement.
+## 3. Mot de passe perdu = données perdues
 
-## 3. « En l’état » / « selon disponibilité »
+Il n'existe **aucune récupération, aucune porte dérobée, aucune réinitialisation**. Si vous oubliez le mot
+de passe maître du coffre ou une passphrase AES, ou si vous perdez un fichier de clé raw, les données
+chiffrées avec **ne peuvent être récupérées par personne**, pas même par l'éditeur. Gardez une sauvegarde
+du fichier coffre et de vos passphrases en lieu sûr.
 
-LE LOGICIEL EST FOURNI **EN L’ÉTAT** ET **SELON DISPONIBILITÉ**, SANS GARANTIE D’AUCUNE SORTE.
+## 4. Un codage n'est pas un chiffrement
 
-Vous assumez **100 %** du risque lié à l’exécution, la configuration, l’hébergement et l’isolation. Si un tiers modifie le logiciel et redistribue une version cassée ou nuisible, Mr-Aurevo-X n’est pas responsable de ce fork, de cet hébergement, ni de cet usage.
+Morse, binaire, substitution et « Substitution+ » (Vigenère autokey) sont des **codages et chiffrements
+classiques, pour le jeu et l'apprentissage**. Ils **ne sont pas sûrs** : on les casse à la main ou avec
+n'importe quel outil en ligne. Ne les utilisez jamais pour protéger un vrai secret. Seul l'onglet **AES**
+(AES-256-GCM avec Argon2id) protège réellement un contenu.
 
-## 4. Responsabilité de l’utilisateur
+## 5. Votre responsabilité
 
-ConfirmGate protège les actions destructives ; vous les confirmez. Point de restauration / sauvegarde recommandé. Les outils réseau contactent les **cibles que vous saisissez**. Traduction / réputation optionnelles : données vers des tiers (voir `PRIVACY.md`).
+- Les clés exportées en clair (fichier JSON, QR PNG, kit ZIP) contiennent des secrets : protégez-les
+  comme des mots de passe.
+- Vérifiez les règles qui s'appliquent au chiffrement là où vous vivez.
+- Les exe Windows ne sont pas signés Authenticode : Windows SmartScreen peut afficher un avertissement de
+  réputation. Vous pouvez aussi lancer LocalCrypt depuis le code source.
 
-Windows peut afficher « potentiellement dangereux » ou « Windows a protégé votre ordinateur » : les binaires officiels ne sont pas signés Authenticode (pas de certificat éditeur payant). C’est un avertissement de réputation SmartScreen, pas un verdict antivirus. Voir `ISOLATION.md`.
+## 6. Mises à jour
 
-## 5. Soutien facultatif
+Aucune version future, aucun correctif ni support n'est garanti. La vérification facultative des mises à
+jour compare seulement des numéros de version avec GitHub et ouvre la page de la release dans votre
+navigateur quand vous cliquez ; LocalCrypt ne télécharge et n'installe jamais rien tout seul.
 
-Liens Discord, dons crypto : **volontaires**. Un don n’est pas un prix de licence et n’achète ni support ni mises à jour. Un clic quitte l’application locale.
+## 7. Dons
 
-## 6. Inner-source fermé
+Les dons sont **volontaires**. Ce **n'est pas** un prix de licence et ils **n'achètent ni support, ni mise
+à jour, ni aucun droit**. Une transaction en cryptomonnaie est irréversible : **aucun remboursement** n'est
+possible. Vérifiez l'adresse **et** le réseau avant d'envoyer.
 
-Les dépôts publics sont des **distributions en lecture seule**. Pas de PR, pas d’issues, pas de contributions externes (`CONTRIBUTING.md`).
+## 8. Contributions
 
-## 7. Droit applicable
+Les issues sont les bienvenues (bugs, idées). Les pull requests ne sont pas acceptées. Failles de
+sécurité : voir `SECURITY.md` (signalement privé).
 
-Droit français. Litiges : tribunaux compétents du domicile de l’éditeur, sous réserve des règles d’ordre public.
+## 9. Droit applicable
+
+Droit français, sous réserve des règles impératives de protection des consommateurs de votre pays de
+résidence.

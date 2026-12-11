@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 
 """Texte ↔ binaire UTF-8 (groupes de 8 bits)."""
 

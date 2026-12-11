@@ -1,19 +1,18 @@
-# Licence — traduction informative (français)
+# Licence : résumé non officiel en français
 
-Produit : **LocalCrypt**.
+> **Ce texte n'est pas une traduction officielle de la GNU GPL et n'a aucune valeur juridique.**
+> Seul le texte anglais du fichier [`LICENSE`](LICENSE) (GNU General Public License v3.0) fait foi.
+> Traductions non officielles de la GPL : <https://www.gnu.org/licenses/translations.html>.
 
-**Copyright (c) 2026 Mr-Aurevo-X. Tous droits réservés.**
-
-Le fichier `LICENSE` anglais contient le texte **verbatim** de la
-[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
-**Seul ce texte anglais fait foi.** La présente page n’est pas une licence distincte.
+Produit : **LocalCrypt** · Copyright (C) 2026 Mr-Aurevo-X · Code source : <https://github.com/Mr-Aurevo-X/LocalCrypt>
 
 ## En résumé
 
-- Usage **personnel, éducatif, interne non commercial** : autorisé, sans frais.
-- Toute copie redistribuée doit conserver les notices de copyright (fichier `NOTICE`, ligne `Required Notice`), les en-têtes source et la licence.
-- **Exploitation commerciale** (revente, SaaS payant, packaging conseil payant, sous-licence) : interdite par PolyForm Noncommercial, sauf accord écrit séparé.
-- **Aucune licence de marque** n’est accordée (voir `TRADEMARK.md`).
-- Logiciel fourni **EN L’ÉTAT**, sans garantie. Aucune obligation de mises à jour, correctifs ou maintenance.
+- LocalCrypt est un **logiciel libre** sous licence **GPL-3.0-or-later** (GNU GPL version 3 ou, à votre choix, toute version ultérieure).
+- Vous pouvez l'**utiliser** pour tout usage, l'**étudier**, le **modifier** et le **redistribuer**, gratuitement ou non.
+- Si vous redistribuez LocalCrypt ou une version modifiée, vous devez le faire **sous la même licence**, fournir le **code source** correspondant et conserver les mentions de copyright et de licence.
+- Le logiciel est fourni **« en l'état », sans aucune garantie**. Un mot de passe maître ou une passphrase perdus ne peuvent pas être récupérés : les données chiffrées avec sont perdues.
+- La licence ne donne **aucun droit sur le nom ni le logo** (voir [`TRADEMARK.md`](TRADEMARK.md)).
+- Les versions publiées jusqu'à la v1.4.9 incluse restent sous leur ancienne licence (PolyForm Noncommercial 1.0.0).
 
-Composants tiers (Python, Tcl/Tk, cryptography, qrcode, Pillow, pyzbar/ZBar, etc.) restent sous leurs licences amont (liste dans `NOTICE`).
+Les composants tiers (Python, Tcl/Tk, cryptography, qrcode, Pillow, pyzbar/ZBar, etc.) restent sous leurs propres licences : voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

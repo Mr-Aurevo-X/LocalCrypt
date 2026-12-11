@@ -1,23 +1,53 @@
-Privacy Policy / GDPR — LocalCrypt
-Publisher: Mr-Aurevo-X · Product: LocalCrypt
-Copyright © 2026 Mr-Aurevo-X. All rights reserved.
+# Privacy Policy: LocalCrypt
 
-1. Publisher collection: none
-Mr-Aurevo-X does not collect personal data. No analytics tracker, no crash-reporting telemetry, no user account, no background data mining.
+Publisher: Mr-Aurevo-X · Product: LocalCrypt · Copyright (C) 2026 Mr-Aurevo-X
 
-Because the publisher does not gather, process, store, or transmit personal data to any Mr-Aurevo-X server, GDPR rights that assume a publisher-side filing do not apply. You may uninstall and delete local files anytime.
+## 1. What the publisher collects: nothing
 
-2. Local-only processing
-LocalCrypt runs locally (Python + Tkinter). Encoding, encryption and decryption happen on your computer; your texts, files, keys and passphrases are never sent anywhere.
-Local files: `keys\` (encrypted vault, legal acceptance) and `exports\` (QR codes, share kits) next to the app or the installed exe; preferences in %LOCALAPPDATA%\Mr-Aurevo-X. Outputs: where you save them. Uninstalling does not delete `keys\` or `exports\`.
+LocalCrypt has no account, no analytics, no telemetry, no crash reporting and no Mr-Aurevo-X server.
+The publisher receives no data from the app.
 
-3. Network (not publisher telemetry)
-- Update check (optional, can be turned off in About): read-only request to api.github.com for the latest LocalCrypt release; nothing is downloaded. GitHub (Microsoft) receives your IP address and a technical User-Agent, as for any web request.
-- No other network access by the app.
+## 2. Local processing
 
-4. Support links
-Opening Discord / crypto donation links leaves the app (your browser opens). Those services’ privacy policies apply.
+Encoding, encryption and decryption run on your computer. Your texts, files, keys, passphrases and master
+password are **never sent over the network**.
 
-5. Contact
-GitHub: https://github.com/Mr-Aurevo-X
-Discord (optional): https://discord.com/users/406891052516114442
+## 3. Network access
+
+LocalCrypt makes **one** kind of network request, and only if the update check is on (it is on by default):
+
+| Domain | When | What is sent |
+|---|---|---|
+| `api.github.com` | at startup and when you open About | an HTTPS GET for the latest LocalCrypt release. GitHub (Microsoft) receives your IP address and the User-Agent `LocalCrypt/<version> (+https://github.com/Mr-Aurevo-X/LocalCrypt)`. Nothing else. |
+
+Turn it off in **About → Updates** (untick the box). Nothing is ever downloaded or installed.
+
+Links you click open in your **browser**, not in the app: the GitHub release page (`github.com`) and the
+Discord contact page (`discord.com`). Those sites' own privacy policies apply. Copying a donation address
+uses the local clipboard only.
+
+## 4. What is stored locally, and where
+
+| What | Where |
+|---|---|
+| Encrypted vault (all your saved keys) | `keys\coffre.localcrypt.vault`, next to `LocalCrypt.exe` (or next to the source folder) |
+| Terms acceptance (the accepted version number only) | `keys\.legal-accepted.json`, same folder |
+| Keys saved in clear by older versions | `keys\mes-cles\` |
+| QR codes, share kits, clear exports | `exports\` by default, or wherever you choose to save them |
+| Update-check preference | `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json` (`checkGithubUpdates`) |
+| Encrypted / decrypted files | wherever you choose to save them |
+
+Text copied with the copy buttons is cleared from the clipboard after 30 seconds if it did not change.
+The Windows exe unpacks itself to a temporary `%TEMP%\_MEI…` folder while it runs; it is removed when the
+app closes.
+
+## 5. Deleting everything
+
+Uninstalling LocalCrypt does **not** delete your vault or exports, on purpose. To remove everything, delete
+the `keys\` and `exports\` folders next to the app and the file
+`%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`. Deleting the vault deletes every key it contains,
+permanently.
+
+## 6. Contact
+
+GitHub: https://github.com/Mr-Aurevo-X/LocalCrypt (issues; security reports: see `SECURITY.md`)

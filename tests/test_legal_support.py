@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 
 from localcrypt.legal_accept import LEGAL_VERSION, is_legal_accepted, mark_legal_accepted
 from localcrypt.support import (
@@ -50,3 +50,26 @@ def test_legal_accept_roundtrip(tmp_path, monkeypatch):
     data = (tmp_path / "keys" / ".legal-accepted.json").read_text(encoding="utf-8")
     assert LEGAL_VERSION in data
     assert "LocalCrypt" in data
+
+
+def test_open_source_url_points_to_official_repo(monkeypatch):
+    opened: list[str] = []
+    monkeypatch.setattr("localcrypt.support.webbrowser.open", lambda url: opened.append(url) or True)
+    from localcrypt import SOURCE_URL
+    from localcrypt.support import open_source_url
+
+    assert open_source_url() is True
+    assert opened == [SOURCE_URL] == ["https://github.com/Mr-Aurevo-X/LocalCrypt"]
+
+
+def test_legal_texts_are_gpl_and_in_sync():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    for name in ("terms.fr.md", "terms.en.md", "mentions.fr.md", "notices.fr.md", "localcrypt.fr.md"):
+        text = (root / "legal" / name).read_text(encoding="utf-8")
+        assert "GPL" in text, name
+        assert "PolyForm Noncommercial License 1.0.0 (`LICENSE`)" not in text, name
+    assert (root / "TERMS.md").read_text(encoding="utf-8") == (root / "legal" / "terms.en.md").read_text(encoding="utf-8")
+    assert (root / "PRIVACY.md").read_text(encoding="utf-8") == (root / "legal" / "privacy.en.md").read_text(encoding="utf-8")
+    assert "GNU GENERAL PUBLIC LICENSE" in (root / "LICENSE").read_text(encoding="utf-8")

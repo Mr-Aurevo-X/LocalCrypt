@@ -1,23 +1,56 @@
-Politique de confidentialité / RGPD — LocalCrypt
-Éditeur : Mr-Aurevo-X · Produit : LocalCrypt
-Copyright © 2026 Mr-Aurevo-X. Tous droits réservés.
+# Politique de confidentialité : LocalCrypt
 
-1. Collecte par l’éditeur : aucune
-Mr-Aurevo-X ne collecte pas de données personnelles. Pas de tracker analytics, pas de télémétrie crash, pas de compte utilisateur, pas de minage d’usage en arrière-plan.
+Éditeur : Mr-Aurevo-X · Produit : LocalCrypt · Copyright (C) 2026 Mr-Aurevo-X
 
-Sans collecte, traitement, stockage ni transmission vers un serveur Mr-Aurevo-X, les droits RGPD qui supposent un fichier côté éditeur (accès / effacement serveur) ne s’appliquent pas. Vous pouvez désinstaller le logiciel et supprimer les fichiers locaux à tout moment.
+## 1. Ce que l'éditeur collecte : rien
 
-2. Traitement 100 % local
-LocalCrypt s’exécute localement (Python + Tkinter). Codage, chiffrement et déchiffrement se font sur votre ordinateur ; vos textes, fichiers, clés et passphrases ne sont envoyés nulle part.
-Fichiers locaux : `keys\` (coffre chiffré, acceptation des CGU) et `exports\` (QR, kits de partage) à côté de l’app ou de l’exe installé ; réglages dans %LOCALAPPDATA%\Mr-Aurevo-X. Résultats : là où vous les enregistrez. La désinstallation ne supprime ni `keys\` ni `exports\`.
+LocalCrypt n'a ni compte, ni statistiques, ni télémétrie, ni rapport de plantage, ni serveur Mr-Aurevo-X.
+L'éditeur ne reçoit aucune donnée de l'application.
 
-3. Réseau (pas de télémétrie éditeur)
-- Vérification des mises à jour (facultative, désactivable dans À propos) : requête en lecture seule vers api.github.com pour la dernière release de LocalCrypt ; rien n’est téléchargé. GitHub (Microsoft) reçoit votre adresse IP et un User-Agent technique, comme pour toute requête web.
-- Aucun autre accès réseau de l’application.
+## 2. Traitement local
 
-4. Liens de soutien
-Un clic Discord / dons crypto quitte l’app (votre navigateur s’ouvre). Les politiques de confidentialité de ces services s’appliquent.
+Le codage, le chiffrement et le déchiffrement se font sur votre ordinateur. Vos textes, fichiers, clés,
+passphrases et mot de passe maître ne sont **jamais envoyés sur le réseau**.
 
-5. Contact
-GitHub : https://github.com/Mr-Aurevo-X
-Discord (facultatif) : https://discord.com/users/406891052516114442
+## 3. Accès réseau
+
+LocalCrypt fait **un seul** type de requête réseau, et seulement si la vérification des mises à jour est
+active (elle l'est par défaut) :
+
+- Domaine : `api.github.com`
+- Quand : au démarrage et à l'ouverture de « À propos »
+- Ce qui est envoyé : une requête HTTPS GET sur la dernière release de LocalCrypt. GitHub (Microsoft)
+  reçoit votre adresse IP et le User-Agent `LocalCrypt/<version> (+https://github.com/Mr-Aurevo-X/LocalCrypt)`.
+  Rien d'autre.
+
+Pour la désactiver : **À propos → Mises à jour** (décocher la case). Rien n'est jamais téléchargé ni installé.
+
+Les liens sur lesquels vous cliquez s'ouvrent dans votre **navigateur**, pas dans l'app : la page de release
+GitHub (`github.com`) et la page de contact Discord (`discord.com`). Les politiques de confidentialité de
+ces sites s'appliquent. Copier une adresse de don utilise seulement le presse-papiers local.
+
+## 4. Ce qui est stocké en local, et où
+
+- Coffre chiffré (toutes vos clés enregistrées) : `keys\coffre.localcrypt.vault`, à côté de
+  `LocalCrypt.exe` (ou du dossier source)
+- Acceptation des conditions (numéro de version accepté seulement) : `keys\.legal-accepted.json`
+- Clés enregistrées en clair par d'anciennes versions : `keys\mes-cles\`
+- QR, kits de partage, exports en clair : `exports\` par défaut, ou là où vous les enregistrez
+- Préférence de vérification des mises à jour : `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`
+  (`checkGithubUpdates`)
+- Fichiers chiffrés / déchiffrés : là où vous les enregistrez
+
+Le texte copié avec les boutons « Copier » est effacé du presse-papiers après 30 secondes s'il n'a pas
+changé. L'exe Windows se décompresse dans un dossier temporaire `%TEMP%\_MEI…` pendant qu'il tourne ; ce
+dossier est supprimé à la fermeture.
+
+## 5. Tout effacer
+
+La désinstallation ne supprime **pas** le coffre ni les exports, volontairement. Pour tout retirer,
+supprimez les dossiers `keys\` et `exports\` à côté de l'app et le fichier
+`%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`. Supprimer le coffre supprime définitivement toutes les
+clés qu'il contient.
+
+## 6. Contact
+
+GitHub : https://github.com/Mr-Aurevo-X/LocalCrypt (issues ; failles de sécurité : voir `SECURITY.md`)

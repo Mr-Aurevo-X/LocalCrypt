@@ -1,22 +1,27 @@
-# LocalCrypt — note confidentialité (spécifique produit)
+# LocalCrypt : à lire avant de commencer
 
-Éditeur : Mr-Aurevo-X · Produit : LocalCrypt  
-Copyright © 2026 Mr-Aurevo-X. Tous droits réservés.
+## Codage ou chiffrement ?
 
-## Fonctionnement
+- Onglet **« Codages ludiques (non sûrs) »** : Morse, binaire, substitution, Substitution+. Ce sont des
+  codages et des chiffrements classiques, pour le jeu et l'apprentissage. **Ils ne protègent rien** : un
+  curieux les casse en quelques minutes. Ne les utilisez jamais pour un vrai secret.
+- Onglet **« AES (chiffrement) »** : AES-256-GCM, clé dérivée de votre passphrase par Argon2id (ou clé
+  aléatoire « raw »). C'est le seul mode qui protège réellement un contenu, à condition que la passphrase
+  soit forte.
 
-LocalCrypt est une application **bureau 100 % locale** (Python + Tkinter).  
-Pas de compte, pas de télémétrie, pas d’analytics, pas de serveur Mr-Aurevo-X.
+## Mot de passe perdu = données perdues
 
-Les clés, le coffre (`*.localcrypt.vault`), les fichiers chiffrés et les exports restent **sur votre machine** (ou clé USB).  
-Vous êtes responsable de la confidentialité de votre mot de passe maître, des clés exportées en clair, des QR et des kits ZIP.
+Le coffre et les fichiers chiffrés ne s'ouvrent qu'avec le bon mot de passe maître, la bonne passphrase ou
+le bon fichier de clé raw. **Il n'y a aucune récupération possible**, ni par vous, ni par l'éditeur.
+Sauvegardez le fichier `keys\coffre.localcrypt.vault` et notez vos passphrases en lieu sûr.
 
-## Réseau
+## 100 % local
 
-LocalCrypt **n’ouvre pas le réseau** pour chiffrer, décoder ou gérer le coffre.
+Pas de compte, pas de télémétrie, pas de serveur Mr-Aurevo-X. Le seul accès réseau est la vérification
+facultative des mises à jour (`api.github.com`), désactivable dans « À propos ». Détails : onglet
+« Confidentialité ».
 
-Exceptions **volontaires / opt-out** :
-- Vérification des mises à jour : comparaison lecture seule avec `api.github.com` (GitHub Latest). Désactivable dans **À propos**. Pas de téléchargement automatique.
-- Liens Discord, dons crypto (soutien / dons).
+## Logiciel libre, sans garantie
 
-Voir aussi `privacy.fr.md` (kit Suite) et `LICENSE` (PolyForm Noncommercial 1.0.0).
+LocalCrypt est sous licence GPL-3.0-or-later et fourni « en l'état », sans aucune garantie.
+Code source : https://github.com/Mr-Aurevo-X/LocalCrypt

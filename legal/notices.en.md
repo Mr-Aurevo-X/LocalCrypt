@@ -1,17 +1,20 @@
-Licenses / notices — LocalCrypt (Mr-Aurevo-X)
+# Licenses: LocalCrypt
 
-LocalCrypt source code: PolyForm Noncommercial License 1.0.0 (`LICENSE`). Copyright and credits: `NOTICE`. Marks: `TRADEMARK.md`.
+LocalCrypt: GNU General Public License v3.0 or later (`LICENSE`). Copyright (C) 2026 Mr-Aurevo-X.
+Source code: https://github.com/Mr-Aurevo-X/LocalCrypt
 
-Third-party components used by LocalCrypt (bundled in the Windows exe):
-- Python runtime and standard library, including tkinter (PSF License)
-- Tcl/Tk (Tcl/Tk License, BSD-style)
-- cryptography by pyca: AES-256-GCM, Argon2id (Apache-2.0 OR BSD-3-Clause)
-- qrcode (BSD-3-Clause)
-- Pillow (MIT-CMU / HPND)
-- pyzbar (MIT), with the ZBar and libiconv libraries (LGPL-2.1-or-later, shipped unmodified as separate DLLs)
-- PyInstaller bootloader, Windows build only (GPL-2.0-or-later with the bootloader exception)
-- OpenSSL (Apache-2.0), libffi and cffi (MIT), zlib (zlib License), Microsoft Visual C++ runtime (redistributable)
+Third-party components used by LocalCrypt (bundled in the Windows exe), each under its own license:
 
-Upstream licenses apply to those components.
+- Python and its standard library, including tkinter: PSF License
+- Tcl/Tk: Tcl/Tk License (BSD-style)
+- cryptography (pyca), for AES-256-GCM and Argon2id: Apache-2.0 OR BSD-3-Clause
+- cffi: MIT-0; pycparser: BSD-3-Clause
+- OpenSSL (through cryptography and Python): Apache-2.0
+- qrcode: BSD-3-Clause
+- Pillow and its image libraries: MIT-CMU (HPND) and their own licenses
+- pyzbar: MIT; ZBar and libiconv libraries: LGPL-2.1-or-later (separate, unmodified DLLs)
+- PyInstaller bootloader (Windows exe): GPL-2.0-or-later with the bootloader exception
+- libffi: MIT; zlib: zlib License
+- Microsoft Visual C++ runtime: Microsoft redistribution terms (system library)
 
-No automatic updates and no commitment to future versions.
+Detailed list and texts: `THIRD_PARTY_NOTICES.md` in the source code.

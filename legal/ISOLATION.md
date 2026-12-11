@@ -31,4 +31,4 @@ without waiting for patches.
 Official `.exe` builds are **not code-signed** (no paid publisher certificate) and may lack Microsoft download
 reputation, so Windows may show "Windows protected your PC". That is a **SmartScreen reputation warning**,
 not an antivirus malware verdict. You can run from source via `LANCER.bat` / Python instead.
-See also `legal/terms.en.md`.
+See also `TERMS.md` and `legal/terms.en.md`.

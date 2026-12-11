@@ -1,15 +1,13 @@
 #Requires -Version 5.1
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 <#
 .SYNOPSIS
   Build <App>-Setup-<version>.exe from an app's PyInstaller output with Inno Setup 6.
 
 .DESCRIPTION
-  SoT: 02_Shared_Infrastructure/DevTreeTemplates/installer/Build-Installer.ps1
-  Vendored into <App>/installer/ (with app.iss + prereq-webview2.iss) by
-  scripts/sync-templates.ps1. App-local settings live in <App>/installer/installer.json
-  (see installer.example.json).
+  Shared by Mr-Aurevo-X apps, next to app.iss and prereq-webview2.iss.
+  App-local settings live in <App>/installer/installer.json.
 
   Steps: find ISCC.exe -> read installer.json -> read version (VERSION or
   version.json) -> stage PyInstaller output + extra files into build/installer/stage
@@ -106,12 +104,12 @@ if (-not $AppRoot) { $AppRoot = Split-Path $scriptDir -Parent }
 $AppRoot = (Resolve-Path -LiteralPath $AppRoot).Path
 if (-not $Config) { $Config = Join-Path $AppRoot 'installer\installer.json' }
 if (-not (Test-Path -LiteralPath $Config)) {
-  throw "Missing $Config - copy installer.example.json from DevTreeTemplates/installer and fill it in."
+  throw "Missing $Config (installer settings)."
 }
 $cfg = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
 
 $issMain = Join-Path $scriptDir 'app.iss'
-if (-not (Test-Path -LiteralPath $issMain)) { throw "Missing $issMain (sync DevTreeTemplates/installer)." }
+if (-not (Test-Path -LiteralPath $issMain)) { throw "Missing $issMain." }
 
 # ---- ISCC ---------------------------------------------------------------------------
 $iscc = Find-Iscc $IsccPath

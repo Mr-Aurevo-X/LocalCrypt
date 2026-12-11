@@ -1,4 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 # LocalCrypt - PyInstaller onefile build (Build.cmd).
 # Never bundle keys/ (user keys, vault, legal acceptance) nor tests/: user data
 # lives next to the exe (localcrypt.paths.app_root), read-only files in _MEIPASS.

@@ -1,6 +1,5 @@
-:: Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-:: SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-:: Author: Mr-Aurevo-X
+:: SPDX-License-Identifier: GPL-3.0-or-later
+:: Copyright (C) 2026 Mr-Aurevo-X
 
 @echo off
 REM LocalCrypt Windows build (PyInstaller onefile) -> dist\LocalCrypt.exe
@@ -19,7 +18,7 @@ if exist "dist\LocalCrypt.exe" (
   echo Build failed.
   exit /b 1
 )
-REM Optional: "Build.cmd setup" also builds dist\LocalCrypt-Setup-<version>.exe (Inno Setup 6, DevTreeTemplates/installer)
+REM Optional: "Build.cmd setup" also builds dist\LocalCrypt-Setup-<version>.exe (Inno Setup 6, installer\)
 if /i "%~1"=="setup" (
   powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0installer\Build-Installer.ps1"
   if errorlevel 1 exit /b 1

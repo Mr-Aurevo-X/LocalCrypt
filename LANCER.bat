@@ -1,4 +1,6 @@
 @echo off
+REM SPDX-License-Identifier: GPL-3.0-or-later
+REM Copyright (C) 2026 Mr-Aurevo-X
 setlocal
 cd /d "%~dp0"
 

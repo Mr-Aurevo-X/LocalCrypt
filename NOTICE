@@ -1,27 +1,25 @@
-Required Notice: Copyright (c) 2026 Mr-Aurevo-X. https://github.com/Mr-Aurevo-X
+LocalCrypt
+Copyright (C) 2026 Mr-Aurevo-X
+Source code: https://github.com/Mr-Aurevo-X/LocalCrypt
 
-Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
 
-This software is licensed under the PolyForm Noncommercial License 1.0.0.
-See the LICENSE file for the full terms.
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
-Third-party components
-----------------------
+You should have received a copy of the GNU General Public License along with
+this program (file LICENSE). If not, see <https://www.gnu.org/licenses/>.
 
-LocalCrypt runs on, and its Windows build bundles, the following third-party
-software. Each component remains under its own upstream license:
+Releases up to and including v1.4.9 were published under the PolyForm
+Noncommercial License 1.0.0 and stay under that license. Starting with v1.5.0,
+LocalCrypt is licensed under GPL-3.0-or-later.
 
-- Python runtime and standard library (incl. tkinter) - PSF License
-- Tcl/Tk - Tcl/Tk License (BSD-style)
-- cryptography (pyca) - Apache-2.0 OR BSD-3-Clause
-- qrcode - BSD-3-Clause
-- Pillow, including the image libraries bundled in its wheel - MIT-CMU (HPND) and their own licenses
-- pyzbar - MIT
-- ZBar library (libzbar-64.dll) - LGPL-2.1-or-later; libiconv.dll - LGPL-2.1-or-later
-  (shipped unmodified as separate DLLs by the pyzbar wheel; upstream: https://zbar.sourceforge.net/)
-- PyInstaller bootloader (Windows build) - GPL-2.0-or-later with the PyInstaller bootloader exception
-- OpenSSL (libcrypto-3.dll, libssl-3.dll, from the Python runtime) - Apache-2.0
-- libffi (libffi-8.dll) - MIT; cffi backend (_cffi_backend) - MIT
-- zlib (zlib1.dll) - zlib License
-- Microsoft Visual C++ runtime and Universal CRT (VCRUNTIME140*.dll, MSVCR120.dll used by ZBar,
-  ucrtbase.dll, api-ms-win-*.dll) - Microsoft redistributable runtime terms
+The name "LocalCrypt", the name "Mr-Aurevo-X" and the logo are not licensed
+under the GPL: see TRADEMARK.md.
+
+Third-party components bundled in the Windows build keep their own licenses:
+see THIRD_PARTY_NOTICES.md.

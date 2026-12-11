@@ -1,17 +1,20 @@
-Licences / notices — LocalCrypt (Mr-Aurevo-X)
+# Licences : LocalCrypt
 
-Code de LocalCrypt : PolyForm Noncommercial License 1.0.0 (`LICENSE`). Copyright et crédits : `NOTICE`. Marques : `TRADEMARK.md`.
+LocalCrypt : GNU General Public License v3.0 ou ultérieure (`LICENSE`). Copyright (C) 2026 Mr-Aurevo-X.
+Code source : https://github.com/Mr-Aurevo-X/LocalCrypt
 
-Composants tiers utilisés par LocalCrypt (inclus dans l’exe Windows) :
-- Python et sa bibliothèque standard, dont tkinter (PSF License)
-- Tcl/Tk (licence Tcl/Tk, type BSD)
-- cryptography (pyca) : AES-256-GCM, Argon2id (Apache-2.0 OU BSD-3-Clause)
-- qrcode (BSD-3-Clause)
-- Pillow (MIT-CMU / HPND)
-- pyzbar (MIT), avec les bibliothèques ZBar et libiconv (LGPL-2.1 ou ultérieure, fournies non modifiées sous forme de DLL séparées)
-- Chargeur PyInstaller, build Windows uniquement (GPL-2.0 ou ultérieure avec l’exception du chargeur)
-- OpenSSL (Apache-2.0), libffi et cffi (MIT), zlib (licence zlib), runtime Microsoft Visual C++ (redistribuable)
+Composants tiers utilisés par LocalCrypt (inclus dans l'exe Windows), chacun sous sa propre licence :
 
-Les licences amont s’appliquent à ces composants.
+- Python et sa bibliothèque standard, dont tkinter : PSF License
+- Tcl/Tk : licence Tcl/Tk (type BSD)
+- cryptography (pyca), pour AES-256-GCM et Argon2id : Apache-2.0 ou BSD-3-Clause
+- cffi : MIT-0 ; pycparser : BSD-3-Clause
+- OpenSSL (via cryptography et Python) : Apache-2.0
+- qrcode : BSD-3-Clause
+- Pillow et ses bibliothèques d'images : MIT-CMU (HPND) et leurs propres licences
+- pyzbar : MIT ; bibliothèques ZBar et libiconv : LGPL-2.1-or-later (DLL séparées, non modifiées)
+- Chargeur PyInstaller (exe Windows) : GPL-2.0-or-later avec exception pour le chargeur
+- libffi : MIT ; zlib : licence zlib
+- Runtime Microsoft Visual C++ : conditions de redistribution Microsoft (bibliothèque système)
 
-Pas de mise à jour automatique et pas d’engagement de versions futures.
+Liste détaillée et textes : `THIRD_PARTY_NOTICES.md` dans le code source.

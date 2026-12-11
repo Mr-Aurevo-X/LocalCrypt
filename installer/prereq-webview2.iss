@@ -1,9 +1,8 @@
-; Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright (C) 2026 Mr-Aurevo-X
 ; =============================================================================
 ;  Optional prerequisite: Microsoft Edge WebView2 Runtime (Evergreen)
 ;  Included by app.iss when installer.json has  "prerequisites": { "webview2": true }
-;  SoT: 02_Shared_Infrastructure/DevTreeTemplates/installer/prereq-webview2.iss
 ;
 ;  - Detects the runtime through the EdgeUpdate registry keys (per-machine and
 ;    per-user), as documented by Microsoft for WebView2 distribution.

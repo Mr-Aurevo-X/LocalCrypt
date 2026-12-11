@@ -1,26 +1,28 @@
-# Trademark policy — Mr-Aurevo-X / PC Command
+# Trademark policy: LocalCrypt / Mr-Aurevo-X
 
-Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+The source code of LocalCrypt is licensed under **GPL-3.0-or-later** (see `LICENSE`). This policy does
+**not** restrict what the GPL allows: you may use, study, modify and redistribute the code under its terms.
 
-The PolyForm Noncommercial License 1.0.0 does **not** grant trademark rights.
+The GPL does not grant trademark rights. As allowed by section 7 of the GPL, this policy covers only the
+**names and logos**.
 
 ## Names and marks
 
-The following are reserved to Mr-Aurevo-X:
-
 - **Mr-Aurevo-X**
-- **PC Command**
-- Product names of the official hubs and standalones (Hub Système / Network / Security / Utilities, Opti, GameChangelog, LocalCrypt, vitrine apps)
-- Official logos, icons (`brand-icon`, app marks), and the in-app support buttons (Discord / dons crypto)
+- **LocalCrypt**
+- The LocalCrypt icon (`brand-icon.ico`) and other Mr-Aurevo-X logos
 
-## Permitted non-commercial forks
+## Modified versions and forks
 
-If you modify and redistribute the software under the LICENSE (non-commercial only):
+If you redistribute a modified version of LocalCrypt:
 
-1. Keep every copyright notice, SPDX header, and `Required Notice` line.
-2. **Remove** all branding above: names, logos, icons, window titles that imply official origin, and donation / Discord buttons.
-3. Do not present the fork as an official Mr-Aurevo-X or PC Command product.
-4. Do not use confusingly similar names.
+1. Keep the copyright and license notices (`LICENSE`, `NOTICE`, SPDX headers), as the GPL requires.
+2. Use a **different name** and **remove the LocalCrypt icon and the Mr-Aurevo-X logos**.
+3. Do not present your version as the official LocalCrypt or as a Mr-Aurevo-X product, and mark it as modified.
+4. You are **kindly asked** to replace the donation addresses and the Discord contact link with your own,
+   so that users are not confused about who maintains your version. This is a request, not a license condition.
+
+An unmodified copy of an official release may be redistributed under its original name.
 
 ## Contact
 

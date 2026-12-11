@@ -1,15 +1,14 @@
-Legal notice — PC Command / Mr-Aurevo-X Suite
-Product: LocalCrypt
-Publisher: Mr-Aurevo-X
-Copyright © 2026 Mr-Aurevo-X. All rights reserved.
+# Legal notice: LocalCrypt
 
-“PC Command” means the launcher and hubs. “Mr-Aurevo-X Suite” means the set of tools. “Mr-Aurevo-X” means the publisher.
+- Product: LocalCrypt
+- Publisher: Mr-Aurevo-X
+- Copyright (C) 2026 Mr-Aurevo-X
+- License: GNU General Public License v3.0 or later (GPL-3.0-or-later), file `LICENSE`
+- Source code: https://github.com/Mr-Aurevo-X/LocalCrypt
+- Code and release hosting: GitHub (Microsoft)
+- Contact: https://github.com/Mr-Aurevo-X (issues) · Discord (optional): https://discord.com/users/406891052516114442
 
-Each tool may display: “© 2026 Mr-Aurevo-X”. Full legal text lives in About.
+Provided as is, without warranty. No update is guaranteed.
+A lost master password or passphrase means the encrypted data is lost.
 
-Contact / repositories: GitHub organization Mr-Aurevo-X
-Release hosting: GitHub (Microsoft)
-
-Software is free for non-commercial use (LICENSE), with no automatic updates and no commitment to future versions.
-
-Optional support (click leaves the app): Discord, dons crypto — see README.
+The LocalCrypt and Mr-Aurevo-X names and the logo are not covered by the GPL: see `TRADEMARK.md`.

@@ -1,9 +1,7 @@
-"""Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 
-SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
-
-À propos / légal / dons / vérif maj — Tkinter Void Glow.
+"""À propos / légal / dons / vérif maj — Tkinter Void Glow.
 """
 
 from __future__ import annotations
@@ -14,7 +12,7 @@ from pathlib import Path
 from tkinter import messagebox, ttk
 from typing import Any
 
-from localcrypt import APP_NAME, __version__
+from localcrypt import APP_NAME, SOURCE_URL, __version__
 from localcrypt.legal_accept import LEGAL_VERSION, is_legal_accepted, mark_legal_accepted
 from localcrypt.paths import resource_root
 from localcrypt.release_notice import (
@@ -24,7 +22,7 @@ from localcrypt.release_notice import (
     read_local_version,
     set_github_update_check,
 )
-from localcrypt.support import copy_crypto_address, list_crypto_donations, open_support
+from localcrypt.support import copy_crypto_address, list_crypto_donations, open_source_url, open_support
 from localcrypt.theme import apply_void_glow, style_text_widget
 
 def legal_dir() -> Path:
@@ -54,16 +52,16 @@ def run_legal_gate(parent: tk.Tk | tk.Toplevel | None = None) -> bool:
 
     ttk.Label(
         dlg,
-        text=f"{APP_NAME} · © 2026 Mr-Aurevo-X · PolyForm Noncommercial 1.0.0",
+        text=f"{APP_NAME} · © 2026 Mr-Aurevo-X · GPL-3.0-or-later",
         style="Accent.TLabel",
     ).pack(anchor=tk.W, padx=12, pady=(12, 4))
 
     ttk.Label(
         dlg,
         text=(
-            "Logiciel gratuit pour usage non commercial. "
-            "Fourni « en l'état ». Les dons crypto sont facultatifs "
-            "et n'achètent ni licence ni support."
+            "Logiciel libre (GPL-3.0-or-later), fourni « en l'état », sans garantie. "
+            "Mot de passe ou passphrase perdus = données perdues : aucune récupération possible. "
+            "Les dons sont facultatifs et n'achètent ni licence ni support."
         ),
         style="Muted.TLabel",
         wraplength=680,
@@ -79,7 +77,7 @@ def run_legal_gate(parent: tk.Tk | tk.Toplevel | None = None) -> bool:
     accepted = tk.BooleanVar(value=False)
     ttk.Checkbutton(
         dlg,
-        text="J'ai lu et j'accepte les CGU, la licence PolyForm Noncommercial et la note LocalCrypt.",
+        text="J'ai lu les conditions d'utilisation et la note LocalCrypt, et je les accepte.",
         variable=accepted,
     ).pack(anchor=tk.W, padx=12, pady=8)
 
@@ -127,20 +125,28 @@ def open_about(parent: tk.Misc) -> None:
     ttk.Label(head, text=f"{APP_NAME} {local_ver}", style="Accent.TLabel").pack(anchor=tk.W)
     ttk.Label(
         head,
-        text="Éditeur : Mr-Aurevo-X · Usage non commercial · Sans télémétrie",
+        text="Éditeur : Mr-Aurevo-X · Logiciel libre · Sans télémétrie",
         style="Muted.TLabel",
     ).pack(anchor=tk.W)
     ttk.Label(
         head,
         text=(
-            "Licence : PolyForm Noncommercial 1.0.0 · CGU v"
+            "Licence : GPL-3.0-or-later · Conditions v"
             + LEGAL_VERSION
-            + " · Fourni « en l'état »"
+            + " · Fourni « en l'état », sans garantie (provided as is, without warranty)"
         ),
         style="Muted.TLabel",
     ).pack(anchor=tk.W)
+    src_row = ttk.Frame(head)
+    src_row.pack(anchor=tk.W, pady=(4, 0))
+    ttk.Label(src_row, text=f"Code source : {SOURCE_URL}", style="Muted.TLabel").pack(side=tk.LEFT)
 
-    # Mises à jour (comme SoftTunes / hubs)
+    def do_open_source() -> None:
+        if not open_source_url():
+            messagebox.showerror(APP_NAME, "Lien du code source refusé.", parent=win)
+
+    ttk.Button(src_row, text="Ouvrir", command=do_open_source).pack(side=tk.LEFT, padx=6)
+
     updates = ttk.LabelFrame(win, text="Mises à jour", padding=10)
     updates.pack(fill=tk.X, padx=12, pady=(0, 6))
     ttk.Label(

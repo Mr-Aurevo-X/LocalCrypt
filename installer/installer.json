@@ -1,5 +1,5 @@
 {
-  "_comment": "App-local Inno Setup settings (DevTreeTemplates/installer). appId is permanent: never change it. legal/ is bundled inside LocalCrypt.exe (_MEIPASS); keys/ is never shipped (user data, created next to the exe at first run and kept on uninstall).",
+  "_comment": "Inno Setup settings read by installer/Build-Installer.ps1. appId is permanent: never change it. legal/ is bundled inside LocalCrypt.exe (_MEIPASS); keys/ is never shipped (user data, created next to the exe at first run and kept on uninstall).",
   "appName": "LocalCrypt",
   "appId": "D8412295-23B2-4913-A49A-7B24F1EB7D33",
   "exeName": "LocalCrypt.exe",
@@ -8,8 +8,8 @@
   "icon": "brand-icon.ico",
   "privileges": "lowest",
   "url": "https://github.com/Mr-Aurevo-X/LocalCrypt",
-  "extraFiles": ["LICENSE", "NOTICE", "LICENSE.fr.md", "TRADEMARK.md", "SECURITY.md"],
-  "licenseFile": "",
+  "extraFiles": ["LICENSE", "NOTICE", "LICENSE.fr.md", "TRADEMARK.md", "SECURITY.md", "TERMS.md", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"],
+  "licenseFile": "LICENSE",
   "desktopIconChecked": false,
   "runAfterInstall": true,
   "prerequisites": {

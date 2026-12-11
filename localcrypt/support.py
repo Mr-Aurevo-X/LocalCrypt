@@ -1,9 +1,7 @@
-"""Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 
-SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
-
-Liens de soutien — Discord (navigateur) + dons crypto (presse-papiers).
+"""Liens de soutien — Discord (navigateur) + dons crypto (presse-papiers).
 """
 from __future__ import annotations
 
@@ -32,6 +30,19 @@ def open_support(kind: str) -> bool:
     if host not in _ALLOWED_HOSTS:
         return False
     webbrowser.open(url)
+    return True
+
+
+def open_source_url() -> bool:
+    """Open the source code page (GPL: the source must stay one click away)."""
+    from localcrypt import SOURCE_URL
+
+    parsed = urlparse(SOURCE_URL)
+    if parsed.scheme != "https" or (parsed.hostname or "").lower() != "github.com":
+        return False
+    if not parsed.path.lower().startswith("/mr-aurevo-x/"):
+        return False
+    webbrowser.open(SOURCE_URL)
     return True
 
 

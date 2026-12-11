@@ -1,9 +1,7 @@
-"""Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
 
-SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
-
-Acceptation CGU / licence au premier lancement.
+"""Acceptation CGU / licence au premier lancement.
 """
 
 from __future__ import annotations
@@ -13,7 +11,7 @@ from pathlib import Path
 
 from localcrypt.paths import app_root
 
-LEGAL_VERSION = "2026.1"
+LEGAL_VERSION = "2026.2"
 
 
 def _accept_path() -> Path:
@@ -38,6 +36,6 @@ def mark_legal_accepted() -> None:
         "accepted": True,
         "version": LEGAL_VERSION,
         "product": "LocalCrypt",
-        "license": "PolyForm-Noncommercial-1.0.0",
+        "license": "GPL-3.0-or-later",
     }
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
