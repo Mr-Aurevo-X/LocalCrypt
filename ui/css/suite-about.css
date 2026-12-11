@@ -1,0 +1,109 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Mr-Aurevo-X
+ * Copied from the MrAurevoX-UI kit (same author) for LocalCrypt. */
+/* Shared « À propos » panel — Mr-Aurevo-X suite */
+
+.about-panel.suite-about,
+.suite-about {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.about-product,
+.about-editor {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(20, 20, 22, 0.75);
+}
+
+.about-product h2,
+.about-editor h3 {
+  margin: 0 0 4px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.15rem;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.about-editor h3 {
+  font-size: 0.95rem;
+}
+
+.about-product img,
+.editor-mark {
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+.editor-mark {
+  border-radius: 10px;
+}
+
+.about-tagline {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.about-version {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+}
+
+.about-disclaimer {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.legal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.legal-tab {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.legal-tab:hover {
+  color: var(--text);
+}
+
+.legal-tab.active {
+  background: var(--accent-dim);
+  color: var(--text);
+  border-color: var(--accent-glow);
+}
+
+.legal-body {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(16, 16, 18, 0.9);
+  max-height: 360px;
+  overflow: auto;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.about-privacy-foot,
+.suite-about .small {
+  margin: 0;
+  font-size: 0.75rem;
+}

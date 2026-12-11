@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
-from localcrypt import APP_NAME, SOURCE_URL, __version__, aes_crypto, binary, morse, poly_subst, substitute
+from localcrypt import APP_NAME, BUILD_ORIGIN, SOURCE_URL, __version__, aes_crypto, binary, morse, poly_subst, substitute
 from localcrypt.aes_crypto import AesError
 from localcrypt.clipboard import ClipboardError, ClipboardGuard
 from localcrypt.keys import (
@@ -315,6 +315,7 @@ class Api:
         return self._call(
             lambda: {
                 "appName": APP_NAME,
+                "buildOrigin": BUILD_ORIGIN,
                 "version": read_local_version() or f"v{__version__}",
                 "legalVersion": LEGAL_VERSION,
                 "legalAccepted": is_legal_accepted(),
