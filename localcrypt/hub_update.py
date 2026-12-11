@@ -5,9 +5,12 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+from localcrypt import clipboard
 
 SUPPORT_URLS: dict[str, str] = {
     "discord": "https://discord.com/users/406891052516114442",
@@ -70,57 +73,6 @@ def list_crypto_donations() -> dict[str, Any]:
     assets = load_crypto_donations()
     return {"ok": True, "assets": assets, "count": len(assets)}
 
-def _copy_text_windows(text: str) -> None:
-    """Copy unicode text to the Windows clipboard (no third-party dep)."""
-    import ctypes
-    from ctypes import wintypes
-
-    user32 = ctypes.WinDLL("user32", use_last_error=True)
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    CF_UNICODETEXT = 13
-    GMEM_MOVEABLE = 0x0002
-
-    user32.OpenClipboard.argtypes = [wintypes.HWND]
-    user32.OpenClipboard.restype = wintypes.BOOL
-    user32.EmptyClipboard.argtypes = []
-    user32.EmptyClipboard.restype = wintypes.BOOL
-    user32.CloseClipboard.argtypes = []
-    user32.CloseClipboard.restype = wintypes.BOOL
-    user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
-    user32.SetClipboardData.restype = wintypes.HANDLE
-
-    kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
-    kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
-    kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
-    kernel32.GlobalLock.restype = ctypes.c_void_p
-    kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
-    kernel32.GlobalUnlock.restype = wintypes.BOOL
-    kernel32.GlobalFree.argtypes = [wintypes.HGLOBAL]
-    kernel32.GlobalFree.restype = wintypes.HGLOBAL
-
-    if not user32.OpenClipboard(None):
-        raise OSError(f"OpenClipboard failed ({ctypes.get_last_error()})")
-    try:
-        if not user32.EmptyClipboard():
-            raise OSError(f"EmptyClipboard failed ({ctypes.get_last_error()})")
-        raw = text.encode("utf-16-le") + b"\x00\x00"
-        h_global = kernel32.GlobalAlloc(GMEM_MOVEABLE, len(raw))
-        if not h_global:
-            raise OSError(f"GlobalAlloc failed ({ctypes.get_last_error()})")
-        locked = kernel32.GlobalLock(h_global)
-        if not locked:
-            kernel32.GlobalFree(h_global)
-            raise OSError(f"GlobalLock failed ({ctypes.get_last_error()})")
-        try:
-            ctypes.memmove(locked, raw, len(raw))
-        finally:
-            kernel32.GlobalUnlock(h_global)
-        if not user32.SetClipboardData(CF_UNICODETEXT, h_global):
-            kernel32.GlobalFree(h_global)
-            raise OSError(f"SetClipboardData failed ({ctypes.get_last_error()})")
-    finally:
-        user32.CloseClipboard()
-
 def copy_crypto_address(asset_id: str) -> dict[str, Any]:
     """Copy a catalogued donation address to the clipboard. Never accepts raw addresses."""
     key = (asset_id or "").strip().lower()
@@ -137,17 +89,8 @@ def copy_crypto_address(asset_id: str) -> dict[str, Any]:
     if not address:
         return {"ok": False, "error": "empty address"}
     try:
-        if sys.platform.startswith("win"):
-            _copy_text_windows(address)
-        else:
-            # Non-Windows: use pyperclip if present.
-            try:
-                import pyperclip  # type: ignore[import-untyped]
-
-                pyperclip.copy(address)
-            except Exception as exc:  # noqa: BLE001
-                return {"ok": False, "error": str(exc), "asset": key}
-    except Exception as exc:  # noqa: BLE001
+        clipboard.set_text(address)
+    except (clipboard.ClipboardError, OSError, subprocess.SubprocessError) as exc:
         return {"ok": False, "error": str(exc), "asset": key}
     return {
         "ok": True,
