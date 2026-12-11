@@ -145,6 +145,7 @@ def resolve_aes_key(key_doc: dict[str, Any], passphrase: str | None = None) -> b
 def encrypt_bytes(plaintext: bytes, key: bytes, *, key_ref: str = "") -> dict[str, Any]:
     if len(key) != 32:
         raise AesError("Clé AES-256 invalide.")
+    # Fresh random nonce for every message: under GCM, a seed that serves twice is a key that leaks.
     iv = os.urandom(IV_LEN)
     ct = AESGCM(key).encrypt(iv, plaintext, None)
     return {
