@@ -15,8 +15,13 @@ software. Each component remains under its own upstream license:
 - Tcl/Tk - Tcl/Tk License (BSD-style)
 - cryptography (pyca) - Apache-2.0 OR BSD-3-Clause
 - qrcode - BSD-3-Clause
-- Pillow - MIT-CMU (HPND)
+- Pillow, including the image libraries bundled in its wheel - MIT-CMU (HPND) and their own licenses
 - pyzbar - MIT
 - ZBar library (libzbar-64.dll) - LGPL-2.1-or-later; libiconv.dll - LGPL-2.1-or-later
   (shipped unmodified as separate DLLs by the pyzbar wheel; upstream: https://zbar.sourceforge.net/)
 - PyInstaller bootloader (Windows build) - GPL-2.0-or-later with the PyInstaller bootloader exception
+- OpenSSL (libcrypto-3.dll, libssl-3.dll, from the Python runtime) - Apache-2.0
+- libffi (libffi-8.dll) - MIT; cffi backend (_cffi_backend) - MIT
+- zlib (zlib1.dll) - zlib License
+- Microsoft Visual C++ runtime and Universal CRT (VCRUNTIME140*.dll, MSVCR120.dll used by ZBar,
+  ucrtbase.dll, api-ms-win-*.dll) - Microsoft redistributable runtime terms

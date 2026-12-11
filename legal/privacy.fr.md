@@ -1,29 +1,22 @@
-Politique de confidentialité / RGPD — PC Command / Suite Mr-Aurevo-X
+Politique de confidentialité / RGPD — LocalCrypt
 Éditeur : Mr-Aurevo-X · Produit : LocalCrypt
 Copyright © 2026 Mr-Aurevo-X. Tous droits réservés.
 
 1. Collecte par l’éditeur : aucune
-Mr-Aurevo-X ne collecte pas de données personnelles sur ses serveurs. Pas de tracker analytics, pas de télémétrie crash, pas de compte utilisateur, pas de minage d’usage en arrière-plan.
+Mr-Aurevo-X ne collecte pas de données personnelles. Pas de tracker analytics, pas de télémétrie crash, pas de compte utilisateur, pas de minage d’usage en arrière-plan.
 
-Sans collecte, traitement, stockage ni transmission vers un serveur Mr-Aurevo-X, les droits RGPD qui supposent un fichier côté éditeur (accès / effacement serveur) ne s’appliquent pas. Vous pouvez désinstaller le logiciel et supprimer les réglages locaux à tout moment.
+Sans collecte, traitement, stockage ni transmission vers un serveur Mr-Aurevo-X, les droits RGPD qui supposent un fichier côté éditeur (accès / effacement serveur) ne s’appliquent pas. Vous pouvez désinstaller le logiciel et supprimer les fichiers locaux à tout moment.
 
-2. Architecture local-first
-Exécution locale (Python + WebView2). Préférences : dossier d’installation et/ou %LOCALAPPDATA%\Mr-Aurevo-X. Résultats : là où vous les enregistrez.
+2. Traitement 100 % local
+LocalCrypt s’exécute localement (Python + Tkinter). Codage, chiffrement et déchiffrement se font sur votre ordinateur ; vos textes, fichiers, clés et passphrases ne sont envoyés nulle part.
+Fichiers locaux : `keys\` (coffre chiffré, acceptation des CGU) et `exports\` (QR, kits de partage) à côté de l’app ou de l’exe installé ; réglages dans %LOCALAPPDATA%\Mr-Aurevo-X. Résultats : là où vous les enregistrez. La désinstallation ne supprime ni `keys\` ni `exports\`.
 
-La Suite n’est pas « 100 % locale » dans son ensemble : certains modules utilisent le réseau quand vous les utilisez. Les apps vitrine sans appel réseau peuvent l’indiquer dans leur README.
-
-3. Exceptions réseau (pas de télémétrie éditeur)
-- Notification de release hub : comparaison de version locale vs GitHub Latest (pas de téléchargement).
-- Trad-X : Google Translate via deep_translator — le texte quitte le PC.
-- Traffic réputation (opt-in) : URLhaus / AbuseIPDB (+ liens VirusTotal / Talos).
-- Tests NetAdmin / NetMap : hôtes que vous saisissez.
-- Métriques Accueil : 127.0.0.1 uniquement.
-- Boutons Discord / dons crypto : sites de ces opérateurs.
-
-WifiKey affiche des clés déjà présentes sur le PC ; elles ne partent pas vers Mr-Aurevo-X. Presse-papiers / nettoyage / désinstall : chemins locaux que vous validez.
+3. Réseau (pas de télémétrie éditeur)
+- Vérification des mises à jour (facultative, désactivable dans À propos) : requête en lecture seule vers api.github.com pour la dernière release de LocalCrypt ; rien n’est téléchargé. GitHub (Microsoft) reçoit votre adresse IP et un User-Agent technique, comme pour toute requête web.
+- Aucun autre accès réseau de l’application.
 
 4. Liens de soutien
-Un clic Discord / dons crypto quitte l’app. Politiques de confidentialité de ces services.
+Un clic Discord / dons crypto quitte l’app (votre navigateur s’ouvre). Les politiques de confidentialité de ces services s’appliquent.
 
 5. Contact
 GitHub : https://github.com/Mr-Aurevo-X

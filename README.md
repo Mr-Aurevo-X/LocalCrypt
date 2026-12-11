@@ -25,10 +25,14 @@ Formerly named Greatuit (`.greatuit.*` files can still be read).
 
 ## Run from source (Windows)
 
+Download `LocalCrypt.zip` from the latest release (or clone the repository), then:
+
 1. Install Python 3.11+ (tick "Add to PATH").
 2. Double-click `LANCER.bat` (it creates `.venv` and installs `requirements.txt` on first run).
 
 ## Run from source (Linux)
+
+Download `LocalCrypt.zip` from the latest release (or clone the repository), unzip it, then:
 
 ```bash
 sudo apt install python3 python3-venv python3-tk libzbar0
@@ -50,7 +54,7 @@ There is no password recovery. See [SECURITY.md](SECURITY.md) for the threat mod
 
 - `keys/coffre.localcrypt.vault`: encrypted container
 - `keys/mes-cles/`: older keys in clear (to migrate into the vault)
-- `keys/*.localcrypt.json`: examples
+- `keys/*.localcrypt.json`: example keys (source repository only, never shipped)
 - `exports/`: QR codes and share kits
 - `legal/`: terms, privacy, legal notices (shown in the app)
 
@@ -85,7 +89,9 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Windows build: `Build.cmd` (PyInstaller exe in `dist\`), `Build.cmd setup` (also builds the Inno Setup installer).
+Windows build: `Build.cmd` (fresh `.venv-build` from `requirements-build.txt`, PyInstaller exe in `dist\`),
+`Build.cmd setup` (also builds the Inno Setup installer). Release zip: `python scripts/package-zip.py`.
+Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

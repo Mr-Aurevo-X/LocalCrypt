@@ -1,16 +1,17 @@
-Licences / notices — PC Command / Suite Mr-Aurevo-X (LocalCrypt)
+Licences / notices — LocalCrypt (Mr-Aurevo-X)
 
-Code Mr-Aurevo-X : PolyForm Noncommercial License 1.0.0 (`LICENSE`). Marque : `TRADEMARK.md`.
+Code de LocalCrypt : PolyForm Noncommercial License 1.0.0 (`LICENSE`). Copyright et crédits : `NOTICE`. Marques : `TRADEMARK.md`.
 
-Composants tiers possibles (selon l’outil) :
-- Python (PSF License)
-- pywebview
-- Microsoft Edge WebView2 Runtime
-- PyInstaller
-- psutil
-- deep_translator / Google Translate (Trad-X uniquement)
-- Outfit / JetBrains Mono (licences de polices)
+Composants tiers utilisés par LocalCrypt (inclus dans l’exe Windows) :
+- Python et sa bibliothèque standard, dont tkinter (PSF License)
+- Tcl/Tk (licence Tcl/Tk, type BSD)
+- cryptography (pyca) : AES-256-GCM, Argon2id (Apache-2.0 OU BSD-3-Clause)
+- qrcode (BSD-3-Clause)
+- Pillow (MIT-CMU / HPND)
+- pyzbar (MIT), avec les bibliothèques ZBar et libiconv (LGPL-2.1 ou ultérieure, fournies non modifiées sous forme de DLL séparées)
+- Chargeur PyInstaller, build Windows uniquement (GPL-2.0 ou ultérieure avec l’exception du chargeur)
+- OpenSSL (Apache-2.0), libffi et cffi (MIT), zlib (licence zlib), runtime Microsoft Visual C++ (redistribuable)
 
 Les licences amont s’appliquent à ces composants.
 
-Suite fournie sans mise à jour automatique et sans engagement de versions futures.
+Pas de mise à jour automatique et pas d’engagement de versions futures.

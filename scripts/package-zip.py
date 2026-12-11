@@ -3,8 +3,9 @@
 
 """Construit LocalCrypt.zip pour une release GitHub.
 
-N'emballe que des fichiers suivis par git : jamais les cles perso de keys/mes-cles,
-ni .venv, ni __pycache__. Inclut legal/ (lu par la fenetre des CGU au premier lancement).
+N'emballe que des fichiers suivis par git, jamais le dossier keys/ (ni exemples ni cles :
+l'app le cree au premier lancement), ni exports/, logs/, .venv, __pycache__.
+Inclut legal/ (lu par la fenetre des CGU au premier lancement).
 
 Usage : python scripts/package-zip.py [dossier_de_sortie]
 """
@@ -15,10 +16,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = [
-    "LANCER.bat", "LANCER.sh", "README.md", "requirements.txt", "version.json",
-    "LICENSE", "NOTICE", "LICENSE.fr.md", "TRADEMARK.md", "SECURITY.md", "legal", "keys",
+    "LANCER.bat", "LANCER.sh", "README.md", "CHANGELOG.md", "requirements.txt", "version.json",
+    "LICENSE", "NOTICE", "LICENSE.fr.md", "TRADEMARK.md", "SECURITY.md", "legal",
     "localcrypt/*.py", "localcrypt/*.json",
 ]
+FORBIDDEN_DIRS = {"keys", "exports", "logs", ".venv", ".venv-build", "build", "dist"}
+FORBIDDEN_EXT = (".vault", ".enc", ".log", ".env")
 
 
 def main() -> None:
@@ -27,6 +30,9 @@ def main() -> None:
     files = subprocess.run(
         ["git", "ls-files", *PATTERNS], cwd=ROOT, check=True, capture_output=True, text=True
     ).stdout.split()
+    forbidden = [f for f in files if f.split("/")[0] in FORBIDDEN_DIRS or f.endswith(FORBIDDEN_EXT)]
+    if forbidden:
+        sys.exit(f"refus : fichiers utilisateur dans le zip : {forbidden}")
     if not any(f.startswith("legal/") for f in files):
         sys.exit("legal/ absent : la fenetre des CGU afficherait 'Fichier manquant'")
     out = out_dir / "LocalCrypt.zip"

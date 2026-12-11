@@ -4,7 +4,7 @@ Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
 SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """
 
-__version__ = "1.4.8"
+__version__ = "1.4.9"
 
 APP_NAME = "LocalCrypt"
 SCHEMA_KEY = "localcrypt"

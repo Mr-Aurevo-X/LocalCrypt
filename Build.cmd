@@ -4,14 +4,15 @@
 
 @echo off
 REM LocalCrypt Windows build (PyInstaller onefile) -> dist\LocalCrypt.exe
-REM Uses the project .venv (pinned requirements.txt), never the global Python.
-REM keys/ (user keys) and tests/ are never bundled: see LocalCrypt.spec.
+REM Clean build: a fresh .venv-build with only requirements-build.txt (runtime pins + PyInstaller),
+REM never the dev .venv nor the global Python. PyInstaller cache stays in build\ (gitignored).
+REM keys/ (user keys), exports/ and tests/ are never bundled: see LocalCrypt.spec.
 cd /d "%~dp0"
-if not exist ".venv\Scripts\python.exe" (
-  python -m venv .venv || exit /b 1
-)
-".venv\Scripts\python.exe" -m pip install -q -r requirements.txt pyinstaller || exit /b 1
-".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean LocalCrypt.spec || exit /b 1
+set "PYINSTALLER_CONFIG_DIR=%~dp0build\pyinstaller-config"
+if exist ".venv-build" rmdir /s /q ".venv-build"
+python -m venv .venv-build || exit /b 1
+".venv-build\Scripts\python.exe" -m pip install -q --disable-pip-version-check -r requirements-build.txt || exit /b 1
+".venv-build\Scripts\python.exe" -m PyInstaller --noconfirm --clean LocalCrypt.spec || exit /b 1
 if exist "dist\LocalCrypt.exe" (
   echo OK: dist\LocalCrypt.exe
 ) else (
