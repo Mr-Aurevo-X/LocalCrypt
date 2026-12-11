@@ -48,3 +48,20 @@ def test_aes_raw_key_roundtrip():
     payload = aes_crypto.encrypt_text("raw-ok", key)
     assert aes_crypto.decrypt_text(payload, key) == "raw-ok"
     assert "iv" in payload and "ct" in payload
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [("memoryCost", 99_000_000), ("timeCost", 0), ("timeCost", 1_000), ("parallelism", 0), ("parallelism", 1_000)],
+)
+def test_aes_key_doc_rejects_out_of_range_kdf(field: str, value: int):
+    doc = aes_crypto.make_passphrase_key_doc("t", aes_crypto.new_salt(), time_cost=1, memory_cost=8192, parallelism=1)
+    doc[field] = value
+    with pytest.raises(AesError):
+        aes_crypto.resolve_aes_key(doc, "passphrase")
+
+
+def test_decrypt_malformed_payload_raises_aes_error():
+    key = aes_crypto.generate_raw_key()
+    with pytest.raises(AesError):
+        aes_crypto.decrypt_bytes({"type": "aes-ciphertext", "iv": "!!", "ct": ""}, key)

@@ -23,6 +23,12 @@ ARGON2_LENGTH = 32
 SALT_LEN = 16
 IV_LEN = 12
 
+# Bounds for Argon2id parameters read from files (key documents, vault header):
+# a crafted file must not make the app allocate gigabytes or loop for minutes.
+ARGON2_TIME_COST_RANGE = (1, 10)
+ARGON2_MEMORY_COST_RANGE = (8192, 524288)  # KiB: 8 MiB to 512 MiB
+ARGON2_PARALLELISM_RANGE = (1, 16)
+
 
 class AesError(ValueError):
     pass
@@ -33,7 +39,17 @@ def _b64e(data: bytes) -> str:
 
 
 def _b64d(text: str) -> bytes:
-    return base64.b64decode(text.encode("ascii"))
+    return base64.b64decode(text.encode("ascii"), validate=True)
+
+
+def check_kdf_params(time_cost: int, memory_cost: int, parallelism: int) -> None:
+    for label, value, (low, high) in (
+        ("timeCost", time_cost, ARGON2_TIME_COST_RANGE),
+        ("memoryCost", memory_cost, ARGON2_MEMORY_COST_RANGE),
+        ("parallelism", parallelism, ARGON2_PARALLELISM_RANGE),
+    ):
+        if not low <= value <= high:
+            raise AesError(f"Paramètres KDF invalides ({label}).")
 
 
 def new_salt() -> bytes:
@@ -98,20 +114,30 @@ def resolve_aes_key(key_doc: dict[str, Any], passphrase: str | None = None) -> b
         raise AesError("Document de clé AES invalide.")
     kdf = key_doc.get("kdf")
     if kdf == "raw":
-        key = _b64d(key_doc["key"])
+        try:
+            key = _b64d(key_doc["key"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise AesError("Clé raw invalide.") from exc
         if len(key) != 32:
             raise AesError("Clé raw invalide.")
         return key
     if kdf == "Argon2id":
         if not passphrase:
             raise AesError("Passphrase requise pour cette clé.")
-        salt = _b64d(key_doc["salt"])
+        try:
+            salt = _b64d(key_doc["salt"])
+            time_cost = int(key_doc.get("timeCost", ARGON2_TIME_COST))
+            memory_cost = int(key_doc.get("memoryCost", ARGON2_MEMORY_COST))
+            parallelism = int(key_doc.get("parallelism", ARGON2_PARALLELISM))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise AesError("Document de clé AES invalide.") from exc
+        check_kdf_params(time_cost, memory_cost, parallelism)
         return derive_key(
             passphrase,
             salt,
-            time_cost=int(key_doc.get("timeCost", ARGON2_TIME_COST)),
-            memory_cost=int(key_doc.get("memoryCost", ARGON2_MEMORY_COST)),
-            parallelism=int(key_doc.get("parallelism", ARGON2_PARALLELISM)),
+            time_cost=time_cost,
+            memory_cost=memory_cost,
+            parallelism=parallelism,
         )
     raise AesError(f"KDF inconnu : {kdf!r}")
 
@@ -133,8 +159,13 @@ def encrypt_bytes(plaintext: bytes, key: bytes, *, key_ref: str = "") -> dict[st
 def decrypt_bytes(payload: dict[str, Any], key: bytes) -> bytes:
     if payload.get("type") != "aes-ciphertext":
         raise AesError("Payload ciphertext invalide.")
-    iv = _b64d(payload["iv"])
-    ct = _b64d(payload["ct"])
+    try:
+        iv = _b64d(payload["iv"])
+        ct = _b64d(payload["ct"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise AesError("Payload ciphertext invalide.") from exc
+    if len(iv) != IV_LEN:
+        raise AesError("Payload ciphertext invalide.")
     try:
         return AESGCM(key).decrypt(iv, ct, None)
     except InvalidTag as exc:

@@ -18,6 +18,7 @@ from localcrypt.aes_crypto import (
     ARGON2_PARALLELISM,
     ARGON2_TIME_COST,
     AesError,
+    check_kdf_params,
     decrypt_bytes,
     derive_key,
     encrypt_bytes,
@@ -38,7 +39,7 @@ def _b64e(data: bytes) -> str:
 
 
 def _b64d(text: str) -> bytes:
-    return base64.b64decode(text.encode("ascii"))
+    return base64.b64decode(text.encode("ascii"), validate=True)
 
 
 def vault_path() -> Path:
@@ -107,22 +108,25 @@ class SecureVault:
     def unlock(self, master_password: str) -> None:
         if not self.exists():
             raise VaultError("Aucun coffre. Créez-en un d'abord.")
-        envelope = json.loads(self.path.read_text(encoding="utf-8"))
-        if envelope.get("type") not in ("localcrypt-vault", "greatuit-vault", "LocalCrypt-vault"):
+        try:
+            envelope = json.loads(self.path.read_text(encoding="utf-8"))
+            if not isinstance(envelope, dict):
+                raise ValueError("not an object")
+            vault_type = envelope.get("type")
+            salt = _b64d(envelope["salt"])
+            params = {
+                "timeCost": int(envelope.get("timeCost", ARGON2_TIME_COST)),
+                "memoryCost": int(envelope.get("memoryCost", ARGON2_MEMORY_COST)),
+                "parallelism": int(envelope.get("parallelism", ARGON2_PARALLELISM)),
+            }
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            raise VaultError("Fichier coffre invalide.") from exc
+        if vault_type not in ("localcrypt-vault", "greatuit-vault", "LocalCrypt-vault"):
             raise VaultError("Fichier coffre invalide.")
-        salt = _b64d(envelope["salt"])
-        params = {
-            "timeCost": int(envelope.get("timeCost", ARGON2_TIME_COST)),
-            "memoryCost": int(envelope.get("memoryCost", ARGON2_MEMORY_COST)),
-            "parallelism": int(envelope.get("parallelism", ARGON2_PARALLELISM)),
-        }
-        # Cap KDF to avoid DoS via malicious vault file
-        if params["timeCost"] < 1 or params["timeCost"] > 10:
-            raise VaultError("Paramètres KDF du coffre invalides (timeCost).")
-        if params["memoryCost"] < 8192 or params["memoryCost"] > 524288:
-            raise VaultError("Paramètres KDF du coffre invalides (memoryCost).")
-        if params["parallelism"] < 1 or params["parallelism"] > 16:
-            raise VaultError("Paramètres KDF du coffre invalides (parallelism).")
+        try:
+            check_kdf_params(params["timeCost"], params["memoryCost"], params["parallelism"])
+        except AesError as exc:
+            raise VaultError(f"{exc} (coffre)") from exc
         try:
             key = derive_key(
                 master_password,

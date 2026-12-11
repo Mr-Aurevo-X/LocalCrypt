@@ -63,3 +63,13 @@ def test_vault_rejects_insane_kdf(tmp_path: Path):
         assert False
     except VaultError:
         pass
+
+
+def test_vault_malformed_file_raises_vault_error(tmp_path: Path):
+    path = tmp_path / "broken.localcrypt.vault"
+    path.write_text('{"type": "localcrypt-vault"}', encoding="utf-8")
+    try:
+        SecureVault(path).unlock("motdepasseassezlong")
+        assert False
+    except VaultError:
+        pass
