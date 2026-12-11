@@ -41,6 +41,7 @@ def apply_void_glow(root: tk.Tk) -> ttk.Style:
     style.configure("Muted.TLabel", background=BG, foreground=MUTED, font=("Segoe UI", 9))
     style.configure("Accent.TLabel", background=BG, foreground=ACCENT, font=("Segoe UI", 10, "bold"))
     style.configure("Status.TLabel", background=PANEL2, foreground=MUTED, font=("Consolas", 9))
+    style.configure("Warn.TLabel", background=BG, foreground=WARN, font=("Segoe UI", 10, "bold"))
 
     style.configure(
         "TButton",

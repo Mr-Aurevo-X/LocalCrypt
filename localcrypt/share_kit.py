@@ -16,14 +16,15 @@ LISEZMOI = """LocalCrypt — kit de partage de clé
 ================================
 
 1. Installez / lancez LocalCrypt sur cet ordinateur (LANCER.bat ou LANCER.sh).
-2. Ouvrez l'onglet adapté (Convertir = substitution, AES = chiffrement).
+2. Ouvrez l'onglet adapté (Codages ludiques = substitution, AES = chiffrement).
 3. Importez le fichier .json de clé, OU le PNG du QR (Importer depuis image QR).
 4. Si la clé utilise une passphrase (Argon2id), saisissez la MÊME passphrase
    que sur l'ordinateur d'origine. Elle n'est PAS dans ce kit.
 5. Déchiffrez / décodez votre message ou fichier.
 
-Rappel : Morse, binaire et substitution sont des CODAGES (pas un secret fort).
-AES-GCM protège vraiment le contenu si la passphrase est forte.
+Rappel : Morse, binaire, substitution et Substitution+ sont des codages NON SÛRS
+(jeu, apprentissage). Seul AES-GCM protège vraiment un contenu, si la passphrase est forte.
+Passphrase perdue = données perdues : aucune récupération possible.
 
 LocalCrypt fonctionne 100 % en local, sans réseau.
 """

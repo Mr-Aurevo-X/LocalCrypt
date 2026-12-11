@@ -62,7 +62,9 @@ def run_vault_gate(parent: tk.Tk, vault: SecureVault) -> bool:
             frame,
             text="Créer le coffre sécurisé\n"
             "Un seul fichier chiffré contiendra toutes tes clés.\n"
-            "Sans le mot de passe maître : illisible.",
+            "Sans le mot de passe maître : illisible.\n\n"
+            "Mot de passe maître oublié = toutes les clés perdues.\n"
+            "Aucune récupération possible : note-le en lieu sûr.",
             justify=tk.CENTER,
         ).pack(pady=(0, 10))
         ttk.Label(frame, text=f"Mot de passe maître (min. {MIN_MASTER_LEN} caractères) :").pack(

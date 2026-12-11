@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Mr-Aurevo-X
 
-"""Substitution renforcee — polyalphabetique (autokey) moyen+."""
+"""Substitution+ : Vigenère autokey (chiffrement classique, non sûr, usage ludique)."""
 
 from __future__ import annotations
 

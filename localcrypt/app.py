@@ -126,7 +126,7 @@ class LocalCryptApp(tk.Tk):
         self.tab_convert = ttk.Frame(self.notebook, padding=8)
         self.tab_aes = ttk.Frame(self.notebook, padding=8)
         self.tab_keys = ttk.Frame(self.notebook, padding=8)
-        self.notebook.add(self.tab_convert, text="Convertir (codage)")
+        self.notebook.add(self.tab_convert, text="Codages ludiques (non sûrs)")
         self.notebook.add(self.tab_aes, text="AES (chiffrement)")
         self.notebook.add(self.tab_keys, text="Mes clés")
 
@@ -145,6 +145,14 @@ class LocalCryptApp(tk.Tk):
 
     def _build_convert_tab(self) -> None:
         f = self.tab_convert
+        ttk.Label(
+            f,
+            text="Attention : ces codages sont NON SÛRS, pour le jeu et l'apprentissage seulement. "
+            "Morse, binaire, substitution et Substitution+ se cassent en quelques minutes. "
+            "Pour protéger un vrai secret, utilisez l'onglet AES.",
+            style="Warn.TLabel",
+            wraplength=920,
+        ).pack(anchor=tk.W, pady=(0, 6))
         row = ttk.Frame(f)
         row.pack(fill=tk.X, pady=(0, 6))
         ttk.Label(row, text="Mode de codage :").pack(side=tk.LEFT)
@@ -187,13 +195,13 @@ class LocalCryptApp(tk.Tk):
             side=tk.LEFT, padx=2
         )
 
-        self.subst_frame = ttk.LabelFrame(f, text="Clé de substitution (codage simple)", padding=6)
+        self.subst_frame = ttk.LabelFrame(f, text="Substitution simple (non sûre, usage ludique)", padding=6)
         self.subst_map_var = tk.StringVar()
         self._refresh_subst_map_field()
         ttk.Entry(self.subst_frame, textvariable=self.subst_map_var).pack(fill=tk.X, pady=2)
         ttk.Label(
             self.subst_frame,
-            text="Format : A=P;B=+;C=\"  (un symbole par lettre) — faible face à l'analyse",
+            text="Format : A=P;B=+;C=\"  (un symbole par lettre) — cassée en minutes par analyse de fréquence",
         ).pack(anchor=tk.W)
         sbtns = ttk.Frame(self.subst_frame)
         sbtns.pack(fill=tk.X, pady=4)
@@ -217,7 +225,7 @@ class LocalCryptApp(tk.Tk):
 
         self.poly_frame = ttk.LabelFrame(
             f,
-            text="Substitution+ (polyalphabétique autokey — niveau moyen+)",
+            text="Substitution+ (Vigenère autokey — non sûr, usage ludique)",
             padding=6,
         )
         self.poly_keyword_var = tk.StringVar(value=str(self.poly_doc.get("keyword", "")))
@@ -226,7 +234,7 @@ class LocalCryptApp(tk.Tk):
         ttk.Label(
             self.poly_frame,
             text="Normalise (sans accents/espaces), autokey Vigenère, groupes de 5. "
-            "Pas inviolable — pour un secret réel → AES.",
+            "Chiffrement classique, cassable par analyse : jamais pour un vrai secret (utilisez AES).",
             wraplength=900,
         ).pack(anchor=tk.W)
         pbtns = ttk.Frame(self.poly_frame)
@@ -257,7 +265,8 @@ class LocalCryptApp(tk.Tk):
         f = self.tab_aes
         info = ttk.Label(
             f,
-            text="Chiffrement AES-256-GCM (Argon2id). Réversible uniquement avec la bonne clé / passphrase.",
+            text="Chiffrement AES-256-GCM (Argon2id). Réversible uniquement avec la bonne clé / passphrase. "
+            "Passphrase ou clé perdue = données perdues : aucune récupération possible.",
             wraplength=900,
         )
         info.pack(anchor=tk.W, pady=(0, 6))
