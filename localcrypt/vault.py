@@ -254,7 +254,6 @@ class SecureVault:
         if not self.unlocked:
             self.unlock(old_password)
         else:
-            # verify old
             probe = SecureVault(self.path)
             probe.unlock(old_password)
             probe.lock()

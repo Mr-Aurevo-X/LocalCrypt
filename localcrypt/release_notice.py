@@ -120,7 +120,6 @@ def read_local_version(app_dir: Path | None = None) -> str | None:
         ).strip()
         if tag:
             return normalize_version(tag) or tag
-    # Fallback package version
     try:
         from localcrypt import __version__
 

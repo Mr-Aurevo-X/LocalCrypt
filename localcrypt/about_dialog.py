@@ -315,5 +315,4 @@ def open_about(parent: tk.Misc) -> None:
     foot.pack(fill=tk.X)
     ttk.Button(foot, text="Fermer", command=win.destroy).pack(side=tk.RIGHT)
 
-    # Auto-check on open (like hubs / SoftTunes About)
     win.after(200, do_check)

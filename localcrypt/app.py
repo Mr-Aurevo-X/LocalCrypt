@@ -102,7 +102,7 @@ class LocalCryptApp(tk.Tk):
         self.after(800, self._start_release_check)
 
     def _build(self) -> None:
-        # Bandeau maj (comme SoftTunes / hubs) — masqué par défaut
+        # Update banner, hidden until a newer release is found
         self.release_banner = ttk.Frame(self, padding=(8, 6))
         self.release_msg = tk.StringVar(value="")
         ttk.Label(self.release_banner, textvariable=self.release_msg, style="Accent.TLabel").pack(

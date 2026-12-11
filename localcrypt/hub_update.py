@@ -27,7 +27,7 @@ def _crypto_json_candidates() -> list[Path]:
     ]
 
 def load_crypto_donations() -> list[dict[str, Any]]:
-    """Load allowlisted crypto tip addresses from adjacent JSON (SoT sync)."""
+    """Load allowlisted crypto tip addresses from adjacent JSON."""
     global _CRYPTO_CACHE
     if _CRYPTO_CACHE is not None:
         return list(_CRYPTO_CACHE)
@@ -140,7 +140,7 @@ def copy_crypto_address(asset_id: str) -> dict[str, Any]:
         if sys.platform.startswith("win"):
             _copy_text_windows(address)
         else:
-            # Non-Windows fallback for LocalCrypt / tests — prefer pyperclip if present.
+            # Non-Windows: use pyperclip if present.
             try:
                 import pyperclip  # type: ignore[import-untyped]
 
