@@ -76,3 +76,13 @@ def test_user_agent_names_app_version_and_source():
     from localcrypt import USER_AGENT, __version__
 
     assert USER_AGENT == f"LocalCrypt/{__version__} (+https://github.com/Mr-Aurevo-X/LocalCrypt)"
+
+
+def test_version_json_matches_package_version():
+    import json
+    from pathlib import Path
+
+    from localcrypt import __version__
+
+    data = json.loads((Path(__file__).resolve().parents[1] / "version.json").read_text(encoding="utf-8"))
+    assert data["suiteVersion"] == f"v{__version__}"
