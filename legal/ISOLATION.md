@@ -1,7 +1,9 @@
 # Isolated runtime - LocalCrypt
 
-LocalCrypt is a local desktop app (Python + Tkinter) for Windows and Linux. It needs no administrator
-rights, no WebView2 and no network for encryption. Isolation means a pinned runtime, not a container.
+LocalCrypt is a local desktop app for Windows and Linux: Python, with a web interface shown by pywebview
+(Microsoft Edge WebView2 on Windows, WebKitGTK on Linux). It needs no administrator rights and no network for
+encryption. WebView2 is part of Windows 11; the installer checks for it and, only if it is missing, runs
+Microsoft's WebView2 bootstrapper. Isolation means a pinned runtime, not a container.
 
 ## 1. Pinned Python venv (from source)
 

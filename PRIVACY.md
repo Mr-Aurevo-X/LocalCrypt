@@ -41,6 +41,10 @@ Text copied with the copy buttons is cleared from the clipboard after 30 seconds
 The Windows exe unpacks itself to a temporary `%TEMP%\_MEI…` folder while it runs; it is removed when the
 app closes.
 
+The interface is shown by Microsoft Edge WebView2 (part of Windows) in a private profile kept in a
+temporary folder and deleted when the app closes: no cache, history or cookies are kept. The page is
+loaded from the app's own files; it loads nothing from the internet.
+
 ## 5. Deleting everything
 
 Uninstalling LocalCrypt does **not** delete your vault or exports, on purpose. To remove everything, delete

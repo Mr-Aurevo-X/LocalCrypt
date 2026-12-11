@@ -44,6 +44,10 @@ Le texte copié avec les boutons « Copier » est effacé du presse-papiers apr�
 changé. L'exe Windows se décompresse dans un dossier temporaire `%TEMP%\_MEI…` pendant qu'il tourne ; ce
 dossier est supprimé à la fermeture.
 
+L'interface s'affiche avec Microsoft Edge WebView2 (composant de Windows), dans un profil privé placé
+dans un dossier temporaire et supprimé à la fermeture : ni cache, ni historique, ni cookies ne sont
+gardés. La page vient des fichiers de l'app ; elle ne charge rien depuis Internet.
+
 ## 5. Tout effacer
 
 La désinstallation ne supprime **pas** le coffre ni les exports, volontairement. Pour tout retirer,

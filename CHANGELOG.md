@@ -2,21 +2,22 @@
 
 ## 1.5.0
 
+- New interface, shared with the other Mr-Aurevo-X apps: a local web page in its own window (pywebview,
+  Microsoft Edge WebView2 on Windows) instead of Tkinter. No local server, nothing loaded from the internet,
+  strict Content-Security-Policy. The crypto core, the vault format and the key files are unchanged.
+- The installer checks for the WebView2 runtime (part of Windows 11) and installs it only if it is missing.
 - License changed to GPL-3.0-or-later. Versions up to 1.4.9 stay under the PolyForm Noncommercial License 1.0.0.
 - New legal texts: `TERMS.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, a GPL-compatible `TRADEMARK.md`, and the
   in-app terms, privacy policy and notices to match. You accept the new terms once at first launch.
 - « À propos » shows the license, a link to the source code and the "provided as is, without warranty" line.
 - Morse, binary, substitution and Substitution+ are now clearly labelled as not secure (fun and learning only),
-  in their own tab apart from AES.
+  on their own page apart from AES.
 - The AES tab and the vault creation screen warn that a lost passphrase or master password means lost data.
 - Key files and the vault now reject out-of-range Argon2id parameters, and a damaged vault file shows an error
   instead of crashing.
 - Donations: full legal text, and the network is shown when you copy an address (XRP: no destination tag,
   Stellar: no memo).
 - The update check identifies itself as `LocalCrypt/<version>`; the exe carries Windows file version details.
-- Fixed: on Windows the vault window did not appear at startup, and the main window crashed right after the
-  vault was unlocked.
-- Fixed: the donations section and the Close button were hidden below the About window.
 - Pillow 13.0.0 (security fixes).
 - Issues are welcome; security reports go through GitHub private vulnerability reporting.
 

@@ -15,4 +15,4 @@ Produit : **LocalCrypt** · Copyright (C) 2026 Mr-Aurevo-X · Code source : <htt
 - La licence ne donne **aucun droit sur le nom ni le logo** (voir [`TRADEMARK.md`](TRADEMARK.md)).
 - Les versions publiées jusqu'à la v1.4.9 incluse restent sous leur ancienne licence (PolyForm Noncommercial 1.0.0).
 
-Les composants tiers (Python, Tcl/Tk, cryptography, qrcode, Pillow, pyzbar/ZBar, etc.) restent sous leurs propres licences : voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Les composants tiers (Python, pywebview, WebView2, cryptography, qrcode, Pillow, pyzbar/ZBar, etc.) restent sous leurs propres licences : voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

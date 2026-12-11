@@ -24,6 +24,13 @@ The interface is in French. Formerly named Greatuit (`.greatuit.*` files can sti
 - Secrets copied to the clipboard are cleared after 30 seconds.
 - Sharing keys as JSON, QR code or ZIP kit (a deliberate export in clear, with a warning).
 
+**Interface**
+
+A local web page shown in its own window by pywebview (Microsoft Edge WebView2 on Windows). No local server
+is started, the page loads nothing from the internet, and a strict Content-Security-Policy blocks inline and
+remote scripts. Keys are kept in the Python process and raw keys are never sent to the page; a passphrase
+typed in the page is cleared when you leave the AES page or the vault locks.
+
 **Fun encodings (NOT secure)**
 
 Morse, UTF-8 binary, simple substitution and "Substitution+" (autokey Vigenère) are encodings and
@@ -65,10 +72,11 @@ installer, and uninstalling does not delete them. To update, run the new setup.
 **Run with Python (Windows).** Install Python 3.11+ (tick "Add to PATH"), then double-click
 `LANCER.bat`. It creates `.venv` and installs `requirements.txt` on first run.
 
-**Run with Python (Linux).**
+**Run with Python (Linux).** Not tested on Linux for this release. The interface needs WebKitGTK
+(`python3-gi`, `gir1.2-webkit2-4.1`); `.venv` is created with access to these system packages.
 
 ```bash
-sudo apt install python3 python3-venv python3-tk libzbar0
+sudo apt install python3 python3-venv python3-gi gir1.2-webkit2-4.1 libzbar0 xclip
 chmod +x LANCER.sh
 ./LANCER.sh
 ```
@@ -97,6 +105,7 @@ Where files are:
 - `keys/mes-cles/`: older keys in clear, to move into the vault.
 - `exports/`: QR codes and share kits.
 - `legal/`: terms, privacy policy and notices shown in the app.
+- `ui/`: the web interface (HTML, CSS, JavaScript, fonts), shown by pywebview.
 
 Changes: [CHANGELOG.md](CHANGELOG.md).
 

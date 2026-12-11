@@ -2,7 +2,8 @@
 
 ## Scope
 
-LocalCrypt is a **local** desktop app (Windows and Linux, Python/Tkinter). Everything it
+LocalCrypt is a **local** desktop app (Windows and Linux, Python with a web interface shown
+by pywebview; no local server, strict Content-Security-Policy, no remote content). Everything it
 encodes, encrypts or stores stays on your machine.
 
 - **No telemetry**, no analytics, no account, no Mr-Aurevo-X server.
