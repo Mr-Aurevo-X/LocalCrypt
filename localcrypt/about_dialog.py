@@ -12,7 +12,7 @@ from pathlib import Path
 from tkinter import messagebox, ttk
 from typing import Any
 
-from localcrypt import APP_NAME, SOURCE_URL, __version__
+from localcrypt import APP_NAME, BUILD_ORIGIN, SOURCE_URL, __version__
 from localcrypt.legal_accept import LEGAL_VERSION, is_legal_accepted, mark_legal_accepted
 from localcrypt.paths import resource_root
 from localcrypt.release_notice import (
@@ -122,7 +122,16 @@ def open_about(parent: tk.Misc) -> None:
 
     head = ttk.Frame(win, padding=12)
     head.pack(fill=tk.X)
-    ttk.Label(head, text=f"{APP_NAME} {local_ver}", style="Accent.TLabel").pack(anchor=tk.W)
+    title = ttk.Label(head, text=f"{APP_NAME} {local_ver}", style="Accent.TLabel")
+    title.pack(anchor=tk.W)
+    title_clicks = {"n": 0}
+
+    def on_title_click(_event: Any = None) -> None:
+        title_clicks["n"] += 1
+        if title_clicks["n"] == 5:
+            title.configure(text=f"{APP_NAME} {local_ver} · crafted by Mr-Aurevo-X ({BUILD_ORIGIN})")
+
+    title.bind("<Button-1>", on_title_click)
     ttk.Label(
         head,
         text="Éditeur : Mr-Aurevo-X · Logiciel libre · Sans télémétrie",
