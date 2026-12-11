@@ -1,0 +1,316 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Mr-Aurevo-X
+
+"""The bridge called by the web interface: what it exposes and what it never returns."""
+
+from __future__ import annotations
+
+import inspect
+import json
+from pathlib import Path
+
+import pytest
+
+from localcrypt import web_api
+from localcrypt.clipboard import ClipboardGuard
+from localcrypt.vault import SecureVault
+from localcrypt.web_api import IDLE_LOCK_S, Api
+
+MASTER = "motdepasse-maitre-long"
+
+EXPOSED = {
+    "accept_legal",
+    "aes_decrypt_file",
+    "aes_decrypt_text",
+    "aes_encrypt_file",
+    "aes_encrypt_text",
+    "aes_new_key",
+    "bootstrap",
+    "copy_donation",
+    "copy_text",
+    "donations",
+    "fun_convert",
+    "key_export_plain",
+    "key_import_file",
+    "key_import_qr",
+    "key_kit_export",
+    "key_qr_image",
+    "key_qr_save",
+    "key_save_vault",
+    "key_state",
+    "legal_text",
+    "open_discord",
+    "open_keys_folder",
+    "open_source",
+    "poly_apply",
+    "quit",
+    "reveal_last_export",
+    "subst_apply",
+    "touch",
+    "update_check",
+    "update_open",
+    "update_set_enabled",
+    "vault_create",
+    "vault_delete",
+    "vault_delete_migrated",
+    "vault_import_file",
+    "vault_list",
+    "vault_load",
+    "vault_lock",
+    "vault_migrate",
+    "vault_migrate_scan",
+    "vault_unlock",
+}
+
+
+class FakeDialogs:
+    def __init__(self) -> None:
+        self.open_queue: list[Path | None] = []
+        self.save_queue: list[Path | None] = []
+
+    def open_file(self, title, file_types, directory):
+        return self.open_queue.pop(0)
+
+    def save_file(self, title, filename, file_types, directory):
+        return self.save_queue.pop(0)
+
+
+class FakeClipboard:
+    def __init__(self) -> None:
+        self.text: str | None = None
+
+    def set(self, text: str) -> None:
+        self.text = text
+
+    def get(self) -> str | None:
+        return self.text
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    monkeypatch.setattr("localcrypt.paths.app_root", lambda: tmp_path)
+    vault = SecureVault(tmp_path / "keys" / "coffre.localcrypt.vault")
+    (tmp_path / "keys").mkdir()
+    vault.create(MASTER, time_cost=1, memory_cost=8192, parallelism=1)
+    vault.lock()
+    dialogs = FakeDialogs()
+    board = FakeClipboard()
+    events: list[tuple[str, dict]] = []
+    clock = Clock()
+    api = Api(
+        vault=vault,
+        dialogs=dialogs,
+        clipboard=ClipboardGuard(30, setter=board.set, getter=board.get),
+        notify=lambda event, data: events.append((event, data)),
+        clock=clock,
+    )
+    assert api.vault_unlock(MASTER)["ok"]
+    return {"api": api, "dialogs": dialogs, "board": board, "events": events, "clock": clock, "tmp": tmp_path}
+
+
+def _fast_passphrase_key(api: Api, name: str = "cle-test") -> None:
+    # Same document as aes_new_key("passphrase"), with cheap Argon2id costs for the tests.
+    from localcrypt import aes_crypto
+
+    api._aes_doc = aes_crypto.make_passphrase_key_doc(
+        name, aes_crypto.new_salt(), hint="indice", time_cost=1, memory_cost=8192, parallelism=1
+    )
+
+
+def test_only_the_intended_methods_are_exposed_to_javascript():
+    api = Api(vault=SecureVault(Path("unused.vault")), dialogs=FakeDialogs())
+    public = {name for name in dir(api) if not name.startswith("_")}
+    assert public == EXPOSED
+    for name in public:
+        # pywebview also exposes the methods of public object attributes: there must be none.
+        assert inspect.ismethod(getattr(api, name)), name
+
+
+def test_raw_aes_key_material_never_reaches_the_interface(env):
+    api: Api = env["api"]
+    created = api.aes_new_key("raw", "cle-raw")
+    assert created["ok"] and created["state"]["aes"] == {"name": "cle-raw", "kdf": "raw", "hint": "", "raw": True}
+    secret = api._aes_doc["key"]
+    saved = api.key_save_vault("aes")
+    listed = api.vault_list()
+    loaded = api.vault_load(listed["entries"][0]["id"])
+    qr = api.key_qr_image("aes")
+    for response in (created, api.key_state(), saved, listed, loaded, qr):
+        assert secret not in json.dumps(response)
+    assert qr["ok"] is False and "raw" in qr["error"]
+
+
+def test_passphrase_key_salt_is_not_sent_but_its_qr_can_be_shown(env):
+    api: Api = env["api"]
+    assert api.aes_new_key("passphrase", "cle-partage", "mon indice")["ok"]
+    salt = api._aes_doc["salt"]
+    state = api.key_state()
+    assert salt not in json.dumps(state)
+    assert state["aes"] == {"name": "cle-partage", "kdf": "Argon2id", "hint": "mon indice", "raw": False}
+    qr = api.key_qr_image("aes")
+    assert qr["ok"] and qr["dataUrl"].startswith("data:image/png;base64,")
+
+
+def test_aes_text_roundtrip_and_wrong_passphrase(env):
+    api: Api = env["api"]
+    _fast_passphrase_key(api)
+    first = api.aes_encrypt_text("bonne passphrase", "message secret")
+    second = api.aes_encrypt_text("bonne passphrase", "message secret")
+    assert first["ok"] and "message secret" not in first["output"]
+    assert json.loads(first["output"])["iv"] != json.loads(second["output"])["iv"]
+    assert api.aes_decrypt_text("bonne passphrase", first["output"]) == {"ok": True, "output": "message secret"}
+    wrong = api.aes_decrypt_text("mauvaise", first["output"])
+    assert wrong["ok"] is False and "bonne passphrase" not in wrong["error"]
+    assert api.aes_decrypt_text("bonne passphrase", "pas du json") == {"ok": False, "error": "JSON invalide."}
+    assert api.aes_encrypt_text("", "x")["ok"] is False
+
+
+def test_aes_file_roundtrip_through_the_dialogs(env):
+    api: Api = env["api"]
+    dialogs: FakeDialogs = env["dialogs"]
+    tmp: Path = env["tmp"]
+    _fast_passphrase_key(api)
+    src = tmp / "note.txt"
+    src.write_bytes(b"contenu du fichier")
+    enc = tmp / "note.txt.localcrypt.enc"
+    out = tmp / "note-out.txt"
+    dialogs.open_queue, dialogs.save_queue = [src], [enc]
+    assert api.aes_encrypt_file("pp")["ok"]
+    assert b"contenu du fichier" not in enc.read_bytes()
+    dialogs.open_queue, dialogs.save_queue = [enc], [out]
+    result = api.aes_decrypt_file("pp")
+    assert result["ok"] and result["original"] == "note.txt"
+    assert out.read_bytes() == b"contenu du fichier"
+    dialogs.open_queue = [None]
+    assert api.aes_encrypt_file("pp") == {"ok": True, "cancelled": True}
+
+
+@pytest.mark.parametrize(
+    ("mode", "extra"),
+    [
+        ("morse", {}),
+        ("binary", {}),
+        ("subst", {"map_text": "A=P;B=+;C=9;D=%"}),
+        ("poly", {"keyword": "MOTCLEDEJEU"}),
+    ],
+)
+def test_fun_encodings_roundtrip(env, mode, extra):
+    api: Api = env["api"]
+    encoded = api.fun_convert("encode", mode, "ABCD", **extra)
+    assert encoded["ok"], encoded
+    decoded = api.fun_convert("decode", mode, encoded["output"], **extra)
+    assert decoded["ok"] and decoded["output"].replace(" ", "").upper() == "ABCD"
+
+
+def test_fun_encoding_errors_are_returned_not_raised(env):
+    api: Api = env["api"]
+    assert api.fun_convert("encode", "subst", "abc", map_text="pas-de-egal")["ok"] is False
+    assert api.fun_convert("encode", "poly", "abc", keyword="court")["ok"] is False
+    assert api.fun_convert("encode", "rot13", "abc")["ok"] is False
+
+
+def test_vault_entries_roundtrip_and_delete(env):
+    api: Api = env["api"]
+    assert api.key_save_vault("subst", "A=1;B=2")["ok"]
+    assert api.key_save_vault("poly", "MOTCLEDEJEU")["ok"]
+    entries = api.vault_list()["entries"]
+    assert sorted(e["kind"] for e in entries) == ["poly", "subst"]
+    api.subst_apply("A=Z")
+    subst_id = next(e["id"] for e in entries if e["kind"] == "subst")
+    loaded = api.vault_load(subst_id)
+    assert loaded["kind"] == "subst" and loaded["state"]["subst"]["map"] == "A=1;B=2"
+    assert api.vault_delete(subst_id)["ok"]
+    assert [e["kind"] for e in api.vault_list()["entries"]] == ["poly"]
+
+
+def test_vault_create_and_unlock_errors(tmp_path, monkeypatch):
+    monkeypatch.setattr("localcrypt.paths.app_root", lambda: tmp_path)
+    api = Api(vault=SecureVault(tmp_path / "v.vault"), dialogs=FakeDialogs())
+    assert api.vault_create("motdepasse-1", "motdepasse-2") == {
+        "ok": False,
+        "error": "Les mots de passe ne correspondent pas.",
+    }
+    assert api.vault_create("court", "court")["ok"] is False
+    assert api.vault_unlock("peu importe")["ok"] is False
+    assert api.vault_list() == {"ok": False, "error": "Coffre verrouillé."}
+
+
+def test_idle_lock_purges_keys_and_tells_the_interface(env):
+    api: Api = env["api"]
+    clock: Clock = env["clock"]
+    api.aes_new_key("raw", "cle-raw")
+    clock.now += IDLE_LOCK_S - 1
+    assert api._idle_tick() is False
+    api.touch()
+    clock.now += IDLE_LOCK_S - 1
+    assert api._idle_tick() is False
+    clock.now += 1
+    assert api._idle_tick() is True
+    assert env["events"] == [("locked", {"reason": "idle"})]
+    assert api.key_state()["aes"] is None
+    assert api.vault_list()["ok"] is False
+
+
+def test_copy_clears_the_clipboard_only_if_unchanged(env):
+    api: Api = env["api"]
+    board: FakeClipboard = env["board"]
+    assert api.copy_text("texte copié") == {"ok": True, "clearAfter": 30}
+    assert board.text == "texte copié"
+    api._clipboard.clear_if_unchanged()
+    assert board.text == ""
+    api.copy_text("autre")
+    board.text = "copié ailleurs par l'utilisateur"
+    assert api._clipboard.clear_if_unchanged() is False
+    assert board.text == "copié ailleurs par l'utilisateur"
+    api._clipboard.cancel()
+
+
+def test_plain_export_and_migration(env):
+    api: Api = env["api"]
+    dialogs: FakeDialogs = env["dialogs"]
+    tmp: Path = env["tmp"]
+    target = tmp / "export.localcrypt.json"
+    dialogs.save_queue = [target]
+    assert api.key_export_plain("subst", "A=1")["ok"]
+    assert json.loads(target.read_text(encoding="utf-8"))["map"] == {"A": "1"}
+    plain = tmp / "keys" / "mes-cles" / "ancienne.json"
+    plain.parent.mkdir(parents=True, exist_ok=True)
+    plain.write_text(target.read_text(encoding="utf-8"), encoding="utf-8")
+    assert api.vault_migrate_scan()["count"] == 1
+    assert api.vault_migrate() == {"ok": True, "count": 1}
+    assert api.vault_delete_migrated() == {"ok": True, "count": 1}
+    assert not plain.exists()
+
+
+def test_legal_documents_are_allowlisted():
+    api = Api(vault=SecureVault(Path("unused.vault")), dialogs=FakeDialogs())
+    terms = api.legal_text("terms.fr.md")
+    assert terms["ok"] and terms["text"].strip()
+    assert api.legal_text("../LICENSE") == {"ok": False, "error": "Document inconnu."}
+
+
+def test_unexpected_errors_return_a_generic_message_and_log_nothing(env, monkeypatch, caplog):
+    api: Api = env["api"]
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("détail interne secret")
+
+    monkeypatch.setattr(web_api.morse, "encode", boom)
+    with caplog.at_level("DEBUG"):
+        result = api.fun_convert("encode", "morse", "abc")
+    assert result == {"ok": False, "error": "Erreur inattendue (RuntimeError)."}
+    assert caplog.records == []
+
+
+def test_donations_are_listed_from_the_catalogue():
+    api = Api(vault=SecureVault(Path("unused.vault")), dialogs=FakeDialogs())
+    symbols = {a["symbol"] for a in api.donations()["assets"]}
+    assert {"BTC", "ETH", "XLM", "XRP", "SOL"} <= symbols
