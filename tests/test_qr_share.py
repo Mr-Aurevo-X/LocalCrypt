@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
 from pathlib import Path
 
 from localcrypt.aes_crypto import generate_raw_key, make_passphrase_key_doc, make_raw_key_doc, new_salt

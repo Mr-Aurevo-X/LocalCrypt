@@ -8,7 +8,7 @@
   "icon": "brand-icon.ico",
   "privileges": "lowest",
   "url": "https://github.com/Mr-Aurevo-X/LocalCrypt",
-  "extraFiles": ["LICENSE", "LICENSE.fr.md", "TRADEMARK.md"],
+  "extraFiles": ["LICENSE", "NOTICE", "LICENSE.fr.md", "TRADEMARK.md", "SECURITY.md"],
   "licenseFile": "",
   "desktopIconChecked": false,
   "runAfterInstall": true,

@@ -1,0 +1,22 @@
+Required Notice: Copyright (c) 2026 Mr-Aurevo-X. https://github.com/Mr-Aurevo-X
+
+Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+
+This software is licensed under the PolyForm Noncommercial License 1.0.0.
+See the LICENSE file for the full terms.
+
+Third-party components
+----------------------
+
+LocalCrypt runs on, and its Windows build bundles, the following third-party
+software. Each component remains under its own upstream license:
+
+- Python runtime and standard library (incl. tkinter) - PSF License
+- Tcl/Tk - Tcl/Tk License (BSD-style)
+- cryptography (pyca) - Apache-2.0 OR BSD-3-Clause
+- qrcode - BSD-3-Clause
+- Pillow - MIT-CMU (HPND)
+- pyzbar - MIT
+- ZBar library (libzbar-64.dll) - LGPL-2.1-or-later; libiconv.dll - LGPL-2.1-or-later
+  (shipped unmodified as separate DLLs by the pyzbar wheel; upstream: https://zbar.sourceforge.net/)
+- PyInstaller bootloader (Windows build) - GPL-2.0-or-later with the PyInstaller bootloader exception

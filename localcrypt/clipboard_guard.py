@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
 """Effacement différé du presse-papiers (secrets)."""
 
 from __future__ import annotations

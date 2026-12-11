@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
 """Chemins locaux de l'application (portable USB-friendly)."""
 
 from __future__ import annotations
@@ -16,7 +19,7 @@ def app_root() -> Path:
     """
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
-    # LocalCrypt/paths.py â†’ parent package dir â†’ project root
+    # LocalCrypt/paths.py → parent package dir → project root
     return Path(__file__).resolve().parent.parent
 
 
@@ -35,7 +38,7 @@ def keys_dir() -> Path:
 
 
 def user_keys_dir() -> Path:
-    """Clés créées par l'utilisateur (faciles Ã  retrouver)."""
+    """Clés créées par l'utilisateur (faciles à retrouver)."""
     path = keys_dir() / "mes-cles"
     path.mkdir(parents=True, exist_ok=True)
     return path

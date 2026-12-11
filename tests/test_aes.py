@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
 import json
 from pathlib import Path
 
@@ -11,8 +14,8 @@ def test_aes_text_roundtrip_passphrase(tmp_path: Path):
     salt = aes_crypto.new_salt()
     doc = aes_crypto.make_passphrase_key_doc("t", salt, time_cost=1, memory_cost=8192, parallelism=1)
     key = aes_crypto.resolve_aes_key(doc, "mot-de-passe-fort")
-    payload = aes_crypto.encrypt_text("Bonjour CafÃ© ðŸŽ‰", key, key_ref="t")
-    assert aes_crypto.decrypt_text(payload, key) == "Bonjour CafÃ© ðŸŽ‰"
+    payload = aes_crypto.encrypt_text("Bonjour Café 🎉", key, key_ref="t")
+    assert aes_crypto.decrypt_text(payload, key) == "Bonjour Café 🎉"
 
 
 def test_aes_wrong_passphrase():

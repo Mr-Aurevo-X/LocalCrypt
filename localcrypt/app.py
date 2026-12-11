@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
 """Interface Tkinter française — localcrypt."""
 
 from __future__ import annotations
@@ -190,7 +193,7 @@ class LocalCryptApp(tk.Tk):
         ttk.Entry(self.subst_frame, textvariable=self.subst_map_var).pack(fill=tk.X, pady=2)
         ttk.Label(
             self.subst_frame,
-            text="Format : A=P;B=+;C=\"  (un symbole par lettre) — faible face Ã  l'analyse",
+            text="Format : A=P;B=+;C=\"  (un symbole par lettre) — faible face à l'analyse",
         ).pack(anchor=tk.W)
         sbtns = ttk.Frame(self.subst_frame)
         sbtns.pack(fill=tk.X, pady=4)
@@ -210,7 +213,7 @@ class LocalCryptApp(tk.Tk):
             text="Kit ZIP",
             command=lambda: self._export_kit(self.subst_doc, "cle-subst.localcrypt.json"),
         ).pack(side=tk.LEFT, padx=2)
-        ttk.Button(sbtns, text="OÃ¹ sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
+        ttk.Button(sbtns, text="Où sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
 
         self.poly_frame = ttk.LabelFrame(
             f,
@@ -246,7 +249,7 @@ class LocalCryptApp(tk.Tk):
             text="Kit ZIP",
             command=lambda: self._export_kit(self.poly_doc, "cle-poly.localcrypt.json"),
         ).pack(side=tk.LEFT, padx=2)
-        ttk.Button(pbtns, text="OÃ¹ sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
+        ttk.Button(pbtns, text="Où sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
 
         self._update_key_panels()
 
@@ -279,7 +282,7 @@ class LocalCryptApp(tk.Tk):
         ttk.Button(kbtns, text="Sauver QR clé", command=self._save_aes_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Importer QR clé", command=self._import_aes_qr).pack(side=tk.LEFT, padx=2)
         ttk.Button(kbtns, text="Kit ZIP", command=self._export_aes_kit).pack(side=tk.LEFT, padx=2)
-        ttk.Button(kbtns, text="OÃ¹ sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
+        ttk.Button(kbtns, text="Où sont mes clés ?", command=self._open_keys_folder).pack(side=tk.LEFT, padx=2)
 
         self.aes_key_label = tk.StringVar(value="Aucune clé AES chargée")
         ttk.Label(f, textvariable=self.aes_key_label).pack(anchor=tk.W, pady=4)
@@ -922,14 +925,14 @@ class LocalCryptApp(tk.Tk):
 
     def _quick_save_aes(self) -> None:
         if not self.aes_doc:
-            self._err("Aucune clé AES Ã  enregistrer.")
+            self._err("Aucune clé AES à enregistrer.")
             return
         suffix = ".localcrypt-aes.json"
         self._quick_save_doc(self.aes_doc, suffix)
 
     def _export_aes_json(self) -> None:
         if not self.aes_doc:
-            self._err("Aucune clé AES Ã  enregistrer.")
+            self._err("Aucune clé AES à enregistrer.")
             return
         name = safe_filename(str(self.aes_doc.get("name") or "cle-aes"), ".localcrypt-aes.json")
         self._save_as_dialog(
@@ -1001,7 +1004,7 @@ class LocalCryptApp(tk.Tk):
         except AesError as exc:
             self._err(str(exc))
             return
-        src = filedialog.askopenfilename(title="Fichier Ã  chiffrer")
+        src = filedialog.askopenfilename(title="Fichier à chiffrer")
         if not src:
             return
         dest = filedialog.asksaveasfilename(

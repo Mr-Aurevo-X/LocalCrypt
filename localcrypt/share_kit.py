@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
 """Kit de partage ZIP : clé + QR + LISEZMOI."""
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ LISEZMOI = """LocalCrypt — kit de partage de clé
 1. Installez / lancez LocalCrypt sur cet ordinateur (LANCER.bat ou LANCER.sh).
 2. Ouvrez l'onglet adapté (Convertir = substitution, AES = chiffrement).
 3. Importez le fichier .json de clé, OU le PNG du QR (Importer depuis image QR).
-4. Si la clé utilise une passphrase (Argon2id), saisissez la MÃŠME passphrase
+4. Si la clé utilise une passphrase (Argon2id), saisissez la MÊME passphrase
    que sur l'ordinateur d'origine. Elle n'est PAS dans ce kit.
 5. Déchiffrez / décodez votre message ou fichier.
 

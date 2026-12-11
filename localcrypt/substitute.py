@@ -1,4 +1,7 @@
-"""Substitution bijective lettre â†’ symbole."""
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+"""Substitution bijective lettre → symbole."""
 
 from __future__ import annotations
 
@@ -16,14 +19,14 @@ def validate_map(mapping: dict[str, str], *, case_sensitive: bool = False) -> di
     seen_values: set[str] = set()
     for raw_key, raw_val in mapping.items():
         if not isinstance(raw_key, str) or not isinstance(raw_val, str):
-            raise SubstitutionError("ClÃ©s et valeurs doivent Ãªtre des chaÃ®nes.")
+            raise SubstitutionError("Clés et valeurs doivent être des chaînes.")
         if len(raw_key) != 1:
-            raise SubstitutionError(f"ClÃ© doit Ãªtre un seul caractÃ¨re : {raw_key!r}")
+            raise SubstitutionError(f"Clé doit être un seul caractère : {raw_key!r}")
         if len(raw_val) < 1:
             raise SubstitutionError(f"Valeur vide pour {raw_key!r}")
         key = raw_key if case_sensitive else raw_key.upper()
         if key in normalized:
-            raise SubstitutionError(f"ClÃ© en double aprÃ¨s normalisation : {key!r}")
+            raise SubstitutionError(f"Clé en double après normalisation : {key!r}")
         if raw_val in seen_values:
             raise SubstitutionError(f"Valeur non bijective (collision) : {raw_val!r}")
         seen_values.add(raw_val)
@@ -43,7 +46,7 @@ def encode(text: str, mapping: dict[str, str], *, case_sensitive: bool = False, 
         if lookup in m:
             out.append(m[lookup])
         elif strict:
-            raise SubstitutionError(f"CaractÃ¨re non mappÃ© : {ch!r}")
+            raise SubstitutionError(f"Caractère non mappé : {ch!r}")
         else:
             out.append(ch)
     return "".join(out)
@@ -66,7 +69,7 @@ def decode(text: str, mapping: dict[str, str], *, case_sensitive: bool = False, 
                 break
         if not matched:
             if strict:
-                raise SubstitutionError(f"Symbole inconnu Ã  la position {i}")
+                raise SubstitutionError(f"Symbole inconnu à la position {i}")
             out.append(text[i])
             i += 1
     return "".join(out)

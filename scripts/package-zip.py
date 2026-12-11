@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
 """Construit LocalCrypt.zip pour une release GitHub.
 
 N'emballe que des fichiers suivis par git : jamais les cles perso de keys/mes-cles,
@@ -13,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = [
     "LANCER.bat", "LANCER.sh", "README.md", "requirements.txt", "version.json",
-    "LICENSE", "LICENSE.fr.md", "TRADEMARK.md", "legal", "keys",
+    "LICENSE", "NOTICE", "LICENSE.fr.md", "TRADEMARK.md", "SECURITY.md", "legal", "keys",
     "localcrypt/*.py", "localcrypt/*.json",
 ]
 

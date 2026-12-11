@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
 """Coffre sécurisé — conteneur AES-256-GCM + Argon2id pour toutes les clés."""
 
 from __future__ import annotations
@@ -82,7 +85,7 @@ class SecureVault:
         if len(master_password) < MIN_MASTER_LEN:
             raise VaultError(f"Mot de passe maître : minimum {MIN_MASTER_LEN} caractères.")
         if self.exists():
-            raise VaultError("Un coffre existe déjÃ .")
+            raise VaultError("Un coffre existe déjà.")
         if time_cost is not None:
             self._kdf_params["timeCost"] = time_cost
         if memory_cost is not None:
@@ -189,7 +192,7 @@ class SecureVault:
         return None
 
     def upsert_key(self, doc: dict[str, Any], *, filename: str | None = None, entry_id: str | None = None) -> str:
-        """Ajoute ou met Ã  jour une clé dans le coffre. Retourne l'id."""
+        """Ajoute ou met à jour une clé dans le coffre. Retourne l'id."""
         self._require_unlocked()
         parse_key_dict(doc)  # validate
         name = str(doc.get("name") or "cle")

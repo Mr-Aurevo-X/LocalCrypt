@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
 from localcrypt import binary
 
 
@@ -7,7 +10,7 @@ def test_binary_roundtrip_ascii():
 
 
 def test_binary_roundtrip_unicode():
-    text = "CafÃ© ðŸŽ‰"
+    text = "Café 🎉"
     assert binary.decode(binary.encode(text)) == text
 
 
