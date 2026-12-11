@@ -52,7 +52,7 @@ VersionInfoVersion={#AppVersionNumeric}
 VersionInfoProductName={#AppName}
 VersionInfoCompany={#Publisher}
 VersionInfoDescription={#AppName} Setup
-VersionInfoCopyright=(c) {#Publisher}
+VersionInfoCopyright=Copyright (C) 2026 {#Publisher}
 
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
