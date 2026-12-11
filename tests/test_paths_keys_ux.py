@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Mr-Aurevo-X
 
-from pathlib import Path
 
 from localcrypt.keys import describe_key, safe_filename
 from localcrypt.paths import keys_dir, user_keys_dir
