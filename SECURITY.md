@@ -15,12 +15,14 @@ encodes, encrypts or stores stays on your machine.
 
 ## Reporting a vulnerability
 
-- Preferred: a **private GitHub Security Advisory** on `Mr-Aurevo-X/LocalCrypt`, when available.
-- Otherwise: a private message on Discord, https://discord.com/users/406891052516114442
+- Use **private vulnerability reporting** on GitHub:
+  https://github.com/Mr-Aurevo-X/LocalCrypt/security/advisories/new
+- If that is not possible: a private message on Discord, https://discord.com/users/406891052516114442
 - Please do **not** open a public issue with exploit details or sample secrets.
 
 Include the LocalCrypt version (About window or `version.json`), your OS, and steps to reproduce.
-Reports are handled on a best-effort basis; the software is provided as is.
+Reports are handled on a best-effort basis. Only the latest release receives fixes.
+LocalCrypt is provided as is, without warranty (GPL-3.0-or-later, sections 15 and 16).
 
 ## Cryptography
 
