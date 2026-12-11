@@ -11,8 +11,8 @@
 - The AES tab and the vault creation screen warn that a lost passphrase or master password means lost data.
 - Key files and the vault now reject out-of-range Argon2id parameters, and a damaged vault file shows an error
   instead of crashing.
-- Donations: full legal text, the network is shown when you copy an address, and only verified addresses remain
-  (Stellar removed).
+- Donations: full legal text, and the network is shown when you copy an address (XRP: no destination tag,
+  Stellar: no memo).
 - The update check identifies itself as `LocalCrypt/<version>`; the exe carries Windows file version details.
 - Fixed: on Windows the vault window did not appear at startup, and the main window crashed right after the
   vault was unlocked.
