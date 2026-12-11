@@ -1,38 +1,71 @@
 # LocalCrypt
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+Encrypt text and files with AES-256-GCM, keep your keys in an encrypted vault, all 100 % on your own machine.
 
-A 100 % **local** desktop app (Windows and Linux) to encode, decode, encrypt and decrypt text and files,
-with a **Void Glow** theme. The interface is in French.
+[![Release](https://img.shields.io/github/v/release/Mr-Aurevo-X/LocalCrypt?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/LocalCrypt/releases/latest)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+[![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-informational?style=flat-square)](#download)
 
-- **Encode / decode**: Morse, UTF-8 binary, substitution, Substitution+ (autokey)
-- **Encrypt / decrypt**: AES-256-GCM (Argon2id passphrase or raw key), text and files
-- **Secure vault**: one encrypted container for all your keys
-- **Sharing**: JSON, QR PNG, ZIP kit (deliberate export in clear)
+![LocalCrypt main window](docs/screenshots/ui.png)
 
-Formerly named Greatuit (`.greatuit.*` files can still be read).
+The interface is in French. Formerly named Greatuit (`.greatuit.*` files can still be read).
 
-> Hashing is not included (it is part of the PC Command suite).
+> **Without warranty. A lost password means lost data.** LocalCrypt has no account, no server and no
+> backdoor: if you forget a passphrase or the vault master password, nobody can recover what it protects.
+> Write it down somewhere safe.
 
-## Install (Windows)
+## Features
 
-1. Download `LocalCrypt-Setup-<version>.exe` from the [latest release](https://github.com/Mr-Aurevo-X/LocalCrypt/releases/latest) and run it (**no admin rights** needed).
-2. It installs into `%LOCALAPPDATA%\Programs\LocalCrypt\`, adds a Start menu shortcut, and can be
-   uninstalled from Settings > Apps.
-3. Your vault and exports are created next to the exe (`keys\`, `exports\`). They are **never** part of
-   the installer, and uninstalling does not delete them.
-4. To update, run the new setup.
+**Real encryption (use this for secrets)**
 
-## Run from source (Windows)
+- AES-256-GCM for text and files (pyca `cryptography`), a fresh random nonce for every message.
+- Keys from a passphrase with Argon2id (random salt), or a random 256-bit raw key.
+- Secure vault: one encrypted file for all your keys, locked after 5 minutes of inactivity.
+- Secrets copied to the clipboard are cleared after 30 seconds.
+- Sharing keys as JSON, QR code or ZIP kit (a deliberate export in clear, with a warning).
 
-Download `LocalCrypt.zip` from the latest release (or clone the repository), then:
+**Fun encodings (NOT secure)**
 
-1. Install Python 3.11+ (tick "Add to PATH").
-2. Double-click `LANCER.bat` (it creates `.venv` and installs `requirements.txt` on first run).
+Morse, UTF-8 binary, simple substitution and "Substitution+" (autokey Vigenère) are encodings and
+classical ciphers. They are for games, puzzles and learning only: anyone can break them in minutes.
+They live in their own tab, "Codages ludiques (non sûrs)", apart from AES. Never use them to protect
+a real secret.
 
-## Run from source (Linux)
+## Download
 
-Download `LocalCrypt.zip` from the latest release (or clone the repository), unzip it, then:
+Get the files from the [latest release](https://github.com/Mr-Aurevo-X/LocalCrypt/releases/latest):
+
+- `LocalCrypt-Setup-<version>.exe`: Windows installer, per user, **no admin rights** needed.
+  It installs into `%LOCALAPPDATA%\Programs\LocalCrypt\` and can be removed from Settings > Apps.
+- `LocalCrypt.zip`: the source, to run with Python on Windows or Linux.
+
+Check the download against the SHA-256 published in the release notes:
+
+```powershell
+Get-FileHash .\LocalCrypt-Setup-<version>.exe -Algorithm SHA256
+```
+
+```bash
+sha256sum LocalCrypt.zip
+```
+
+Your vault and exports are created next to the exe (`keys\`, `exports\`). They are never part of the
+installer, and uninstalling does not delete them. To update, run the new setup.
+
+## Privacy
+
+- No telemetry, no analytics, no account, no Mr-Aurevo-X server.
+- The only automatic network request is an optional, read-only check of the latest GitHub release
+  (`api.github.com`). Nothing is downloaded or installed. Turn it off in « À propos ».
+- Support links (Discord, donations) open in your browser only when you click them.
+- Details: [PRIVACY.md](PRIVACY.md).
+
+## Build from source
+
+**Run with Python (Windows).** Install Python 3.11+ (tick "Add to PATH"), then double-click
+`LANCER.bat`. It creates `.venv` and installs `requirements.txt` on first run.
+
+**Run with Python (Linux).**
 
 ```bash
 sudo apt install python3 python3-venv python3-tk libzbar0
@@ -40,61 +73,54 @@ chmod +x LANCER.sh
 ./LANCER.sh
 ```
 
-## Secure vault
-
-At startup, create or unlock `keys/coffre.localcrypt.vault`.
-
-- **Enregistrer** (Save) stores the key in the vault (encrypted)
-- **Enregistrer sous…** (Save as) exports a JSON key in clear, for sharing
-- Inactivity (5 minutes) or **Verrouiller coffre** (Lock vault) wipes the keys from memory
-
-There is no password recovery. See [SECURITY.md](SECURITY.md) for the threat model.
-
-## Where files are
-
-- `keys/coffre.localcrypt.vault`: encrypted container
-- `keys/mes-cles/`: older keys in clear (to migrate into the vault)
-- `keys/*.localcrypt.json`: example keys (source repository only, never shipped)
-- `exports/`: QR codes and share kits
-- `legal/`: terms, privacy, legal notices (shown in the app)
-
-## USB mode
-
-Copy the whole LocalCrypt folder (with `.venv`, or let it be recreated) to a USB stick.
-The installed exe also keeps `keys\` and `exports\` next to itself.
-
-## Legal and privacy
-
-- First launch: you accept the terms and the license
-- **About / donations** button: legal texts, GitHub update check, support links
-- Provided **as is**; **non-commercial** use only; no telemetry
-
-## Updates
-
-Read-only comparison with the latest GitHub release of `Mr-Aurevo-X/LocalCrypt`.
-Nothing is downloaded automatically: a banner and an "open the release" button appear.
-It can be turned off in About (`checkGithubUpdates` in the Mr-Aurevo-X settings).
-
-## Support (optional donations)
-
-A donation is **not** a license fee and does not buy support or updates.
-
-- Crypto tips: https://github.com/Mr-Aurevo-X#user-content-support (or copy from About)
-- Discord (contact): https://discord.com/users/406891052516114442
-
-## Development
+**Tests and lint.**
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
+python -m ruff check .
 ```
 
-Windows build: `Build.cmd` (fresh `.venv-build` from `requirements-build.txt`, PyInstaller exe in `dist\`),
-`Build.cmd setup` (also builds the Inno Setup installer). Release zip: `python scripts/package-zip.py`.
+**Windows exe and installer.**
+
+- `Build.cmd` builds `dist\LocalCrypt.exe` with PyInstaller, in a fresh `.venv-build` that holds only
+  `requirements-build.txt`.
+- `Build.cmd setup` also builds `dist\LocalCrypt-Setup-<version>.exe`. This needs
+  [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+- `python scripts/package-zip.py` builds `dist\LocalCrypt.zip`.
+- `.venv-build\Scripts\python.exe scripts\third-party-notices.py` refreshes `THIRD_PARTY_NOTICES.md`
+  after a dependency change.
+
+Where files are:
+
+- `keys/coffre.localcrypt.vault`: the encrypted vault.
+- `keys/mes-cles/`: older keys in clear, to move into the vault.
+- `exports/`: QR codes and share kits.
+- `legal/`: terms, privacy policy and notices shown in the app.
+
 Changes: [CHANGELOG.md](CHANGELOG.md).
+
+## Support the project
+
+Donations are welcome: https://github.com/Mr-Aurevo-X#user-content-support (addresses can also be copied
+from « À propos » in the app). A donation is voluntary, not a license fee: it buys no support, update or
+right.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability privately.
+
+## Contributing
+
+Issues are welcome (bugs, ideas). Pull requests are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-LocalCrypt is source-available under the **PolyForm Noncommercial License 1.0.0**.
-See [LICENSE](LICENSE), [NOTICE](NOTICE) and [TRADEMARK.md](TRADEMARK.md).
-A French informative translation is in [LICENSE.fr.md](LICENSE.fr.md).
+GPL-3.0-or-later — see [LICENSE](LICENSE).
+Versions up to 1.4.9 were published under the PolyForm Noncommercial License 1.0.0 and stay under it.
+LocalCrypt is provided as is, without warranty; see [TERMS.md](TERMS.md).
+Name and logo: [TRADEMARK.md](TRADEMARK.md). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+[mr-aurevo-x.github.io](https://mr-aurevo-x.github.io)
