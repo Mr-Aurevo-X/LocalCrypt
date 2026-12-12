@@ -21,7 +21,7 @@ py -3.12 -m venv .venv
 ## 2. Windows Sandbox
 
 Map the LocalCrypt folder read-only in a `.wsb` file, copy it to a writable folder inside the sandbox,
-then run the installed exe or `LANCER.bat`. Your vault (`keys\`) stays outside the sandbox unless you copy it in.
+then run the installed exe or `LANCER.bat`. Your vault (`%LOCALAPPDATA%\LocalCrypt\keys\`) stays outside the sandbox unless you copy it in.
 
 ## 3. No OS-forever promise
 

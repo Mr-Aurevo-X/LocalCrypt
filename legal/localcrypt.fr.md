@@ -13,7 +13,7 @@
 
 Le coffre et les fichiers chiffrés ne s'ouvrent qu'avec le bon mot de passe maître, la bonne passphrase ou
 le bon fichier de clé raw. **Il n'y a aucune récupération possible**, ni par vous, ni par l'éditeur.
-Sauvegardez le fichier `keys\coffre.localcrypt.vault` et notez vos passphrases en lieu sûr.
+Sauvegardez le fichier `keys\coffre.localcrypt.vault` (dans `%LOCALAPPDATA%\LocalCrypt\`) et notez vos passphrases en lieu sûr.
 
 ## 100 % local
 

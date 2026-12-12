@@ -30,12 +30,15 @@ uses the local clipboard only.
 
 | What | Where |
 |---|---|
-| Encrypted vault (all your saved keys) | `keys\coffre.localcrypt.vault`, next to `LocalCrypt.exe` (or next to the source folder) |
-| Terms acceptance (the accepted version number only) | `keys\.legal-accepted.json`, same folder |
-| Keys saved in clear by older versions | `keys\mes-cles\` |
-| QR codes, share kits, clear exports | `exports\` by default, or wherever you choose to save them |
+| Encrypted vault (all your saved keys) | `keys\coffre.localcrypt.vault` in your data folder: `%LOCALAPPDATA%\LocalCrypt\`, or the app's own folder for the portable zip (it holds a `LocalCrypt.portable` file) |
+| Terms acceptance (the accepted version number only) | `keys\.legal-accepted.json`, same data folder |
+| Keys saved in clear by older versions | `keys\mes-cles\`, same data folder |
+| QR codes, share kits, clear exports | `exports\` in the same data folder by default, or wherever you choose to save them |
 | Update-check preference | `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json` (`checkGithubUpdates`) |
 | Encrypted / decrypted files | wherever you choose to save them |
+
+Versions up to 1.4.9 kept `keys\` and `exports\` next to `LocalCrypt.exe`. Version 1.5.0 copies them once
+into `%LOCALAPPDATA%\LocalCrypt\` and leaves the old copy where it was.
 
 Text copied with the copy buttons is cleared from the clipboard after 30 seconds if it did not change.
 The Windows exe unpacks itself to a temporary `%TEMP%\_MEI…` folder while it runs; it is removed when the
@@ -48,7 +51,8 @@ loaded from the app's own files; it loads nothing from the internet.
 ## 5. Deleting everything
 
 Uninstalling LocalCrypt does **not** delete your vault or exports, on purpose. To remove everything, delete
-the `keys\` and `exports\` folders next to the app and the file
+the folder `%LOCALAPPDATA%\LocalCrypt\` (for the portable zip: `keys\` and `exports\` in its folder), any
+`keys\` and `exports\` left next to an older install, and the file
 `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`. Deleting the vault deletes every key it contains,
 permanently.
 

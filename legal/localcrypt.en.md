@@ -13,7 +13,7 @@
 
 The vault and the encrypted files only open with the right master password, the right passphrase or the
 right raw key file. **There is no way to recover them**, neither for you nor for the publisher.
-Back up the `keys\coffre.localcrypt.vault` file and keep your passphrases somewhere safe.
+Back up the `keys\coffre.localcrypt.vault` file (in `%LOCALAPPDATA%\LocalCrypt\`) and keep your passphrases somewhere safe.
 
 ## 100 % local
 

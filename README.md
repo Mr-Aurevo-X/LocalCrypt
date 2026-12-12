@@ -56,8 +56,10 @@ Get-FileHash .\LocalCrypt-Setup-<version>.exe -Algorithm SHA256
 sha256sum LocalCrypt.zip
 ```
 
-Your vault and exports are created next to the exe (`keys\`, `exports\`). They are never part of the
-installer, and uninstalling does not delete them. To update, run the new setup.
+Your vault and exports are kept in `%LOCALAPPDATA%\LocalCrypt\` (`keys\`, `exports\`). They are never part
+of the installer, and uninstalling does not delete them. To update, run the new setup: data that an older
+version kept next to the exe is copied there once, and the old copy is left in place.
+The zip is portable: its `LocalCrypt.portable` file keeps the data in the zip's own folder.
 
 ## Privacy
 
@@ -99,7 +101,7 @@ python -m ruff check .
 - `.venv-build\Scripts\python.exe scripts\third-party-notices.py` refreshes `THIRD_PARTY_NOTICES.md`
   after a dependency change.
 
-Where files are:
+Where files are (in `%LOCALAPPDATA%\LocalCrypt\`, or in the app's folder when it holds `LocalCrypt.portable`):
 
 - `keys/coffre.localcrypt.vault`: the encrypted vault.
 - `keys/mes-cles/`: older keys in clear, to move into the vault.

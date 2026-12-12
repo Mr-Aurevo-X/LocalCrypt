@@ -31,14 +31,20 @@ ces sites s'appliquent. Copier une adresse de don utilise seulement le presse-pa
 
 ## 4. Ce qui est stocké en local, et où
 
-- Coffre chiffré (toutes vos clés enregistrées) : `keys\coffre.localcrypt.vault`, à côté de
-  `LocalCrypt.exe` (ou du dossier source)
-- Acceptation des conditions (numéro de version accepté seulement) : `keys\.legal-accepted.json`
-- Clés enregistrées en clair par d'anciennes versions : `keys\mes-cles\`
-- QR, kits de partage, exports en clair : `exports\` par défaut, ou là où vous les enregistrez
+- Coffre chiffré (toutes vos clés enregistrées) : `keys\coffre.localcrypt.vault` dans votre dossier de
+  données : `%LOCALAPPDATA%\LocalCrypt\`, ou le dossier de l'app pour le zip portable (il contient un
+  fichier `LocalCrypt.portable`)
+- Acceptation des conditions (numéro de version accepté seulement) : `keys\.legal-accepted.json`, même
+  dossier de données
+- Clés enregistrées en clair par d'anciennes versions : `keys\mes-cles\`, même dossier de données
+- QR, kits de partage, exports en clair : `exports\` dans le même dossier de données par défaut, ou là où
+  vous les enregistrez
 - Préférence de vérification des mises à jour : `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`
   (`checkGithubUpdates`)
 - Fichiers chiffrés / déchiffrés : là où vous les enregistrez
+
+Jusqu'à la version 1.4.9, `keys\` et `exports\` étaient à côté de `LocalCrypt.exe`. La version 1.5.0 les
+copie une fois dans `%LOCALAPPDATA%\LocalCrypt\` et laisse l'ancienne copie à sa place.
 
 Le texte copié avec les boutons « Copier » est effacé du presse-papiers après 30 secondes s'il n'a pas
 changé. L'exe Windows se décompresse dans un dossier temporaire `%TEMP%\_MEI…` pendant qu'il tourne ; ce
@@ -51,7 +57,8 @@ gardés. La page vient des fichiers de l'app ; elle ne charge rien depuis Intern
 ## 5. Tout effacer
 
 La désinstallation ne supprime **pas** le coffre ni les exports, volontairement. Pour tout retirer,
-supprimez les dossiers `keys\` et `exports\` à côté de l'app et le fichier
+supprimez le dossier `%LOCALAPPDATA%\LocalCrypt\` (pour le zip portable : `keys\` et `exports\` dans son
+dossier), les `keys\` et `exports\` laissés à côté d'une ancienne installation, et le fichier
 `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`. Supprimer le coffre supprime définitivement toutes les
 clés qu'il contient.
 
