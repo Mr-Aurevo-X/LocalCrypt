@@ -2,6 +2,10 @@
 
 Encrypt text and files with AES-256-GCM, keep your keys in an encrypted vault, all 100 % on your own machine.
 
+> **Beta.** LocalCrypt is beta software: it works, but it may still have bugs and change between versions.
+> Keep a backup of your vault and of anything you encrypt, and report problems in
+> [Issues](https://github.com/Mr-Aurevo-X/LocalCrypt/issues).
+
 [![Release](https://img.shields.io/github/v/release/Mr-Aurevo-X/LocalCrypt?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/LocalCrypt/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 [![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-informational?style=flat-square)](#download)
