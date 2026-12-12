@@ -5,7 +5,7 @@
   "exeName": "LocalCrypt.exe",
   "layout": "onefile",
   "source": "dist/LocalCrypt.exe",
-  "icon": "brand-icon.ico",
+  "icon": "localcrypt.ico",
   "privileges": "lowest",
   "url": "https://github.com/Mr-Aurevo-X/LocalCrypt",
   "extraFiles": ["LICENSE", "NOTICE", "LICENSE.fr.md", "TRADEMARK.md", "SECURITY.md", "TERMS.md", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"],

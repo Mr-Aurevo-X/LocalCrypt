@@ -10,7 +10,7 @@ The GPL does not grant trademark rights. As allowed by section 7 of the GPL, thi
 
 - **Mr-Aurevo-X**
 - **LocalCrypt**
-- The LocalCrypt icon (`brand-icon.ico`) and other Mr-Aurevo-X logos
+- The LocalCrypt padlock icon (`localcrypt.ico`, `ui/assets/app-icon.svg`) and the Mr-Aurevo-X logos
 
 ## Modified versions and forks
 

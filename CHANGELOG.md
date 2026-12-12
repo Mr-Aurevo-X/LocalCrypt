@@ -5,6 +5,7 @@
 - New interface, shared with the other Mr-Aurevo-X apps: a local web page in its own window (pywebview,
   Microsoft Edge WebView2 on Windows) instead of Tkinter. No local server, nothing loaded from the internet,
   strict Content-Security-Policy. The crypto core, the vault format and the key files are unchanged.
+- The exe, the installer, the shortcuts and the page now use the LocalCrypt padlock icon.
 - The window has the suite's own title bar (move, double-click to maximise, resize from the edges).
 - French and English: every screen, warning, error message and legal text, with a FR / EN switch. The language
   is shared with the other Mr-Aurevo-X apps. The ZIP share kit's readme is in both languages.
