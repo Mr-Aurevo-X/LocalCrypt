@@ -9,6 +9,8 @@
 - French and English: every screen, warning, error message and legal text, with a FR / EN switch. The language
   is shared with the other Mr-Aurevo-X apps. The ZIP share kit's readme is in both languages.
 - A shared settings file that cannot be read is left as it is instead of being replaced.
+- The page can call only the public methods of its interface: pywebview also answered calls to private
+  attributes by name (`_x.y`), which reached the vault object.
 - The installer checks for the WebView2 runtime (part of Windows 11) and installs it only if it is missing.
 - License changed to GPL-3.0-or-later. Versions up to 1.4.9 stay under the PolyForm Noncommercial License 1.0.0.
 - New legal texts: `TERMS.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, a GPL-compatible `TRADEMARK.md`, and the
