@@ -31,7 +31,7 @@ du fichier coffre et de vos passphrases en lieu sûr.
 
 Morse, binaire, substitution et « Substitution+ » (Vigenère autokey) sont des **codages et chiffrements
 classiques, pour le jeu et l'apprentissage**. Ils **ne sont pas sûrs** : on les casse à la main ou avec
-n'importe quel outil en ligne. Ne les utilisez jamais pour protéger un vrai secret. Seul l'onglet **AES**
+n'importe quel outil en ligne. Ne les utilisez jamais pour protéger un vrai secret. Seule la page **Chiffrement AES**
 (AES-256-GCM avec Argon2id) protège réellement un contenu.
 
 ## 5. Votre responsabilité

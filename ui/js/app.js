@@ -9,6 +9,8 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
+  const I18N = window.LocalCryptI18n;
+  const t = I18N.t;
   const TOUCH_EVERY_MS = 20000;
 
   const state = {
@@ -20,6 +22,9 @@
     updateChecked: false,
     lastTouch: 0,
     aboutClicks: 0,
+    aes: null,
+    lockReason: "",
+    legalTab: "terms",
   };
 
   // ----- host bridge -----
@@ -40,10 +45,10 @@
     try {
       res = await api[name](...args);
     } catch (_) {
-      res = { ok: false, error: "Le programme n'a pas répondu." };
+      res = { ok: false, error: t("noResponse") };
     }
     if (!res || res.ok === false) {
-      setStatus((res && res.error) || "Erreur.", true);
+      setStatus((res && res.error) || t("error"), true);
       return null;
     }
     return res;
@@ -56,10 +61,18 @@
     },
   };
 
+  // text: a string, or a function that builds it with t() so a language switch can redraw it.
   function setStatus(text, isError) {
+    state.status = { render: typeof text === "function" ? text : null, isError: Boolean(isError) };
     const el = $("status");
-    el.textContent = text;
+    el.textContent = typeof text === "function" ? text() : text;
     el.classList.toggle("error", Boolean(isError));
+  }
+
+  function refreshStatus() {
+    if (!state.status) return;
+    if (state.status.render) setStatus(state.status.render, state.status.isError);
+    else setStatus("", false); // text from Python, in the former language
   }
 
   async function busy(button, fn) {
@@ -141,7 +154,7 @@
     const dlg = $("confirmDialog");
     $("confirmTitle").textContent = title;
     $("confirmText").textContent = text;
-    $("confirmYes").textContent = yesLabel || "Continuer";
+    $("confirmYes").textContent = yesLabel || t("continue");
     dlg.returnValue = "";
     dlg.showModal();
     return new Promise((resolve) => {
@@ -184,26 +197,34 @@
 
   async function showLegalGate() {
     show("gateLegal");
-    const terms = await call("legal_text", "terms.fr.md");
-    const note = await call("legal_text", "localcrypt.fr.md");
+    const terms = await call("legal_text", legalDoc("terms"));
+    const note = await call("legal_text", legalDoc("localcrypt"));
     renderLegal($("legalGateText"), (terms ? terms.text : "") + "\n\n---\n\n" + (note ? note.text : ""));
   }
 
-  function showVaultGate(reason) {
+  function legalDoc(doc) {
+    return doc + "." + I18N.getLang() + ".md";
+  }
+
+  function vaultGateTexts() {
     const create = !state.boot.vaultExists;
-    $("vaultTitle").textContent = create ? "Créer le coffre sécurisé" : "Déverrouiller le coffre";
+    const reason = state.lockReason;
+    $("vaultTitle").textContent = t(create ? "vaultCreateTitle" : "vaultUnlockTitle");
     $("vaultIntro").textContent = create
-      ? "Toutes vos clés y seront chiffrées au repos (AES-256-GCM, Argon2id)."
+      ? t("vaultIntroCreate")
       : reason === "idle"
-        ? "Coffre verrouillé après " + state.boot.idleLockMinutes + " min d'inactivité. Les clés ne sont plus en mémoire."
+        ? t("vaultIntroIdle", { n: state.boot.idleLockMinutes })
         : reason === "user"
-          ? "Coffre verrouillé. Les clés ne sont plus en mémoire."
-          : "Toutes vos clés sont protégées au repos.";
-    $("vaultPwLabel").textContent = create
-      ? "Mot de passe maître (" + state.boot.minMasterLen + " caractères minimum)"
-      : "Mot de passe maître";
+          ? t("vaultIntroUser")
+          : t("vaultIntro");
+    $("vaultPwLabel").textContent = create ? t("vaultPwMin", { n: state.boot.minMasterLen }) : t("vaultPw");
     $("vaultConfirmRow").hidden = !create;
-    $("vaultSubmit").textContent = create ? "Créer le coffre" : "Déverrouiller";
+    $("vaultSubmit").textContent = t(create ? "vaultCreateBtn" : "vaultUnlockBtn");
+  }
+
+  function showVaultGate(reason) {
+    state.lockReason = reason;
+    vaultGateTexts();
     $("vaultPw").value = "";
     $("vaultConfirm").value = "";
     $("vaultError").textContent = "";
@@ -217,24 +238,24 @@
     const create = !state.boot.vaultExists;
     $("vaultError").textContent = "";
     const res = await busy($("vaultSubmit"), async () => {
-      $("vaultSubmit").textContent = create ? "Création…" : "Déverrouillage…";
+      $("vaultSubmit").textContent = t(create ? "creating" : "unlocking");
       const api = await hostApi();
       try {
         return create ? await api.vault_create(pw, $("vaultConfirm").value) : await api.vault_unlock(pw);
       } catch (_) {
-        return { ok: false, error: "Le programme n'a pas répondu." };
+        return { ok: false, error: t("noResponse") };
       }
     });
     $("vaultPw").value = "";
     $("vaultConfirm").value = "";
     if (!res || !res.ok) {
-      $("vaultSubmit").textContent = create ? "Créer le coffre" : "Déverrouiller";
-      $("vaultError").textContent = (res && res.error) || "Erreur.";
+      $("vaultSubmit").textContent = t(create ? "vaultCreateBtn" : "vaultUnlockBtn");
+      $("vaultError").textContent = (res && res.error) || t("error");
       $("vaultPw").focus();
       return;
     }
     state.boot.vaultExists = true;
-    await enterApp(create ? "Coffre créé — " + res.vaultFile : "Coffre déverrouillé — " + res.vaultFile);
+    await enterApp(() => t(create ? "vaultCreated" : "vaultUnlocked", { file: res.vaultFile }));
   }
 
   async function enterApp(message) {
@@ -291,18 +312,23 @@
 
   // ----- key state -----
 
-  function applyState(s) {
-    if (!s) return;
-    const aes = s.aes;
+  function aesLabel() {
+    const aes = state.aes;
     const label = $("aesKeyLabel");
     if (!aes) {
-      label.textContent = "Aucune clé AES chargée";
+      label.textContent = t("noAesKey");
       label.classList.remove("loaded");
     } else {
-      const kind = aes.raw ? "clé raw — le secret est dans le fichier / QR" : "Argon2id — saisissez la passphrase";
-      label.textContent = "« " + aes.name + " » · " + kind + (aes.hint ? " · indice : " + aes.hint : "");
+      const kind = t(aes.raw ? "aesRawKind" : "aesPassKind");
+      label.textContent = t("keyLabel", { name: aes.name, kind }) + (aes.hint ? t("hintSuffix", { hint: aes.hint }) : "");
       label.classList.add("loaded");
     }
+  }
+
+  function applyState(s) {
+    if (!s) return;
+    state.aes = s.aes;
+    aesLabel();
     $("substMap").value = s.subst.map;
     $("polyKeyword").value = s.poly.keyword;
   }
@@ -338,16 +364,16 @@
       text.append(label, file);
       const tag = document.createElement("span");
       tag.className = "tag " + (entry.kind === "aes" ? "ok" : "warn");
-      tag.textContent = entry.kind === "aes" ? "AES" : "non sûr";
+      tag.textContent = entry.kind === "aes" ? "AES" : t("tagUnsafeOne");
       const load = document.createElement("button");
       load.type = "button";
       load.className = "btn small";
-      load.textContent = "Charger";
+      load.textContent = t("loadBtn");
       load.addEventListener("click", () => loadFromVault(entry.id));
       const del = document.createElement("button");
       del.type = "button";
       del.className = "btn small danger";
-      del.textContent = "Supprimer";
+      del.textContent = t("deleteBtn");
       del.addEventListener("click", () => deleteFromVault(entry.id, entry.label));
       li.append(text, tag, load, del);
       list.append(li);
@@ -360,18 +386,18 @@
     applyState(res.state);
     if (res.kind === "aes") {
       goTo("aes");
-      setStatus("Clé AES chargée depuis le coffre");
+      setStatus(() => t("aesLoadedVault"));
     } else {
       goTo("fun");
       setFunMode(res.kind);
-      setStatus(res.kind === "subst" ? "Clé substitution chargée depuis le coffre" : "Clé Substitution+ chargée depuis le coffre");
+      setStatus(() => t(res.kind === "subst" ? "substLoadedVault" : "polyLoadedVault"));
     }
   }
 
   async function deleteFromVault(id, label) {
-    if (!(await confirmBox("Coffre", "Supprimer cette clé du coffre ?\n\n" + label, "Supprimer"))) return;
+    if (!(await confirmBox(t("vaultTitleShort"), t("deleteConfirm", { label }), t("deleteBtn")))) return;
     if (await call("vault_delete", id)) {
-      setStatus("Clé supprimée du coffre");
+      setStatus(() => t("keyDeleted"));
       refreshKeyList();
     }
   }
@@ -401,17 +427,13 @@
     return Boolean(res && res.aes && res.aes.raw);
   }
 
-  async function afterExport(res, what) {
+  async function afterExport(res, whatKey) {
     if (!res || res.cancelled) return;
-    setStatus(what + " : " + res.path);
-    if (await confirmBox("LocalCrypt", what + " :\n" + res.path + "\n\nOuvrir le dossier ?", "Ouvrir le dossier")) {
+    setStatus(() => t("exportDone", { what: t(whatKey), path: res.path }));
+    if (await confirmBox("LocalCrypt", t("openFolderQ", { what: t(whatKey), path: res.path }), t("openFolder"))) {
       call("reveal_last_export");
     }
   }
-
-  const RAW_SHARE_WARNING =
-    "Ce fichier contiendra le secret de la clé raw : quiconque l'obtient peut déchiffrer vos données.\n" +
-    "Ne le partagez que par un canal sûr et ne le photographiez pas en public.\n\nContinuer ?";
 
   async function keyAction(action, kind, button) {
     await busy(button, async () => {
@@ -420,9 +442,9 @@
         if (!res || res.cancelled) return;
         applyState(res.state);
         setStatus(
-          (kind === "aes" ? "Clé AES chargée" : kind === "subst" ? "Clé substitution chargée" : "Clé Substitution+ chargée") +
-            (res.name ? " : " + res.name : "") +
-            (res.rawSecret ? " — attention, cette clé raw contient le secret" : "")
+          () => t(kind === "aes" ? "aesLoaded" : kind === "subst" ? "substLoaded" : "polyLoaded") +
+            (res.name ? t("nameSuffix", { name: res.name }) : "") +
+            (res.rawSecret ? t("rawSecretSuffix") : "")
         );
         return;
       }
@@ -431,27 +453,22 @@
         const res = await call("key_save_vault", kind, funFieldValue(kind));
         if (!res) return;
         applyState(res.state);
-        setStatus("Enregistré dans le coffre : " + res.filename);
+        setStatus(() => t("savedVault", { file: res.filename }));
         refreshKeyCount();
       } else if (action === "export-plain") {
-        const extra = kind === "aes" && (await aesIsRaw()) ? "\n\nCette clé raw contient le secret." : "";
-        const ok = await confirmBox(
-          "Export en clair",
-          "« Exporter en clair » crée un fichier JSON lisible hors du coffre (pour un partage USB ou un autre PC)." +
-            extra +
-            "\n\nContinuer ?"
-        );
-        if (ok) await afterExport(await call("key_export_plain", kind, funFieldValue(kind)), "Fichier exporté");
+        const extra = kind === "aes" && (await aesIsRaw()) ? "\n\n" + t("rawExtra") : "";
+        const ok = await confirmBox(t("exportTitle"), t("exportText") + extra + "\n\n" + t("continueQ"));
+        if (ok) await afterExport(await call("key_export_plain", kind, funFieldValue(kind)), "exportedFile");
       } else if (action === "show-qr") {
         const res = await call("key_qr_image", kind);
         if (!res) return;
-        $("qrTitle").textContent = "QR de la clé « " + res.name + " »";
+        $("qrTitle").textContent = t("qrTitle", { name: res.name });
         $("qrImage").src = res.dataUrl;
         $("qrDialog").showModal();
       } else if (action === "save-qr" || action === "kit") {
-        if (kind === "aes" && (await aesIsRaw()) && !(await confirmBox("Clé raw", RAW_SHARE_WARNING))) return;
+        if (kind === "aes" && (await aesIsRaw()) && !(await confirmBox(t("rawKeyTitle"), t("rawShareWarning")))) return;
         const res = await call(action === "save-qr" ? "key_qr_save" : "key_kit_export", kind);
-        await afterExport(res, action === "save-qr" ? "QR enregistré" : "Kit exporté");
+        await afterExport(res, action === "save-qr" ? "qrSaved" : "kitExported");
       }
     });
   }
@@ -460,38 +477,31 @@
 
   async function newAesKey(raw) {
     if (raw) {
-      const ok = await confirmBox(
-        "Nouvelle clé raw",
-        "Une clé raw contient le secret dans le fichier et le QR : quiconque obtient le fichier peut déchiffrer.\n" +
-          "Une clé à passphrase (Argon2id) est préférable pour partager.\n\nContinuer ?"
-      );
-      if (!ok) return;
+      if (!(await confirmBox(t("newRawTitle"), t("newRawWarn")))) return;
     }
     const answer = await keyNameBox(
-      raw ? "Nouvelle clé raw" : "Nouvelle clé (passphrase)",
-      raw
-        ? "Clé AES-256 aléatoire de 32 octets."
-        : "La passphrase n'est jamais enregistrée : elle sera demandée à chaque chiffrement.\nPassphrase perdue = données perdues.",
-      raw ? "cle-raw" : "cle-partage",
+      t(raw ? "newRawTitle" : "newPassTitle"),
+      t(raw ? "rawDesc" : "passDesc"),
+      t(raw ? "defaultRawName" : "defaultPassName"),
       !raw
     );
     if (!answer) return;
     const res = await call("aes_new_key", raw ? "raw" : "passphrase", answer.name, answer.hint);
     if (!res) return;
     applyState(res.state);
-    setStatus("Nouvelle clé AES créée — « Enregistrer dans le coffre » pour la retrouver dans Mes clés");
+    setStatus(() => t("newKeyCreated"));
   }
 
   async function aesText(encrypt, button) {
     await busy(button, async () => {
-      setStatus(encrypt ? "Chiffrement…" : "Déchiffrement…");
+      setStatus(() => t(encrypt ? "encrypting" : "decrypting"));
       const pass = $("aesPassphrase").value;
       const res = encrypt
         ? await call("aes_encrypt_text", pass, $("aesPlain").value)
         : await call("aes_decrypt_text", pass, $("aesCipher").value);
       if (!res) return;
       $(encrypt ? "aesCipher" : "aesPlain").value = res.output;
-      setStatus(encrypt ? "Texte chiffré (AES-GCM)" : "Texte déchiffré (AES-GCM)");
+      setStatus(() => t(encrypt ? "textEncrypted" : "textDecrypted"));
     });
   }
 
@@ -499,7 +509,7 @@
     await busy(button, async () => {
       const res = await call(encrypt ? "aes_encrypt_file" : "aes_decrypt_file", $("aesPassphrase").value);
       if (!res || res.cancelled) return;
-      setStatus(encrypt ? "Fichier chiffré → " + res.name : "Fichier déchiffré (" + res.original + ") → " + res.name);
+      setStatus(() => encrypt ? t("fileEncrypted", { name: res.name }) : t("fileDecrypted", { original: res.original, name: res.name }));
     });
   }
 
@@ -513,8 +523,11 @@
       if (!res) return;
       $(encode ? "funCoded" : "funPlain").value = res.output;
       applyState(res.state);
-      const label = { morse: "Morse", binary: "Binaire", subst: "Substitution", poly: "Substitution+" }[state.funMode];
-      setStatus((encode ? "Encodé" : "Décodé") + " (" + label + ") — codage non sûr");
+      const funMode = state.funMode;
+      setStatus(() => {
+        const mode = { morse: "Morse", binary: t("modeBinary"), subst: "Substitution", poly: "Substitution+" }[funMode];
+        return t(encode ? "encoded" : "decoded", { mode });
+      });
     });
   }
 
@@ -525,22 +538,18 @@
       const scan = await call("vault_migrate_scan");
       if (!scan) return;
       if (!scan.count) {
-        setStatus("Aucun fichier JSON dans " + scan.folder);
+        setStatus(() => t("noJsonIn", { folder: scan.folder }));
         return;
       }
-      const ok = await confirmBox(
-        "Coffre",
-        "Importer " + scan.count + " fichier(s) de mes-cles/ dans le coffre chiffré ?\n" +
-          "Vous pourrez ensuite supprimer les fichiers JSON en clair."
-      );
+      const ok = await confirmBox(t("vaultTitleShort"), t("migrateQ", { n: scan.count }));
       if (!ok) return;
       const res = await call("vault_migrate");
       if (!res) return;
       refreshKeyList();
-      setStatus("Migration : " + res.count + " clé(s) dans le coffre");
-      if (await confirmBox("Coffre", res.count + " clé(s) importée(s).\nSupprimer les fichiers JSON en clair de mes-cles/ ?", "Supprimer")) {
+      setStatus(() => t("migrated", { n: res.count }));
+      if (await confirmBox(t("vaultTitleShort"), t("migrateDeleteQ", { n: res.count }), t("deleteBtn"))) {
         const del = await call("vault_delete_migrated");
-        if (del) setStatus("Migration : " + res.count + " clé(s) dans le coffre, " + del.count + " fichier(s) en clair supprimé(s)");
+        if (del) setStatus(() => t("migratedDeleted", { n: res.count, d: del.count }));
       }
     });
   }
@@ -548,24 +557,25 @@
   // ----- updates, about, donations -----
 
   async function checkUpdates(fromAbout) {
-    if (fromAbout) $("aboutUpdateText").textContent = "Vérification en cours…";
+    if (fromAbout) $("aboutUpdateText").textContent = t("checking");
     const res = await call("update_check");
     if (!res) {
-      if (fromAbout) $("aboutUpdateText").textContent = "Vérification impossible.";
+      if (fromAbout) $("aboutUpdateText").textContent = t("checkFailed");
       return;
     }
     state.updateUrl = res.updateAvailable ? res.releaseUrl : "";
     $("aboutUpdateText").textContent = res.message;
     $("aboutUpdateOpen").disabled = !state.updateUrl;
     if (res.updateAvailable && res.releaseUrl) {
-      $("updateText").textContent = "Nouvelle version disponible : " + (res.latest || res.message);
+      $("updateText").textContent = t("newVersion", { version: res.remote || res.message });
       $("updateBanner").hidden = false;
     }
   }
 
   async function loadLegalTab(doc) {
-    document.querySelectorAll("#aboutLegalTabs .legal-tab").forEach((t) => t.classList.toggle("active", t.dataset.doc === doc));
-    const res = await call("legal_text", doc);
+    state.legalTab = doc;
+    document.querySelectorAll("#aboutLegalTabs .legal-tab").forEach((b) => b.classList.toggle("active", b.dataset.doc === doc));
+    const res = await call("legal_text", legalDoc(doc));
     renderLegal($("aboutLegalBody"), res ? res.text : "");
     $("aboutLegalBody").scrollTop = 0;
   }
@@ -573,14 +583,14 @@
   function openAbout() {
     state.aboutClicks = 0;
     $("aboutTitle").textContent = state.boot.appName + " " + state.boot.version;
-    $("aboutVersion").textContent = state.boot.version + " · conditions v" + state.boot.legalVersion;
-    $("aboutSource").textContent = state.boot.sourceUrl;
+    $("aboutVersion").textContent = t("aboutVersion", { version: state.boot.version, legal: state.boot.legalVersion });
+    $("aboutSourceUrl").textContent = state.boot.sourceUrl;
     $("aboutUpdateToggle").checked = state.boot.updateCheck;
     $("aboutUpdateOpen").disabled = !state.updateUrl;
-    loadLegalTab("terms.fr.md");
+    loadLegalTab("terms");
     $("aboutDialog").showModal();
     if (state.boot.updateCheck) checkUpdates(true);
-    else $("aboutUpdateText").textContent = "Vérification désactivée.";
+    else $("aboutUpdateText").textContent = t("checkOff");
   }
 
   function onAboutTitleClick() {
@@ -591,38 +601,29 @@
     }
   }
 
-  async function openDonations() {
-    const res = await call("donations");
-    const body = $("donateRows");
-    body.replaceChildren();
-    $("donateStatus").textContent = "";
-    for (const asset of res ? res.assets : []) {
-      const tr = document.createElement("tr");
-      const sym = document.createElement("td");
-      sym.textContent = asset.symbol;
-      const net = document.createElement("td");
-      net.textContent = asset.network;
-      const addr = document.createElement("td");
-      addr.className = "addr";
-      addr.textContent = asset.address;
-      const act = document.createElement("td");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn small";
-      btn.textContent = "Copier";
-      btn.addEventListener("click", async () => {
-        const copied = await call("copy_donation", asset.id);
-        if (copied) {
-          $("donateStatus").textContent =
-            "Adresse " + asset.symbol + " copiée (réseau : " + asset.network + "). " +
-            "Vérifiez l'adresse et le réseau avant d'envoyer : une transaction est irréversible.";
-        }
-      });
-      act.append(btn);
-      tr.append(sym, net, addr, act);
-      body.append(tr);
+  // ----- language -----
+
+  // Texts the page builds itself: rebuilt after a language change.
+  function refreshTexts() {
+    if (!state.boot) return;
+    $("idleNote").textContent = t("idleNote", { n: state.boot.idleLockMinutes });
+    vaultGateTexts();
+    aesLabel();
+    refreshStatus();
+    if (!$("gateLegal").hidden) showLegalGate();
+    if ($("aboutDialog").open) {
+      $("aboutVersion").textContent = t("aboutVersion", { version: state.boot.version, legal: state.boot.legalVersion });
+      loadLegalTab(state.legalTab || "terms");
     }
-    $("donateDialog").showModal();
+    if (state.page === "keys" && !$("shell").hidden) refreshKeyList();
+  }
+
+  async function changeLanguage(lang) {
+    if (lang === I18N.getLang()) return;
+    const res = await call("set_language", lang);
+    if (!res) return;
+    I18N.setLang(res.language);
+    refreshTexts();
   }
 
   // ----- wiring -----
@@ -649,7 +650,7 @@
     document.querySelectorAll("[data-copy]").forEach((b) =>
       b.addEventListener("click", async () => {
         const res = await call("copy_text", $(b.dataset.copy).value);
-        if (res) setStatus("Copié — le presse-papiers sera effacé dans " + res.clearAfter + " s");
+        if (res) setStatus(() => t("copied", { n: res.clearAfter }));
       })
     );
 
@@ -657,8 +658,9 @@
       if (await call("vault_lock")) onLocked("user");
     });
     $("btnAbout").addEventListener("click", openAbout);
-    $("btnDonate").addEventListener("click", openDonations);
-    $("btnDiscord").addEventListener("click", () => call("open_discord"));
+    document.querySelectorAll(".hub-lang-switch [data-lang]").forEach((b) =>
+      b.addEventListener("click", () => changeLanguage(b.dataset.lang))
+    );
 
     $("aesNewPass").addEventListener("click", () => newAesKey(false));
     $("aesNewRaw").addEventListener("click", () => newAesKey(true));
@@ -670,54 +672,50 @@
       $("aesPassphrase").value = "";
       $("aesPlain").value = "";
       $("aesCipher").value = "";
-      setStatus("Session AES verrouillée (passphrase et texte oubliés)");
+      setStatus(() => t("aesForgotten"));
     });
 
     $("funEncode").addEventListener("click", (e) => funConvert("encode", e.currentTarget));
     $("funDecode").addEventListener("click", (e) => funConvert("decode", e.currentTarget));
     $("substApply").addEventListener("click", async () => {
-      if (await applyFunField("subst")) setStatus("Table de substitution appliquée");
+      if (await applyFunField("subst")) setStatus(() => t("substApplied"));
     });
     $("polyApply").addEventListener("click", async () => {
-      if (await applyFunField("poly")) setStatus("Mot-clé Substitution+ appliqué");
+      if (await applyFunField("poly")) setStatus(() => t("polyApplied"));
     });
 
     $("keysRefresh").addEventListener("click", refreshKeyList);
     $("keysImport").addEventListener("click", async (e) => {
       const res = await busy(e.currentTarget, () => call("vault_import_file"));
       if (res && !res.cancelled) {
-        setStatus("Importé dans le coffre : " + res.name);
+        setStatus(() => t("importedVault", { name: res.name }));
         refreshKeyList();
       }
     });
     $("keysMigrate").addEventListener("click", (e) => migrate(e.currentTarget));
     $("keysOpenFolder").addEventListener("click", async () => {
       const res = await call("open_keys_folder");
-      if (res) setStatus("Dossier ouvert : " + res.path);
+      if (res) setStatus(() => t("folderOpened", { path: res.path }));
     });
 
     $("updateOpen").addEventListener("click", () => state.updateUrl && call("update_open", state.updateUrl));
     $("updateDismiss").addEventListener("click", () => ($("updateBanner").hidden = true));
     $("aboutTitle").addEventListener("click", onAboutTitleClick);
     $("aboutOpenSource").addEventListener("click", () => call("open_source"));
-    $("aboutDiscord").addEventListener("click", () => call("open_discord"));
-    $("aboutDonate").addEventListener("click", openDonations);
     $("aboutUpdateCheck").addEventListener("click", () => {
       if (state.boot.updateCheck) checkUpdates(true);
-      else $("aboutUpdateText").textContent = "Vérification désactivée.";
+      else $("aboutUpdateText").textContent = t("checkOff");
     });
     $("aboutUpdateOpen").addEventListener("click", () => state.updateUrl && call("update_open", state.updateUrl));
     $("aboutUpdateToggle").addEventListener("change", async (e) => {
       const res = await call("update_set_enabled", e.currentTarget.checked);
       if (!res) return;
       state.boot.updateCheck = res.enabled;
-      $("aboutUpdateText").textContent = res.enabled
-        ? "Vérification réactivée — cliquez « Vérifier maintenant »."
-        : "Vérification désactivée (préférence enregistrée).";
+      $("aboutUpdateText").textContent = t(res.enabled ? "checkOn" : "checkOffSaved");
       if (!res.enabled) $("aboutUpdateOpen").disabled = true;
     });
-    document.querySelectorAll("#aboutLegalTabs .legal-tab").forEach((t) =>
-      t.addEventListener("click", () => loadLegalTab(t.dataset.doc))
+    document.querySelectorAll("#aboutLegalTabs .legal-tab").forEach((b) =>
+      b.addEventListener("click", () => loadLegalTab(b.dataset.doc))
     );
     $("qrDialog").addEventListener("close", () => $("qrImage").removeAttribute("src"));
     // « Annuler » is a plain button, so Enter in a dialog never means cancel by accident.
@@ -729,13 +727,16 @@
   async function start() {
     wire();
     setFunMode("morse");
+    I18N.applyDom();
     const boot = await call("bootstrap");
     if (!boot) {
-      $("gateLoading").querySelector("p").textContent = "Démarrage impossible.";
+      $("loadingText").textContent = t("startFailed");
       return;
     }
     state.boot = boot;
-    $("idleMinutes").textContent = String(boot.idleLockMinutes);
+    $("sideVersion").textContent = boot.version;
+    I18N.setLang(boot.language);
+    refreshTexts();
     if (!boot.legalAccepted) await showLegalGate();
     else showVaultGate("");
   }

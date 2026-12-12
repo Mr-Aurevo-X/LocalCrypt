@@ -46,12 +46,16 @@ from localcrypt.release_notice import (
     open_release_url,
     read_local_version,
     set_github_update_check,
+    set_suite_language,
+    suite_language,
 )
+from localcrypt.messages import translate
 from localcrypt.share_kit import export_share_kit
 from localcrypt.substitute import SubstitutionError
 from localcrypt.substitute import key_document as subst_key_document
 from localcrypt.support import copy_crypto_address, list_crypto_donations, open_source_url, open_support
 from localcrypt.vault import MIN_MASTER_LEN, SecureVault, VaultError, vault_path
+from localcrypt.window_chrome import WindowChromeMixin
 
 IDLE_LOCK_S = 5 * 60
 CLIPBOARD_CLEAR_S = 30
@@ -65,12 +69,8 @@ DEFAULT_POLY_NAME = "renforcee"
 DEFAULT_POLY_KEYWORD = "MOTCLELONGEXEMPLE"
 
 # The legal documents the interface may ask for, by file name.
-LEGAL_DOCS = (
-    "terms.fr.md",
-    "privacy.fr.md",
-    "localcrypt.fr.md",
-    "mentions.fr.md",
-    "notices.fr.md",
+LEGAL_DOCS = tuple(
+    f"{doc}.{lang}.md" for doc in ("terms", "privacy", "localcrypt", "mentions", "notices") for lang in ("fr", "en")
 )
 
 KEY_FILE_TYPES = ("Clés LocalCrypt (*.json)", "Tous les fichiers (*.*)")
@@ -168,7 +168,7 @@ def _png_data_url(doc: dict[str, Any]) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-class Api:
+class Api(WindowChromeMixin):
     """Methods called by ui/app.js. Every one returns a JSON-serialisable dict."""
 
     def __init__(
@@ -186,6 +186,7 @@ class Api:
         self._notify = notify or (lambda _event, _data: None)
         self._clock = clock
         self._lock = threading.RLock()
+        self._lang = suite_language()
         self._last_activity = clock()
         self._last_export: Path | None = None
         self._migrated: list[Path] = []
@@ -195,6 +196,14 @@ class Api:
         self._reset_docs()
 
     # ----- plumbing (private: not callable from the interface) -----
+
+    def _dialog_open_file(self, title: str, file_types: tuple[str, ...], directory: Path | None) -> Path | None:
+        return self._dialogs.open_file(self._t(title), tuple(self._t(t) for t in file_types), directory)
+
+    def _dialog_save_file(
+        self, title: str, filename: str, file_types: tuple[str, ...], directory: Path | None
+    ) -> Path | None:
+        return self._dialogs.save_file(self._t(title), filename, tuple(self._t(t) for t in file_types), directory)
 
     def _reset_docs(self) -> None:
         self._aes_doc = None
@@ -207,16 +216,22 @@ class Api:
             try:
                 result = fn()
             except json.JSONDecodeError:
-                return {"ok": False, "error": "JSON invalide."}
+                error = "JSON invalide."
             except SettingsUnreadable:
-                return {"ok": False, "error": "Réglages partagés illisibles : le fichier n'a pas été modifié."}
+                error = "Réglages partagés illisibles : le fichier n'a pas été modifié."
             except _USER_ERRORS as exc:
-                return {"ok": False, "error": str(exc) or exc.__class__.__name__}
+                error = str(exc) or exc.__class__.__name__
             except OSError as exc:
-                return {"ok": False, "error": f"Erreur fichier : {exc.strerror or exc.__class__.__name__}"}
+                error = f"Erreur fichier : {exc.strerror or exc.__class__.__name__}"
             except Exception as exc:  # noqa: BLE001 - never let a traceback reach the logs
-                return {"ok": False, "error": f"Erreur inattendue ({exc.__class__.__name__})."}
-        return {"ok": True, **result}
+                error = f"Erreur inattendue ({exc.__class__.__name__})."
+            else:
+                return {"ok": True, **result}
+            return {"ok": False, "error": self._t(error)}
+
+    def _t(self, text: str) -> str:
+        """The text in the interface language (French messages of the core translated)."""
+        return translate(text, self._lang)
 
     def _require_unlocked(self) -> None:
         if not self._vault.unlocked:
@@ -330,6 +345,7 @@ class Api:
                 "clipboardClearSeconds": CLIPBOARD_CLEAR_S,
                 "sourceUrl": SOURCE_URL,
                 "updateCheck": is_github_update_check_enabled(),
+                "language": self._lang,
             }
         )
 
@@ -339,6 +355,13 @@ class Api:
                 raise ValueError("Document inconnu.")
             path = resource_root() / "legal" / name
             return {"name": name, "text": path.read_text(encoding="utf-8")}
+
+        return self._call(run)
+
+    def set_language(self, language: str) -> dict[str, Any]:
+        def run() -> dict[str, Any]:
+            self._lang = set_suite_language(language)
+            return {"language": self._lang}
 
         return self._call(run)
 
@@ -474,10 +497,10 @@ class Api:
     def aes_encrypt_file(self, passphrase: str) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             key = self._aes_key(passphrase)
-            src = self._dialogs.open_file("Fichier à chiffrer", ("Tous les fichiers (*.*)",), None)
+            src = self._dialog_open_file("Fichier à chiffrer", ("Tous les fichiers (*.*)",), None)
             if not src:
                 return {"cancelled": True}
-            dest = self._dialogs.save_file(
+            dest = self._dialog_save_file(
                 "Enregistrer le fichier chiffré",
                 src.name + ".localcrypt.enc",
                 ("LocalCrypt chiffré (*.localcrypt.enc)", "JSON (*.json)"),
@@ -493,7 +516,7 @@ class Api:
     def aes_decrypt_file(self, passphrase: str) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             key = self._aes_key(passphrase)
-            src = self._dialogs.open_file(
+            src = self._dialog_open_file(
                 "Fichier chiffré",
                 ("LocalCrypt chiffré (*.localcrypt.enc)", "JSON (*.json)", "Tous les fichiers (*.*)"),
                 None,
@@ -501,7 +524,7 @@ class Api:
             if not src:
                 return {"cancelled": True}
             stem = src.name.removesuffix(".localcrypt.enc")
-            dest = self._dialogs.save_file(
+            dest = self._dialog_save_file(
                 "Enregistrer le fichier déchiffré", stem or "dechiffre", ("Tous les fichiers (*.*)",), src.parent
             )
             if not dest:
@@ -518,7 +541,7 @@ class Api:
             loader = {"aes": load_aes_key, "subst": load_substitution_key, "poly": load_poly_key}.get(kind)
             if loader is None:
                 raise ValueError(f"Type de clé inconnu : {kind!r}")
-            path = self._dialogs.open_file("Charger une clé", KEY_FILE_TYPES, user_keys_dir())
+            path = self._dialog_open_file("Charger une clé", KEY_FILE_TYPES, user_keys_dir())
             if not path:
                 return {"cancelled": True}
             doc = loader(path)
@@ -531,7 +554,7 @@ class Api:
         def run() -> dict[str, Any]:
             if kind not in KINDS:
                 raise ValueError(f"Type de clé inconnu : {kind!r}")
-            path = self._dialogs.open_file("Importer un QR", IMAGE_FILE_TYPES, exports_dir())
+            path = self._dialog_open_file("Importer un QR", IMAGE_FILE_TYPES, exports_dir())
             if not path:
                 return {"cancelled": True}
             doc = image_to_key(path)
@@ -568,7 +591,7 @@ class Api:
             suffix = _VAULT_SUFFIX[kind]
             default = safe_filename(str(doc.get("name") or "cle"), suffix)
             label = "Clé AES LocalCrypt" if kind == "aes" else "Clé LocalCrypt"
-            path = self._dialogs.save_file(
+            path = self._dialog_save_file(
                 "Exporter la clé en clair", default, (f"{label} (*{suffix})", "JSON (*.json)"), exports_dir()
             )
             if not path:
@@ -596,7 +619,7 @@ class Api:
         def run() -> dict[str, Any]:
             doc = self._doc(kind)
             default = safe_filename(str(doc.get("name") or "cle"), ".png")
-            path = self._dialogs.save_file("Enregistrer le QR", default, ("PNG (*.png)",), exports_dir())
+            path = self._dialog_save_file("Enregistrer le QR", default, ("PNG (*.png)",), exports_dir())
             if not path:
                 return {"cancelled": True}
             save_qr_png(doc, path)
@@ -608,7 +631,7 @@ class Api:
         def run() -> dict[str, Any]:
             doc = self._doc(kind)
             default = safe_filename(str(doc.get("name") or "kit"), ".zip")
-            path = self._dialogs.save_file("Exporter le kit de partage", default, ("Kit ZIP (*.zip)",), exports_dir())
+            path = self._dialog_save_file("Exporter le kit de partage", default, ("Kit ZIP (*.zip)",), exports_dir())
             if not path:
                 return {"cancelled": True}
             export_share_kit(path, doc, key_filename=_KIT_FILENAME[kind])
@@ -644,7 +667,7 @@ class Api:
             entries = [
                 {
                     "id": str(e.get("id")),
-                    "label": describe_key(e.get("doc") or {}),
+                    "label": self._t(describe_key(e.get("doc") or {})),
                     "filename": str(e.get("filename") or ""),
                     "kind": _KIND_OF_TYPE.get(str((e.get("doc") or {}).get("type")), ""),
                     "updated": str(e.get("updated") or ""),
@@ -681,7 +704,7 @@ class Api:
     def vault_import_file(self) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             self._require_unlocked()
-            path = self._dialogs.open_file("Importer une clé dans le coffre", KEY_FILE_TYPES, user_keys_dir())
+            path = self._dialog_open_file("Importer une clé dans le coffre", KEY_FILE_TYPES, user_keys_dir())
             if not path:
                 return {"cancelled": True}
             doc = load_any_key(path)
@@ -733,12 +756,12 @@ class Api:
     def update_check(self) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             if not is_github_update_check_enabled():
-                return {"enabled": False, "message": "Vérification désactivée."}
+                return {"enabled": False, "message": self._t("Vérification désactivée.")}
             info = check_latest()
             return {
                 "enabled": True,
                 "updateAvailable": bool(info.get("updateAvailable")),
-                "message": str(info.get("message") or info.get("error") or "—"),
+                "message": self._t(str(info.get("message") or info.get("error") or "—")),
                 "latest": str(info.get("latest") or ""),
                 "releaseUrl": str(info.get("releaseUrl") or ""),
             }
@@ -769,22 +792,24 @@ class Api:
 
         return self._call(run)
 
-    def open_discord(self) -> dict[str, Any]:
+    def open_support_url(self, kind: str) -> dict[str, Any]:
         def run() -> dict[str, Any]:
-            if not open_support("discord"):
+            if kind != "discord" or not open_support("discord"):
                 raise ValueError("Lien Discord refusé.")
             return {}
 
         return self._call(run)
 
-    def donations(self) -> dict[str, Any]:
+    def list_crypto_donations(self) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             assets = (list_crypto_donations() or {}).get("assets") or []
             rows = [
                 {
                     "id": str(a.get("id") or ""),
                     "symbol": str(a.get("symbol") or a.get("id") or "").upper(),
+                    "name": str(a.get("name") or ""),
                     "network": str(a.get("network") or ""),
+                    "note": str(a.get("note") or ""),
                     "address": str(a.get("address") or ""),
                 }
                 for a in assets
@@ -793,11 +818,12 @@ class Api:
 
         return self._call(run)
 
-    def copy_donation(self, asset_id: str) -> dict[str, Any]:
+    def copy_crypto_address(self, asset_id: str) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             result = copy_crypto_address(asset_id)
             if not result.get("ok"):
-                raise ValueError(str(result.get("error") or "Copie impossible."))
+                # Only a clipboard failure carries "asset"; its message is a French one from clipboard.py.
+                raise ValueError(str(result.get("error")) if result.get("asset") else "Copie impossible.")
             return {"symbol": result.get("symbol"), "network": result.get("network")}
 
         return self._call(run)

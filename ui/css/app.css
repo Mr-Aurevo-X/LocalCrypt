@@ -32,7 +32,9 @@ textarea:focus-visible {
   z-index: 2;
   display: grid;
   place-items: center;
-  height: 100vh;
+  /* Fills what the title bar leaves (body is a column, see hub-chrome.css). */
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 24px;
   overflow: auto;
 }
@@ -56,7 +58,7 @@ textarea:focus-visible {
 
 .gate-wide {
   width: min(820px, 100%);
-  max-height: calc(100vh - 48px);
+  max-height: calc(100vh - var(--hub-titlebar-h, 44px) - 48px);
 }
 
 .gate-head {
@@ -324,8 +326,7 @@ input.mono {
   border-color: rgba(224, 53, 69, 0.35);
 }
 
-.side-actions,
-.side-support {
+.side-actions {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -341,7 +342,8 @@ input.mono {
 /* ----- main area ----- */
 
 .shell {
-  height: 100vh;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .main {
@@ -498,11 +500,13 @@ input.mono {
 
 .modal {
   margin: auto;
+  /* Centred in the space under the title bar, which stays visible. */
+  inset: var(--hub-titlebar-h, 44px) 0 0 0;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   padding: 0;
   max-width: min(520px, 94vw);
-  max-height: 92vh;
+  max-height: calc(100vh - var(--hub-titlebar-h, 44px) - 32px);
   background: var(--bg1);
   color: var(--text);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
@@ -517,7 +521,7 @@ input.mono {
   flex-direction: column;
   gap: 12px;
   padding: 20px 22px;
-  max-height: 92vh;
+  max-height: calc(100vh - var(--hub-titlebar-h, 44px) - 32px);
   overflow: auto;
 }
 
@@ -544,39 +548,6 @@ input.mono {
   image-rendering: pixelated;
   border-radius: 8px;
   background: #fff;
-}
-
-.table-wrap {
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.donate-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.8rem;
-}
-
-.donate-table th,
-.donate-table td {
-  padding: 7px 10px;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-  vertical-align: middle;
-}
-
-.donate-table th {
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 0.72rem;
-}
-
-.donate-table td.addr {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  word-break: break-all;
-  user-select: all;
 }
 
 .about-card .legal-body {
@@ -614,3 +585,57 @@ input.mono {
     grid-template-columns: 1fr;
   }
 }
+
+/* Language switch on the start-up screens (same look as the sidebar one in shell.css). */
+.gate-head .gate-lang {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-left: auto;
+  align-self: flex-start;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  background: color-mix(in srgb, var(--surface, #14141c) 55%, transparent);
+}
+
+.gate-lang .hub-lang-seg {
+  appearance: none;
+  margin: 0;
+  padding: 0.38rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gate-lang .hub-lang-seg.is-active {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.gate-lang .hub-lang-seg:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  outline-offset: 1px;
+}
+
+/* The kit's reset (* { margin: 0 }) removes the browser's centring of modal dialogs. */
+.crypto-dialog {
+  margin: auto;
+  /* Centred in the space under the title bar, which stays visible. */
+  inset: var(--hub-titlebar-h, 44px) 0 0 0;
+  max-height: calc(100vh - var(--hub-titlebar-h, 44px) - 32px);
+}
+
+/* Resize bands of hub-chrome.css, moved off the title bar buttons: the top band and the
+   top corners covered the upper half of MIN / MAX / CLOSE. */
+.hub-resize-edge.n { top: 0; height: 6px; }
+.hub-resize-edge.nw,
+.hub-resize-edge.ne { top: 0; width: 10px; height: 6px; }

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later
      Copyright (C) 2026 Mr-Aurevo-X -->
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="dark" data-preset="void-glow">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'" />
@@ -10,17 +10,35 @@
   <link rel="stylesheet" href="fonts/fonts.css" />
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/shell.css" />
+  <link rel="stylesheet" href="css/void-glow-app.css" />
+  <link rel="stylesheet" href="css/hub-chrome.css" />
   <link rel="stylesheet" href="css/suite-about.css" />
+  <link rel="stylesheet" href="css/support-crypto.css" />
   <link rel="stylesheet" href="css/app.css" />
 </head>
-<body>
+<body class="theme-void-glow">
+  <header class="pcd-nav" id="hubTitlebar">
+    <div class="brand pywebview-drag-region" title="Mr-Aurevo-X">
+      <span class="mark" aria-hidden="true">MX</span>
+      <strong class="brand-title"><span class="brand-atelier">Mr-Aurevo-X</span></strong>
+      <span class="hub-tool-name">LocalCrypt</span>
+    </div>
+    <div class="nav-spacer pywebview-drag-region" aria-hidden="true"></div>
+    <div class="nav-right">
+      <div class="win-controls" role="group" data-i18n-aria="winAria" aria-label="Fenêtre">
+        <button type="button" class="win-btn" id="winMin" data-i18n-title="winMin" title="Réduire">min</button>
+        <button type="button" class="win-btn" id="winMax" data-i18n-title="winMax" title="Agrandir">max</button>
+        <button type="button" class="win-btn win-close" id="winClose" data-i18n-title="winClose" title="Fermer">close</button>
+      </div>
+    </div>
+  </header>
   <div class="bg" aria-hidden="true"></div>
 
   <!-- Start-up screens: legal terms, then the vault -->
   <section class="gate" id="gateLoading">
     <div class="gate-card">
       <img src="assets/app-icon.svg" width="56" height="56" alt="" />
-      <p class="muted">Chargement…</p>
+      <p class="muted" id="loadingText" data-i18n="loading">Chargement…</p>
     </div>
   </section>
 
@@ -29,23 +47,27 @@
       <div class="gate-head">
         <img src="assets/app-icon.svg" width="48" height="48" alt="" />
         <div>
-          <h1>LocalCrypt · conditions d'utilisation</h1>
+          <h1 data-i18n="legalTitle">LocalCrypt · conditions d'utilisation</h1>
           <p class="muted">© 2026 Mr-Aurevo-X · GPL-3.0-or-later</p>
+        </div>
+        <div class="hub-lang-switch gate-lang" role="group" data-i18n-aria="langSwitchAria" aria-label="Langue">
+          <button type="button" class="hub-lang-seg is-active" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" class="hub-lang-seg" data-lang="en" aria-pressed="false">EN</button>
         </div>
       </div>
       <p class="notice danger-notice">
-        Logiciel libre fourni « en l'état », sans garantie.
-        <strong>Mot de passe ou passphrase perdus = données perdues : aucune récupération possible.</strong>
-        Les dons sont facultatifs et n'achètent ni licence ni support.
+        <span data-i18n="legalAsIs">Logiciel libre fourni « en l'état », sans garantie.</span>
+        <strong data-i18n="lostAll">Mot de passe ou passphrase perdus = données perdues : aucune récupération possible.</strong>
+        <span data-i18n="legalDonations">Les dons sont facultatifs et n'achètent ni licence ni support.</span>
       </p>
       <div class="legal-body gate-legal" id="legalGateText"></div>
       <label class="check">
         <input type="checkbox" id="legalAccept" />
-        <span>J'ai lu les conditions d'utilisation et la note LocalCrypt, et je les accepte.</span>
+        <span data-i18n="legalAccept">J'ai lu les conditions d'utilisation et la note LocalCrypt, et je les accepte.</span>
       </label>
       <div class="btn-row spread">
-        <button type="button" class="btn ghost" id="legalRefuse">Refuser / Quitter</button>
-        <button type="button" class="btn accent" id="legalOk" disabled>Accepter et continuer</button>
+        <button type="button" class="btn ghost" id="legalRefuse" data-i18n="legalRefuse">Refuser / Quitter</button>
+        <button type="button" class="btn accent" id="legalOk" data-i18n="legalOk" disabled>Accepter et continuer</button>
       </div>
     </div>
   </section>
@@ -58,22 +80,26 @@
           <h1 id="vaultTitle">Coffre sécurisé</h1>
           <p class="muted" id="vaultIntro"></p>
         </div>
+        <div class="hub-lang-switch gate-lang" role="group" data-i18n-aria="langSwitchAria" aria-label="Langue">
+          <button type="button" class="hub-lang-seg is-active" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" class="hub-lang-seg" data-lang="en" aria-pressed="false">EN</button>
+        </div>
       </div>
       <label class="field">
         <span id="vaultPwLabel">Mot de passe maître</span>
         <input type="password" id="vaultPw" autocomplete="off" spellcheck="false" />
       </label>
       <label class="field" id="vaultConfirmRow" hidden>
-        <span>Confirmer le mot de passe maître</span>
+        <span data-i18n="vaultConfirm">Confirmer le mot de passe maître</span>
         <input type="password" id="vaultConfirm" autocomplete="off" spellcheck="false" />
       </label>
       <p class="notice danger-notice">
-        <strong>Mot de passe maître perdu = coffre perdu.</strong>
-        Il n'existe aucune récupération : ni copie, ni réinitialisation, ni porte dérobée.
+        <strong data-i18n="vaultLostTitle">Mot de passe maître perdu = coffre perdu.</strong>
+        <span data-i18n="vaultLostText">Il n'existe aucune récupération : ni copie, ni réinitialisation, ni porte dérobée.</span>
       </p>
       <p class="form-error" id="vaultError" role="alert"></p>
       <div class="btn-row spread">
-        <button type="button" class="btn ghost" id="vaultQuit">Quitter</button>
+        <button type="button" class="btn ghost" id="vaultQuit" data-i18n="quit">Quitter</button>
         <button type="submit" class="btn accent" id="vaultSubmit">Déverrouiller</button>
       </div>
     </form>
@@ -86,101 +112,108 @@
         <img class="brand-mark" src="assets/app-icon.svg" width="40" height="40" alt="" />
         <div class="brand-text">
           <h1>LocalCrypt</h1>
-          <p>Chiffrement local</p>
+          <p data-i18n="brandSub">Chiffrement local</p>
         </div>
       </div>
-      <span class="badge">LOCAL · HORS LIGNE</span>
+      <div class="badge-row">
+        <span class="badge" data-i18n="badgeLocal">LOCAL · HORS LIGNE</span>
+      </div>
 
-      <nav class="nav" aria-label="Sections">
+      <nav class="nav" data-i18n-aria="sectionsAria" aria-label="Sections">
         <button type="button" class="nav-item active" data-page="aes">
-          <span>Chiffrement AES</span><span class="tag ok">sûr</span>
+          <span data-i18n="navAes">Chiffrement AES</span><span class="tag ok" data-i18n="tagSecure">sûr</span>
         </button>
         <button type="button" class="nav-item" data-page="fun">
-          <span>Codages ludiques</span><span class="tag warn">non sûrs</span>
+          <span data-i18n="navFun">Codages ludiques</span><span class="tag warn" data-i18n="tagUnsafe">non sûrs</span>
         </button>
         <button type="button" class="nav-item" data-page="keys">
-          <span>Mes clés</span><span class="tag" id="navKeysCount"></span>
+          <span data-i18n="navKeys">Mes clés</span><span class="tag" id="navKeysCount"></span>
         </button>
       </nav>
 
       <div class="side-actions">
-        <button type="button" class="btn ghost small" id="btnLock">Verrouiller le coffre</button>
-        <p class="side-note">Verrouillage auto après <span id="idleMinutes">5</span> min d'inactivité.</p>
+        <button type="button" class="btn ghost small" id="btnLock" data-i18n="lockVault">Verrouiller le coffre</button>
+        <p class="side-note" id="idleNote">Verrouillage auto après 5 min d'inactivité.</p>
       </div>
 
-      <div class="side-support">
-        <p class="side-note">Soutien facultatif</p>
-        <div class="btn-row tight">
-          <button type="button" class="btn ghost small" id="btnDiscord">Discord</button>
-          <button type="button" class="btn ghost small" id="btnDonate">Dons crypto</button>
+      <div class="sidebar-foot">
+        <div class="hub-lang-switch" id="langSwitch" role="group" data-i18n-aria="langSwitchAria" aria-label="Langue">
+          <button type="button" class="hub-lang-seg is-active" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" class="hub-lang-seg" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button type="button" class="btn small" id="btnAbout">À propos</button>
+        <p class="privacy-note" data-i18n="privacyNote">Aucune collecte, aucune télémétrie. Tout reste sur cette machine.</p>
+        <div class="hub-support">
+          <p class="hub-support-note" data-i18n="supportNote">Soutien facultatif : les dons n'achètent ni licence ni support.</p>
+          <div class="hub-support-links">
+            <button type="button" class="hub-support-btn" data-support="discord">Discord</button>
+            <button type="button" class="hub-support-btn" data-support="crypto" data-i18n="supportCrypto" data-i18n-title="supportCrypto" title="Dons crypto">Dons crypto</button>
+          </div>
+        </div>
+        <button type="button" class="btn small ghost" id="btnAbout" data-i18n="aboutBtn">À propos</button>
+        <p class="copyright">© 2026 Mr-Aurevo-X · GPL-3.0-or-later<br /><span id="sideVersion">v—</span></p>
       </div>
-
-      <p class="copyright">© 2026 Mr-Aurevo-X · GPL-3.0-or-later</p>
-      <p class="privacy-note">Aucune collecte, aucune télémétrie. Tout reste sur cette machine.</p>
     </aside>
 
     <div class="main">
       <div class="update-banner" id="updateBanner" hidden>
         <span id="updateText"></span>
-        <button type="button" class="btn small accent" id="updateOpen">Voir la release</button>
-        <button type="button" class="btn small ghost" id="updateDismiss">Masquer</button>
+        <button type="button" class="btn small accent" id="updateOpen" data-i18n="updateOpen">Voir la release</button>
+        <button type="button" class="btn small ghost" id="updateDismiss" data-i18n="updateDismiss">Masquer</button>
       </div>
 
       <!-- AES -->
       <section class="page" id="page-aes">
         <header class="page-header">
-          <h2>Chiffrement AES-256-GCM</h2>
-          <p>Clé dérivée par Argon2id. Réversible uniquement avec la bonne clé ou la bonne passphrase.</p>
+          <h2 data-i18n="aesTitle">Chiffrement AES-256-GCM</h2>
+          <p data-i18n="aesSub">Clé dérivée par Argon2id. Réversible uniquement avec la bonne clé ou la bonne passphrase.</p>
         </header>
         <div class="content">
           <p class="notice danger-notice">
-            <strong>Passphrase ou clé perdue = données perdues : aucune récupération possible.</strong>
+            <strong data-i18n="aesLost">Passphrase ou clé perdue = données perdues : aucune récupération possible.</strong>
           </p>
 
           <div class="panel">
             <div class="panel-head">
-              <h3>Clé</h3>
-              <span class="key-label" id="aesKeyLabel">Aucune clé AES chargée</span>
+              <h3 data-i18n="keyPanel">Clé</h3>
+              <span class="key-label" id="aesKeyLabel"></span>
             </div>
             <div class="btn-row key-actions">
-              <button type="button" class="btn accent" id="aesNewPass">Nouvelle clé (passphrase)</button>
-              <button type="button" class="btn" id="aesNewRaw">Nouvelle clé raw</button>
-              <button type="button" class="btn" data-key-action="import-file" data-kind="aes">Charger un fichier…</button>
-              <button type="button" class="btn" data-key-action="import-qr" data-kind="aes">Importer un QR…</button>
+              <button type="button" class="btn accent" id="aesNewPass" data-i18n="aesNewPass">Nouvelle clé (passphrase)</button>
+              <button type="button" class="btn" id="aesNewRaw" data-i18n="aesNewRaw">Nouvelle clé raw</button>
+              <button type="button" class="btn" data-key-action="import-file" data-kind="aes" data-i18n="loadFile">Charger un fichier…</button>
+              <button type="button" class="btn" data-key-action="import-qr" data-kind="aes" data-i18n="importQr">Importer un QR…</button>
             </div>
             <div class="btn-row key-actions">
-              <button type="button" class="btn" data-key-action="save-vault" data-kind="aes">Enregistrer dans le coffre</button>
-              <button type="button" class="btn ghost" data-key-action="export-plain" data-kind="aes">Exporter en clair…</button>
-              <button type="button" class="btn ghost" data-key-action="show-qr" data-kind="aes">Afficher le QR</button>
-              <button type="button" class="btn ghost" data-key-action="save-qr" data-kind="aes">Enregistrer le QR…</button>
-              <button type="button" class="btn ghost" data-key-action="kit" data-kind="aes">Kit ZIP…</button>
+              <button type="button" class="btn" data-key-action="save-vault" data-kind="aes" data-i18n="saveVault">Enregistrer dans le coffre</button>
+              <button type="button" class="btn ghost" data-key-action="export-plain" data-kind="aes" data-i18n="exportPlain">Exporter en clair…</button>
+              <button type="button" class="btn ghost" data-key-action="show-qr" data-kind="aes" data-i18n="showQr">Afficher le QR</button>
+              <button type="button" class="btn ghost" data-key-action="save-qr" data-kind="aes" data-i18n="saveQr">Enregistrer le QR…</button>
+              <button type="button" class="btn ghost" data-key-action="kit" data-kind="aes" data-i18n="kitZip">Kit ZIP…</button>
             </div>
             <label class="field passphrase-field">
-              <span>Passphrase (clés Argon2id) — jamais enregistrée</span>
+              <span data-i18n="passphraseLabel">Passphrase (clés Argon2id) — jamais enregistrée</span>
               <input type="password" id="aesPassphrase" autocomplete="off" spellcheck="false" />
             </label>
           </div>
 
           <div class="two-cols">
             <div class="panel">
-              <div class="panel-head"><h3>Texte clair</h3>
-                <button type="button" class="btn small ghost" data-copy="aesPlain">Copier</button></div>
-              <textarea id="aesPlain" spellcheck="false" placeholder="Votre texte…"></textarea>
+              <div class="panel-head"><h3 data-i18n="plainText">Texte clair</h3>
+                <button type="button" class="btn small ghost" data-copy="aesPlain" data-i18n="copy">Copier</button></div>
+              <textarea id="aesPlain" spellcheck="false" data-i18n-placeholder="yourText" placeholder="Votre texte…"></textarea>
             </div>
             <div class="panel">
-              <div class="panel-head"><h3>Chiffré (JSON)</h3>
-                <button type="button" class="btn small ghost" data-copy="aesCipher">Copier</button></div>
+              <div class="panel-head"><h3 data-i18n="cipherJson">Chiffré (JSON)</h3>
+                <button type="button" class="btn small ghost" data-copy="aesCipher" data-i18n="copy">Copier</button></div>
               <textarea id="aesCipher" class="mono" spellcheck="false" placeholder="{ … }"></textarea>
             </div>
           </div>
           <div class="btn-row">
-            <button type="button" class="btn accent" id="aesEncrypt">Chiffrer →</button>
-            <button type="button" class="btn accent" id="aesDecrypt">← Déchiffrer</button>
-            <button type="button" class="btn" id="aesEncryptFile">Chiffrer un fichier…</button>
-            <button type="button" class="btn" id="aesDecryptFile">Déchiffrer un fichier…</button>
-            <button type="button" class="btn ghost" id="aesForget">Oublier la passphrase et le texte</button>
+            <button type="button" class="btn accent" id="aesEncrypt" data-i18n="encrypt">Chiffrer →</button>
+            <button type="button" class="btn accent" id="aesDecrypt" data-i18n="decrypt">← Déchiffrer</button>
+            <button type="button" class="btn" id="aesEncryptFile" data-i18n="encryptFile">Chiffrer un fichier…</button>
+            <button type="button" class="btn" id="aesDecryptFile" data-i18n="decryptFile">Déchiffrer un fichier…</button>
+            <button type="button" class="btn ghost" id="aesForget" data-i18n="aesForget">Oublier la passphrase et le texte</button>
           </div>
         </div>
       </section>
@@ -188,74 +221,73 @@
       <!-- Fun encodings: kept apart from AES and labelled as not secure -->
       <section class="page" id="page-fun" hidden>
         <header class="page-header">
-          <h2>Codages ludiques <span class="tag warn big">non sûrs</span></h2>
-          <p>Morse, binaire, substitution et Substitution+ : pour le jeu et l'apprentissage.</p>
+          <h2><span data-i18n="funTitle">Codages ludiques</span> <span class="tag warn big" data-i18n="tagUnsafe">non sûrs</span></h2>
+          <p data-i18n="funSub">Morse, binaire, substitution et Substitution+ : pour le jeu et l'apprentissage.</p>
         </header>
         <div class="content">
           <p class="notice warn-notice">
-            <strong>Attention : ces codages sont NON SÛRS, pour le jeu et l'apprentissage seulement.</strong>
-            Morse, binaire, substitution et Substitution+ se cassent en quelques minutes.
-            Pour protéger un vrai secret, utilisez la page Chiffrement AES.
+            <strong data-i18n="funWarnTitle">Attention : ces codages sont NON SÛRS, pour le jeu et l'apprentissage seulement.</strong>
+            <span data-i18n="funWarnText">Morse, binaire, substitution et Substitution+ se cassent en quelques minutes. Pour protéger un vrai secret, utilisez la page Chiffrement AES.</span>
           </p>
 
           <div class="panel">
-            <div class="segmented" role="radiogroup" aria-label="Mode">
+            <div class="segmented" role="radiogroup" data-i18n-aria="modeAria" aria-label="Mode">
               <button type="button" class="seg active" data-mode="morse" role="radio" aria-checked="true">Morse</button>
-              <button type="button" class="seg" data-mode="binary" role="radio" aria-checked="false">Binaire</button>
+              <button type="button" class="seg" data-mode="binary" role="radio" aria-checked="false" data-i18n="modeBinary">Binaire</button>
               <button type="button" class="seg" data-mode="subst" role="radio" aria-checked="false">Substitution</button>
               <button type="button" class="seg" data-mode="poly" role="radio" aria-checked="false">Substitution+</button>
             </div>
 
             <div class="fun-key" id="funKeySubst" hidden>
               <label class="field">
-                <span>Table de substitution (format A=P;B=+;…)</span>
+                <span data-i18n="substLabel">Table de substitution (format A=P;B=+;…)</span>
                 <input type="text" id="substMap" class="mono" spellcheck="false" autocomplete="off" />
               </label>
               <div class="btn-row key-actions">
-                <button type="button" class="btn" id="substApply">Appliquer</button>
-                <button type="button" class="btn" data-key-action="import-file" data-kind="subst">Charger…</button>
-                <button type="button" class="btn" data-key-action="import-qr" data-kind="subst">Importer un QR…</button>
-                <button type="button" class="btn" data-key-action="save-vault" data-kind="subst">Enregistrer dans le coffre</button>
-                <button type="button" class="btn ghost" data-key-action="export-plain" data-kind="subst">Exporter en clair…</button>
-                <button type="button" class="btn ghost" data-key-action="show-qr" data-kind="subst">Afficher le QR</button>
-                <button type="button" class="btn ghost" data-key-action="save-qr" data-kind="subst">Enregistrer le QR…</button>
-                <button type="button" class="btn ghost" data-key-action="kit" data-kind="subst">Kit ZIP…</button>
+                <button type="button" class="btn" id="substApply" data-i18n="apply">Appliquer</button>
+                <button type="button" class="btn" data-key-action="import-file" data-kind="subst" data-i18n="load">Charger…</button>
+                <button type="button" class="btn" data-key-action="import-qr" data-kind="subst" data-i18n="importQr">Importer un QR…</button>
+                <button type="button" class="btn" data-key-action="save-vault" data-kind="subst" data-i18n="saveVault">Enregistrer dans le coffre</button>
+                <button type="button" class="btn ghost" data-key-action="export-plain" data-kind="subst" data-i18n="exportPlain">Exporter en clair…</button>
+                <button type="button" class="btn ghost" data-key-action="show-qr" data-kind="subst" data-i18n="showQr">Afficher le QR</button>
+                <button type="button" class="btn ghost" data-key-action="save-qr" data-kind="subst" data-i18n="saveQr">Enregistrer le QR…</button>
+                <button type="button" class="btn ghost" data-key-action="kit" data-kind="subst" data-i18n="kitZip">Kit ZIP…</button>
               </div>
             </div>
 
             <div class="fun-key" id="funKeyPoly" hidden>
               <label class="field">
-                <span>Mot-clé Substitution+ (8 lettres minimum)</span>
+                <span data-i18n="polyLabel">Mot-clé Substitution+ (8 lettres minimum)</span>
                 <input type="text" id="polyKeyword" class="mono" spellcheck="false" autocomplete="off" />
               </label>
               <div class="btn-row key-actions">
-                <button type="button" class="btn" id="polyApply">Appliquer</button>
-                <button type="button" class="btn" data-key-action="import-file" data-kind="poly">Charger…</button>
-                <button type="button" class="btn" data-key-action="import-qr" data-kind="poly">Importer un QR…</button>
-                <button type="button" class="btn" data-key-action="save-vault" data-kind="poly">Enregistrer dans le coffre</button>
-                <button type="button" class="btn ghost" data-key-action="export-plain" data-kind="poly">Exporter en clair…</button>
-                <button type="button" class="btn ghost" data-key-action="show-qr" data-kind="poly">Afficher le QR</button>
-                <button type="button" class="btn ghost" data-key-action="save-qr" data-kind="poly">Enregistrer le QR…</button>
-                <button type="button" class="btn ghost" data-key-action="kit" data-kind="poly">Kit ZIP…</button>
+                <button type="button" class="btn" id="polyApply" data-i18n="apply">Appliquer</button>
+                <button type="button" class="btn" data-key-action="import-file" data-kind="poly" data-i18n="load">Charger…</button>
+                <button type="button" class="btn" data-key-action="import-qr" data-kind="poly" data-i18n="importQr">Importer un QR…</button>
+                <button type="button" class="btn" data-key-action="save-vault" data-kind="poly" data-i18n="saveVault">Enregistrer dans le coffre</button>
+                <button type="button" class="btn ghost" data-key-action="export-plain" data-kind="poly" data-i18n="exportPlain">Exporter en clair…</button>
+                <button type="button" class="btn ghost" data-key-action="show-qr" data-kind="poly" data-i18n="showQr">Afficher le QR</button>
+                <button type="button" class="btn ghost" data-key-action="save-qr" data-kind="poly" data-i18n="saveQr">Enregistrer le QR…</button>
+                <button type="button" class="btn ghost" data-key-action="kit" data-kind="poly" data-i18n="kitZip">Kit ZIP…</button>
               </div>
             </div>
           </div>
 
           <div class="two-cols">
             <div class="panel">
-              <div class="panel-head"><h3>Texte</h3>
-                <button type="button" class="btn small ghost" data-copy="funPlain">Copier</button></div>
-              <textarea id="funPlain" spellcheck="false" placeholder="Votre texte…"></textarea>
+              <div class="panel-head"><h3 data-i18n="funText">Texte</h3>
+                <button type="button" class="btn small ghost" data-copy="funPlain" data-i18n="copy">Copier</button></div>
+              <textarea id="funPlain" spellcheck="false" data-i18n-placeholder="yourText" placeholder="Votre texte…"></textarea>
             </div>
             <div class="panel">
-              <div class="panel-head"><h3>Codé</h3>
-                <button type="button" class="btn small ghost" data-copy="funCoded">Copier</button></div>
+              <div class="panel-head"><h3 data-i18n="funCoded">Codé</h3>
+                <button type="button" class="btn small ghost" data-copy="funCoded" data-i18n="copy">Copier</button></div>
               <textarea id="funCoded" class="mono" spellcheck="false"></textarea>
             </div>
           </div>
           <div class="btn-row">
-            <button type="button" class="btn warn" id="funEncode">Encoder →</button>
-            <button type="button" class="btn warn" id="funDecode">← Décoder</button>
+            <button type="button" class="btn warn" id="funEncode" data-i18n="encode">Encoder →</button>
+            <button type="button" class="btn warn" id="funDecode" data-i18n="decode">← Décoder</button>
           </div>
         </div>
       </section>
@@ -263,30 +295,30 @@
       <!-- Vault -->
       <section class="page" id="page-keys" hidden>
         <header class="page-header">
-          <h2>Mes clés</h2>
-          <p>Les clés enregistrées vivent dans le coffre chiffré (AES-256-GCM, Argon2id).</p>
+          <h2 data-i18n="navKeys">Mes clés</h2>
+          <p data-i18n="keysSub">Les clés enregistrées vivent dans le coffre chiffré (AES-256-GCM, Argon2id).</p>
         </header>
         <div class="content">
           <div class="panel">
             <div class="panel-head">
-              <h3>Coffre</h3>
+              <h3 data-i18n="vaultPanel">Coffre</h3>
               <span class="mono muted small-text" id="vaultPath"></span>
             </div>
             <div class="btn-row">
-              <button type="button" class="btn" id="keysRefresh">Actualiser</button>
-              <button type="button" class="btn" id="keysImport">Importer un fichier dans le coffre…</button>
-              <button type="button" class="btn" id="keysMigrate">Migrer mes-cles/ dans le coffre…</button>
-              <button type="button" class="btn ghost" id="keysOpenFolder">Ouvrir le dossier</button>
+              <button type="button" class="btn" id="keysRefresh" data-i18n="refresh">Actualiser</button>
+              <button type="button" class="btn" id="keysImport" data-i18n="keysImport">Importer un fichier dans le coffre…</button>
+              <button type="button" class="btn" id="keysMigrate" data-i18n="keysMigrate">Migrer mes-cles/ dans le coffre…</button>
+              <button type="button" class="btn ghost" id="keysOpenFolder" data-i18n="openFolder">Ouvrir le dossier</button>
             </div>
           </div>
           <div class="panel">
             <ul class="key-list" id="keyList"></ul>
-            <p class="muted" id="keyListEmpty" hidden>Aucune clé dans le coffre pour l'instant.</p>
+            <p class="muted" id="keyListEmpty" data-i18n="keysEmpty" hidden>Aucune clé dans le coffre pour l'instant.</p>
           </div>
         </div>
       </section>
 
-      <footer class="statusbar" id="status" role="status" aria-live="polite">Prêt.</footer>
+      <footer class="statusbar" id="status" role="status" aria-live="polite"></footer>
     </div>
   </div>
 
@@ -296,7 +328,7 @@
       <h3 id="confirmTitle">LocalCrypt</h3>
       <p id="confirmText" class="pre-line"></p>
       <div class="btn-row spread">
-        <button type="button" class="btn ghost" data-close="no" id="confirmNo">Annuler</button>
+        <button type="button" class="btn ghost" data-close="no" id="confirmNo" data-i18n="cancel">Annuler</button>
         <button type="submit" class="btn accent" value="yes" id="confirmYes">Continuer</button>
       </div>
     </form>
@@ -304,19 +336,19 @@
 
   <dialog class="modal" id="keyDialog">
     <form method="dialog" class="modal-card" id="keyForm" autocomplete="off">
-      <h3 id="keyDialogTitle">Nouvelle clé</h3>
+      <h3 id="keyDialogTitle"></h3>
       <p class="muted pre-line" id="keyDialogText"></p>
       <label class="field">
-        <span>Nom de la clé</span>
+        <span data-i18n="keyName">Nom de la clé</span>
         <input type="text" id="keyName" spellcheck="false" />
       </label>
       <label class="field" id="keyHintRow">
-        <span>Indice (sans la passphrase)</span>
+        <span data-i18n="keyHint">Indice (sans la passphrase)</span>
         <input type="text" id="keyHint" spellcheck="false" />
       </label>
       <div class="btn-row spread">
-        <button type="button" class="btn ghost" data-close="no">Annuler</button>
-        <button type="submit" class="btn accent" value="yes">Créer</button>
+        <button type="button" class="btn ghost" data-close="no" data-i18n="cancel">Annuler</button>
+        <button type="submit" class="btn accent" value="yes" data-i18n="create">Créer</button>
       </div>
     </form>
   </dialog>
@@ -324,28 +356,9 @@
   <dialog class="modal" id="qrDialog">
     <form method="dialog" class="modal-card qr-card">
       <h3 id="qrTitle">QR LocalCrypt</h3>
-      <img id="qrImage" alt="QR code de la clé" />
-      <p class="muted small-text">Ne photographiez pas ce QR en public.</p>
-      <div class="btn-row spread"><span></span><button type="submit" class="btn">Fermer</button></div>
-    </form>
-  </dialog>
-
-  <dialog class="modal" id="donateDialog">
-    <form method="dialog" class="modal-card wide">
-      <h3>Dons crypto (facultatifs)</h3>
-      <p class="muted small-text">
-        Dons volontaires : ce n'est pas un prix de licence, ils n'achètent ni support, ni mise à jour, ni aucun droit.
-        Aucun remboursement (transaction irréversible). Vérifiez l'adresse <strong>et</strong> le réseau avant d'envoyer.
-        Copiez l'adresse depuis ce tableau, jamais depuis une capture d'écran.
-      </p>
-      <div class="table-wrap">
-        <table class="donate-table">
-          <thead><tr><th>Actif</th><th>Réseau</th><th>Adresse</th><th></th></tr></thead>
-          <tbody id="donateRows"></tbody>
-        </table>
-      </div>
-      <p class="muted small-text" id="donateStatus" role="status"></p>
-      <div class="btn-row spread"><span></span><button type="submit" class="btn">Fermer</button></div>
+      <img id="qrImage" data-i18n-alt="qrAlt" alt="QR code de la clé" />
+      <p class="muted small-text" data-i18n="qrPublic">Ne photographiez pas ce QR en public.</p>
+      <div class="btn-row spread"><span></span><button type="submit" class="btn" data-i18n="close">Fermer</button></div>
     </form>
   </dialog>
 
@@ -356,69 +369,66 @@
           <img src="assets/app-icon.svg" width="72" height="72" alt="" />
           <div>
             <h2 id="aboutTitle">LocalCrypt</h2>
-            <p class="muted about-tagline">Chiffrement local : AES-256-GCM, coffre de clés, codages ludiques.</p>
+            <p class="muted about-tagline" data-i18n="aboutTagline">Chiffrement local : AES-256-GCM, coffre de clés, codages ludiques.</p>
             <p class="mono muted about-version" id="aboutVersion"></p>
           </div>
         </div>
         <div class="about-editor">
           <img src="assets/brand-icon.png" width="48" height="48" alt="" class="editor-mark" />
           <div>
-            <h3>Éditeur</h3>
-            <p>© 2026 Mr-Aurevo-X · logiciel libre, GPL-3.0-or-later</p>
+            <h3 data-i18n="aboutEditor">Éditeur</h3>
+            <p data-i18n="aboutLicense">© 2026 Mr-Aurevo-X · logiciel libre, GPL-3.0-or-later</p>
             <p class="muted small-text">
-              Code source : <span class="mono" id="aboutSource"></span>
-              <button type="button" class="btn small ghost" id="aboutOpenSource">Ouvrir</button>
+              <span data-i18n="aboutSource">Code source :</span> <span class="mono" id="aboutSourceUrl"></span>
+              <button type="button" class="btn small ghost" id="aboutOpenSource" data-i18n="open">Ouvrir</button>
             </p>
           </div>
         </div>
         <p class="muted about-disclaimer">
-          Fourni « en l'état », sans garantie (provided as is, without warranty).
-          <strong>Mot de passe ou passphrase perdus = données perdues.</strong>
-          Aucune collecte de données, aucune télémétrie.
+          <span data-i18n="aboutAsIs">Fourni « en l'état », sans garantie.</span>
+          <strong data-i18n="lostAll">Mot de passe ou passphrase perdus = données perdues : aucune récupération possible.</strong>
+          <span data-i18n="aboutNoTelemetry">Aucune collecte de données, aucune télémétrie.</span>
         </p>
 
         <div class="about-updates">
-          <h3>Mises à jour</h3>
-          <p class="muted small-text">
-            Comparaison en lecture seule avec la dernière release GitHub (api.github.com).
-            Pas de téléchargement automatique : un clic ouvre la page de la release.
-          </p>
+          <h3 data-i18n="aboutUpdates">Mises à jour</h3>
+          <p class="muted small-text" data-i18n="aboutUpdatesText">Comparaison en lecture seule avec la dernière release GitHub (api.github.com). Pas de téléchargement automatique : un clic ouvre la page de la release.</p>
           <label class="check">
             <input type="checkbox" id="aboutUpdateToggle" />
-            <span>Vérifier les mises à jour GitHub au démarrage</span>
+            <span data-i18n="aboutUpdateToggle">Vérifier les mises à jour GitHub au démarrage</span>
           </label>
           <p class="small-text" id="aboutUpdateText">—</p>
           <div class="btn-row">
-            <button type="button" class="btn small accent" id="aboutUpdateCheck">Vérifier maintenant</button>
-            <button type="button" class="btn small" id="aboutUpdateOpen" disabled>Ouvrir la release</button>
+            <button type="button" class="btn small accent" id="aboutUpdateCheck" data-i18n="checkNow">Vérifier maintenant</button>
+            <button type="button" class="btn small" id="aboutUpdateOpen" data-i18n="openRelease" disabled>Ouvrir la release</button>
           </div>
         </div>
 
         <div class="legal-tabs" role="tablist" id="aboutLegalTabs">
-          <button type="button" class="legal-tab active" data-doc="terms.fr.md">CGU</button>
-          <button type="button" class="legal-tab" data-doc="privacy.fr.md">Confidentialité</button>
-          <button type="button" class="legal-tab" data-doc="localcrypt.fr.md">LocalCrypt</button>
-          <button type="button" class="legal-tab" data-doc="mentions.fr.md">Mentions</button>
-          <button type="button" class="legal-tab" data-doc="notices.fr.md">Licences</button>
+          <button type="button" class="legal-tab active" data-doc="terms" data-i18n="docTerms">CGU</button>
+          <button type="button" class="legal-tab" data-doc="privacy" data-i18n="docPrivacy">Confidentialité</button>
+          <button type="button" class="legal-tab" data-doc="localcrypt">LocalCrypt</button>
+          <button type="button" class="legal-tab" data-doc="mentions" data-i18n="docMentions">Mentions</button>
+          <button type="button" class="legal-tab" data-doc="notices" data-i18n="docNotices">Licences</button>
         </div>
         <div class="legal-body" id="aboutLegalBody"></div>
 
-        <div class="about-support">
-          <h3>Soutien facultatif</h3>
-          <p class="muted small-text">
-            Les dons n'achètent ni licence, ni support, ni mise à jour. Discord ouvre le navigateur ;
-            les adresses crypto se copient localement.
-          </p>
+        <div class="about-support hub-support">
+          <h3 data-i18n="supportTitle">Soutien facultatif</h3>
+          <p class="muted small-text" data-i18n="aboutSupportText">Les dons n'achètent ni licence, ni support, ni mise à jour. Discord ouvre le navigateur ; les adresses crypto se copient localement.</p>
           <div class="btn-row">
-            <button type="button" class="btn small" id="aboutDiscord">Discord (contact)</button>
-            <button type="button" class="btn small" id="aboutDonate">Dons crypto…</button>
+            <button type="button" class="btn small" data-support="discord" data-i18n="discordContact">Discord (contact)</button>
+            <button type="button" class="btn small" data-support="crypto" data-i18n="supportCrypto">Dons crypto</button>
           </div>
         </div>
       </div>
-      <div class="btn-row spread"><span></span><button type="submit" class="btn">Fermer</button></div>
+      <div class="btn-row spread"><span></span><button type="submit" class="btn" data-i18n="close">Fermer</button></div>
     </form>
   </dialog>
 
+  <script src="js/i18n.js"></script>
+  <script src="js/hub-chrome.js"></script>
+  <script src="js/support-crypto.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

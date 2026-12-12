@@ -26,10 +26,10 @@ EXPOSED = {
     "aes_encrypt_text",
     "aes_new_key",
     "bootstrap",
-    "copy_donation",
+    "copy_crypto_address",
     "copy_text",
-    "donations",
     "fun_convert",
+    "get_window_bounds",
     "key_export_plain",
     "key_import_file",
     "key_import_qr",
@@ -39,12 +39,15 @@ EXPOSED = {
     "key_save_vault",
     "key_state",
     "legal_text",
-    "open_discord",
+    "list_crypto_donations",
     "open_keys_folder",
     "open_source",
+    "open_support_url",
     "poly_apply",
     "quit",
     "reveal_last_export",
+    "set_language",
+    "set_window_bounds",
     "subst_apply",
     "touch",
     "update_check",
@@ -60,6 +63,11 @@ EXPOSED = {
     "vault_migrate",
     "vault_migrate_scan",
     "vault_unlock",
+    "window_close",
+    "window_minimize",
+    "window_start_drag",
+    "window_start_resize",
+    "window_toggle_maximize",
 }
 
 
@@ -312,5 +320,46 @@ def test_unexpected_errors_return_a_generic_message_and_log_nothing(env, monkeyp
 
 def test_donations_are_listed_from_the_catalogue():
     api = Api(vault=SecureVault(Path("unused.vault")), dialogs=FakeDialogs())
-    symbols = {a["symbol"] for a in api.donations()["assets"]}
+    symbols = {a["symbol"] for a in api.list_crypto_donations()["assets"]}
     assert {"BTC", "ETH", "XLM", "XRP", "SOL"} <= symbols
+
+
+def test_donation_address_is_copied_by_the_host_from_the_catalogue(env, monkeypatch):
+    from localcrypt import hub_update
+
+    copied_text = []
+    monkeypatch.setattr(hub_update.clipboard, "set_text", copied_text.append)
+    api: Api = env["api"]
+    xlm = next(a for a in hub_update.list_crypto_donations()["assets"] if a["id"] == "xlm")
+    assert api.copy_crypto_address("xlm") == {"ok": True, "symbol": xlm["symbol"], "network": xlm["network"]}
+    assert copied_text == [xlm["address"]]
+    assert api.copy_crypto_address("nope") == {"ok": False, "error": "Copie impossible."}
+
+
+def test_only_discord_can_be_opened_as_support_link():
+    api = Api(vault=SecureVault(Path("unused.vault")), dialogs=FakeDialogs())
+    assert api.open_support_url("https://example.com")["ok"] is False
+
+
+def test_language_is_saved_and_errors_follow_it():
+    from localcrypt.release_notice import suite_language
+
+    api = Api(vault=SecureVault(Path("unused.vault")), dialogs=FakeDialogs())
+    assert api.bootstrap()["language"] == "fr"
+    assert api.legal_text("../LICENSE")["error"] == "Document inconnu."
+    assert api.set_language("en") == {"ok": True, "language": "en"}
+    assert suite_language() == "en"
+    assert api.bootstrap()["language"] == "en"
+    assert api.legal_text("../LICENSE")["error"] == "Unknown document."
+    assert api.legal_text("localcrypt.en.md")["text"].startswith("# LocalCrypt: read this")
+    assert api.set_language("de")["error"] == "Unknown language."
+    assert Api(vault=SecureVault(Path("unused.vault")), dialogs=FakeDialogs()).bootstrap()["language"] == "en"
+
+
+def test_file_dialogs_follow_the_language(env):
+    api: Api = env["api"]
+    seen = []
+    env["dialogs"].open_file = lambda title, types, directory: seen.append((title, types))
+    api.set_language("en")
+    api.key_import_file("aes")
+    assert seen == [("Load a key", ("LocalCrypt keys (*.json)", "All files (*.*)"))]

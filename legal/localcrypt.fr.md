@@ -2,10 +2,10 @@
 
 ## Codage ou chiffrement ?
 
-- Onglet **« Codages ludiques (non sûrs) »** : Morse, binaire, substitution, Substitution+. Ce sont des
+- Page **« Codages ludiques »**, marquée **NON SÛRS** : Morse, binaire, substitution, Substitution+. Ce sont des
   codages et des chiffrements classiques, pour le jeu et l'apprentissage. **Ils ne protègent rien** : un
   curieux les casse en quelques minutes. Ne les utilisez jamais pour un vrai secret.
-- Onglet **« AES (chiffrement) »** : AES-256-GCM, clé dérivée de votre passphrase par Argon2id (ou clé
+- Page **« Chiffrement AES »**, marquée **SÛR** : AES-256-GCM, clé dérivée de votre passphrase par Argon2id (ou clé
   aléatoire « raw »). C'est le seul mode qui protège réellement un contenu, à condition que la passphrase
   soit forte.
 

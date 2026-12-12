@@ -30,7 +30,7 @@ including the publisher. Keep a backup of your vault file and of your passphrase
 
 Morse, binary, substitution and "Substitution+" (autokey Vigenère) are **classical encodings and ciphers,
 for fun and learning only**. They are **not secure**: they can be broken by hand or by any online tool.
-Never use them to protect real secrets. Only the **AES** tab (AES-256-GCM with Argon2id) protects content.
+Never use them to protect real secrets. Only the **AES encryption** page (AES-256-GCM with Argon2id) protects content.
 
 ## 5. Your responsibility
 

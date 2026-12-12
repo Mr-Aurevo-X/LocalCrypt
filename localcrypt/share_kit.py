@@ -12,12 +12,14 @@ from typing import Any
 from localcrypt.keys import save_json
 from localcrypt.qr_share import QrShareError, contains_raw_secret, save_qr_png
 
-LISEZMOI = """LocalCrypt — kit de partage de clé
-================================
+LISEZMOI = """LocalCrypt — kit de partage de clé / key share kit
+=================================================
+
+FRANÇAIS
 
 1. Installez / lancez LocalCrypt sur cet ordinateur (LANCER.bat ou LANCER.sh).
-2. Ouvrez l'onglet adapté (Codages ludiques = substitution, AES = chiffrement).
-3. Importez le fichier .json de clé, OU le PNG du QR (Importer depuis image QR).
+2. Ouvrez la bonne page (Codages ludiques = substitution, Chiffrement AES = AES).
+3. Importez le fichier .json de clé, OU le PNG du QR (« Importer un QR… »).
 4. Si la clé utilise une passphrase (Argon2id), saisissez la MÊME passphrase
    que sur l'ordinateur d'origine. Elle n'est PAS dans ce kit.
 5. Déchiffrez / décodez votre message ou fichier.
@@ -27,6 +29,21 @@ Rappel : Morse, binaire, substitution et Substitution+ sont des codages NON SÛR
 Passphrase perdue = données perdues : aucune récupération possible.
 
 LocalCrypt fonctionne 100 % en local, sans réseau.
+
+ENGLISH
+
+1. Install / start LocalCrypt on this computer (LANCER.bat or LANCER.sh).
+2. Open the right page (Fun encodings = substitution, AES encryption = AES).
+3. Import the key .json file, OR the QR code PNG ("Import a QR code…").
+4. If the key uses a passphrase (Argon2id), type the SAME passphrase as on the
+   original computer. It is NOT in this kit.
+5. Decrypt / decode your message or file.
+
+Reminder: Morse, binary, substitution and Substitution+ are NOT SECURE encodings
+(fun, learning). Only AES-GCM really protects content, if the passphrase is strong.
+Lost passphrase = lost data: there is no way to recover it.
+
+LocalCrypt runs 100 % locally, with no network.
 """
 
 

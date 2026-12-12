@@ -65,7 +65,7 @@ def test_legal_texts_are_gpl_and_in_sync():
     from pathlib import Path
 
     root = Path(__file__).resolve().parent.parent
-    for name in ("terms.fr.md", "terms.en.md", "mentions.fr.md", "notices.fr.md", "localcrypt.fr.md"):
+    for name in ("terms.fr.md", "terms.en.md", "mentions.fr.md", "notices.fr.md", "localcrypt.fr.md", "localcrypt.en.md"):
         text = (root / "legal" / name).read_text(encoding="utf-8")
         assert "GPL" in text, name
         assert "PolyForm Noncommercial License 1.0.0 (`LICENSE`)" not in text, name
