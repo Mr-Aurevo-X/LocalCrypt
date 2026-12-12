@@ -40,6 +40,7 @@ from localcrypt.poly_subst import PolySubstError
 from localcrypt.poly_subst import key_document as poly_key_document
 from localcrypt.qr_share import QrShareError, contains_raw_secret, image_to_key, payload_to_qr_image, save_qr_png
 from localcrypt.release_notice import (
+    SettingsUnreadable,
     check_latest,
     is_github_update_check_enabled,
     open_release_url,
@@ -207,6 +208,8 @@ class Api:
                 result = fn()
             except json.JSONDecodeError:
                 return {"ok": False, "error": "JSON invalide."}
+            except SettingsUnreadable:
+                return {"ok": False, "error": "Réglages partagés illisibles : le fichier n'a pas été modifié."}
             except _USER_ERRORS as exc:
                 return {"ok": False, "error": str(exc) or exc.__class__.__name__}
             except OSError as exc:

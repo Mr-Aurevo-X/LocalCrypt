@@ -86,3 +86,35 @@ def test_version_json_matches_package_version():
 
     data = json.loads((Path(__file__).resolve().parents[1] / "version.json").read_text(encoding="utf-8"))
     assert data["suiteVersion"] == f"v{__version__}"
+
+
+def test_unreadable_shared_settings_are_never_overwritten(monkeypatch, tmp_path):
+    import pytest
+
+    from localcrypt import release_notice
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    path = release_notice.user_settings_path()
+    path.parent.mkdir(parents=True)
+    path.write_text("{ broken by another app", encoding="utf-8")
+    with pytest.raises(release_notice.SettingsUnreadable):
+        release_notice.set_github_update_check(False)
+    with pytest.raises(release_notice.SettingsUnreadable):
+        release_notice.set_suite_language("en")
+    assert path.read_text(encoding="utf-8") == "{ broken by another app"
+    assert release_notice.suite_language() == "fr"
+
+
+def test_suite_language_is_merged_into_shared_settings(monkeypatch, tmp_path):
+    import json
+
+    from localcrypt import release_notice
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    path = release_notice.user_settings_path()
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"otherApp": {"x": 1}, "language": "fr"}), encoding="utf-8")
+    assert release_notice.set_suite_language("EN") == "en"
+    assert release_notice.suite_language() == "en"
+    assert json.loads(path.read_text(encoding="utf-8")) == {"otherApp": {"x": 1}, "language": "en"}
+    assert [p.name for p in path.parent.iterdir()] == ["user-settings.json"]

@@ -70,23 +70,50 @@ def user_settings_path() -> Path:
     return localappdata_root() / "Mr-Aurevo-X" / "user-settings.json"
 
 
-def read_user_settings() -> dict[str, Any]:
+class SettingsUnreadable(Exception):
+    """user-settings.json exists but cannot be parsed: writing would erase it."""
+
+
+def _load_user_settings() -> dict[str, Any]:
     path = user_settings_path()
     if not path.is_file():
         return {}
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise SettingsUnreadable(str(exc)) from exc
+    if not isinstance(data, dict):
+        raise SettingsUnreadable("user-settings.json is not an object")
+    return data
+
+
+def read_user_settings() -> dict[str, Any]:
+    try:
+        return _load_user_settings()
+    except SettingsUnreadable:
         return {}
-    return data if isinstance(data, dict) else {}
 
 
 def write_user_settings_merge(patch: dict[str, Any]) -> dict[str, Any]:
-    current = read_user_settings()
+    """Merge `patch` into the settings file shared by every Mr-Aurevo-X app.
+
+    A file that cannot be parsed is left untouched (SettingsUnreadable) instead of
+    being replaced by `patch` alone, and the new content goes through a temporary
+    file + os.replace so a crash never leaves half a file.
+    """
+    current = _load_user_settings()
     current.update(patch or {})
     path = user_settings_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(current, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps(current, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
     return current
 
 
@@ -100,6 +127,20 @@ def is_github_update_check_enabled() -> bool:
 
 def set_github_update_check(enabled: bool) -> dict[str, Any]:
     return write_user_settings_merge({"checkGithubUpdates": bool(enabled)})
+
+
+def suite_language() -> str:
+    """Language shared by the Mr-Aurevo-X apps: "fr" (default) or "en"."""
+    lang = str(read_user_settings().get("language") or "").strip().lower()
+    return lang if lang in ("fr", "en") else "fr"
+
+
+def set_suite_language(language: str) -> str:
+    lang = str(language or "").strip().lower()
+    if lang not in ("fr", "en"):
+        raise ValueError("Langue inconnue.")
+    write_user_settings_merge({"language": lang})
+    return lang
 
 
 def read_local_version(app_dir: Path | None = None) -> str | None:
