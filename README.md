@@ -8,7 +8,7 @@ Encrypt text and files with AES-256-GCM, keep your keys in an encrypted vault, a
 
 ![LocalCrypt main window](docs/screenshots/ui.png)
 
-The interface is in French. Formerly named Greatuit (`.greatuit.*` files can still be read).
+The interface is in French and English (FR / EN switch in the sidebar). Formerly named Greatuit (`.greatuit.*` files can still be read).
 
 > **Without warranty. A lost password means lost data.** LocalCrypt has no account, no server and no
 > backdoor: if you forget a passphrase or the vault master password, nobody can recover what it protects.
