@@ -44,11 +44,10 @@ a real secret.
 
 ## Download
 
-Get the files from the [latest release](https://github.com/Mr-Aurevo-X/LocalCrypt/releases/latest):
-
-- `LocalCrypt-Setup-<version>.exe`: Windows installer, per user, **no admin rights** needed.
-  It installs into `%LOCALAPPDATA%\Programs\LocalCrypt\` and can be removed from Settings > Apps.
-- `LocalCrypt.zip`: the source, to run with Python on Windows or Linux.
+Get the installer from the [latest release](https://github.com/Mr-Aurevo-X/LocalCrypt/releases/latest):
+`LocalCrypt-Setup-<version>.exe`, for Windows, per user, **no admin rights** needed. It installs into
+`%LOCALAPPDATA%\Programs\LocalCrypt\` and can be removed from Settings > Apps. On Linux, run LocalCrypt from
+the source (see [Build from source](#build-from-source)).
 
 Check the download against the SHA-256 published in the release notes:
 
@@ -56,14 +55,9 @@ Check the download against the SHA-256 published in the release notes:
 Get-FileHash .\LocalCrypt-Setup-<version>.exe -Algorithm SHA256
 ```
 
-```bash
-sha256sum LocalCrypt.zip
-```
-
 Your vault and exports are kept in `%LOCALAPPDATA%\LocalCrypt\` (`keys\`, `exports\`). They are never part
 of the installer, and uninstalling does not delete them. To update, run the new setup: data that an older
 version kept next to the exe is copied there once, and the old copy is left in place.
-The zip is portable: its `LocalCrypt.portable` file keeps the data in the zip's own folder.
 
 ## Privacy
 
@@ -101,7 +95,8 @@ python -m ruff check .
   `requirements-build.txt`.
 - `Build.cmd setup` also builds `dist\LocalCrypt-Setup-<version>.exe`. This needs
   [Inno Setup 6](https://jrsoftware.org/isinfo.php).
-- `python scripts/package-zip.py` builds `dist\LocalCrypt.zip`.
+- `python scripts/package-zip.py` builds `dist\LocalCrypt.zip`, a portable copy of the source: its
+  `LocalCrypt.portable` file keeps the data in the zip's own folder. It is not published with the releases.
 - `.venv-build\Scripts\python.exe scripts\third-party-notices.py` refreshes `THIRD_PARTY_NOTICES.md`
   after a dependency change.
 

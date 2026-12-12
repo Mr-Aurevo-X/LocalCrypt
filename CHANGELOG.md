@@ -14,8 +14,8 @@
   attributes by name (`_x.y`), which reached the vault object.
 - Your vault, keys and exports now live in `%LOCALAPPDATA%\LocalCrypt\`, not next to the exe: installed in
   Program Files, the app stopped at start. Data that 1.4.9 or earlier kept next to the exe is copied there once,
-  without overwriting or deleting anything. The zip stays portable (its `LocalCrypt.portable` file keeps the
-  data in its own folder). A data folder that cannot be written to now shows a plain message.
+  without overwriting or deleting anything. A copy holding a `LocalCrypt.portable` file stays portable (its data
+  stays in its own folder). A data folder that cannot be written to now shows a plain message.
 - The installer checks for the WebView2 runtime (part of Windows 11) and installs it only if it is missing.
 - License changed to GPL-3.0-or-later. Versions up to 1.4.9 stay under the PolyForm Noncommercial License 1.0.0.
 - New legal texts: `TERMS.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, a GPL-compatible `TRADEMARK.md`, and the
