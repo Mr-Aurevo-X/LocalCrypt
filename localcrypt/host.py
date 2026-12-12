@@ -18,6 +18,7 @@ from typing import Any
 from localcrypt import APP_NAME, __version__
 from localcrypt.paths import resource_root
 from localcrypt.web_api import Api, WebviewDialogs
+from localcrypt.window_chrome import create_tool_window
 
 
 def ui_dir() -> Path:
@@ -45,14 +46,14 @@ def main() -> None:
         window.evaluate_js(f"window.LocalCryptHost && window.LocalCryptHost.onEvent({message})")
 
     api = Api(dialogs=dialogs, notify=notify)
-    window = webview.create_window(
-        f"{APP_NAME} {__version__}",
+    window = create_tool_window(
+        title=f"{APP_NAME} {__version__}",
         url=index.as_uri(),
         js_api=api,
         width=1180,
-        height=780,
-        min_size=(940, 620),
-        background_color="#0b0b0d",
+        height=820,
+        min_size=(940, 660),
+        background_color="#030304",
         text_select=True,
     )
     window_ref["window"] = window
