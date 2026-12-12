@@ -15,7 +15,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from localcrypt import APP_NAME, __version__
+from localcrypt import APP_NAME, __version__, bridge_guard
 from localcrypt.paths import resource_root
 from localcrypt.web_api import Api, WebviewDialogs
 from localcrypt.window_chrome import create_tool_window
@@ -28,6 +28,8 @@ def ui_dir() -> Path:
 def main() -> None:
     import webview
 
+    # Before anything else: the page may only call the public methods of Api.
+    bridge_guard.install()
     index = ui_dir() / "index.html"
     if not index.is_file():
         raise SystemExit(f"Interface introuvable : {index}")
