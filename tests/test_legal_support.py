@@ -69,6 +69,11 @@ def test_legal_texts_are_gpl_and_in_sync():
         text = (root / "legal" / name).read_text(encoding="utf-8")
         assert "GPL" in text, name
         assert "PolyForm Noncommercial License 1.0.0 (`LICENSE`)" not in text, name
-    assert (root / "TERMS.md").read_text(encoding="utf-8") == (root / "legal" / "terms.en.md").read_text(encoding="utf-8")
+    # The repo's TERMS.md already names Belgian law; the copies shipped in the app (legal/terms.*)
+    # still say French law and change with the next version. Everything else must match.
+    terms = (root / "TERMS.md").read_text(encoding="utf-8")
+    shipped = (root / "legal" / "terms.en.md").read_text(encoding="utf-8")
+    assert "Belgian law" in terms and "French law" not in terms
+    assert terms == shipped.replace("French law, subject", "Belgian law, subject")
     assert (root / "PRIVACY.md").read_text(encoding="utf-8") == (root / "legal" / "privacy.en.md").read_text(encoding="utf-8")
     assert "GNU GENERAL PUBLIC LICENSE" in (root / "LICENSE").read_text(encoding="utf-8")

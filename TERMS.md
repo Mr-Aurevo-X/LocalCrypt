@@ -58,4 +58,4 @@ Issues are welcome (bugs, ideas). Pull requests are not accepted. Security issue
 
 ## 9. Governing law
 
-French law, subject to the mandatory consumer protection rules of your country of residence.
+Belgian law, subject to the mandatory consumer protection rules of your country of residence.
