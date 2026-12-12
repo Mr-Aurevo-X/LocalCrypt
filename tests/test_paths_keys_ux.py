@@ -25,5 +25,7 @@ def test_describe_key():
     assert "substitution" in describe_key(doc)
 
 
-def test_keys_dir_under_app():
-    assert (keys_dir() / "example-subst.localcrypt.json").exists() or keys_dir().is_dir()
+def test_keys_dir_is_in_the_user_data_folder():
+    # conftest gives every test its own LOCALAPPDATA; no LocalCrypt.portable in the source folder.
+    assert keys_dir().is_dir()
+    assert "LocalCrypt" in keys_dir().parts

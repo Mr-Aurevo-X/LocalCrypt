@@ -42,7 +42,7 @@ def test_copy_crypto_rejects_unknown():
     assert res.get("ok") is False
 
 def test_legal_accept_roundtrip(tmp_path, monkeypatch):
-    monkeypatch.setattr("localcrypt.legal_accept.app_root", lambda: tmp_path)
+    monkeypatch.setattr("localcrypt.paths.data_root", lambda: tmp_path)
     assert is_legal_accepted() is False
     mark_legal_accepted()
     assert is_legal_accepted() is True

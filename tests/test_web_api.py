@@ -104,7 +104,7 @@ class Clock:
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    monkeypatch.setattr("localcrypt.paths.app_root", lambda: tmp_path)
+    monkeypatch.setattr("localcrypt.paths.data_root", lambda: tmp_path)
     vault = SecureVault(tmp_path / "keys" / "coffre.localcrypt.vault")
     (tmp_path / "keys").mkdir()
     vault.create(MASTER, time_cost=1, memory_cost=8192, parallelism=1)
@@ -240,7 +240,7 @@ def test_vault_entries_roundtrip_and_delete(env):
 
 
 def test_vault_create_and_unlock_errors(tmp_path, monkeypatch):
-    monkeypatch.setattr("localcrypt.paths.app_root", lambda: tmp_path)
+    monkeypatch.setattr("localcrypt.paths.data_root", lambda: tmp_path)
     api = Api(vault=SecureVault(tmp_path / "v.vault"), dialogs=FakeDialogs())
     assert api.vault_create("motdepasse-1", "motdepasse-2") == {
         "ok": False,

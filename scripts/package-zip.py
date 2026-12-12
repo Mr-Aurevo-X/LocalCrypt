@@ -5,7 +5,9 @@
 
 N'emballe que des fichiers suivis par git, jamais le dossier keys/ (ni exemples ni cles :
 l'app le cree au premier lancement), ni exports/, logs/, .venv, __pycache__.
-Inclut legal/ (CGU lues au premier lancement) et ui/ (interface web).
+Inclut legal/ (CGU lues au premier lancement) et ui/ (interface web), et ajoute le
+marqueur LocalCrypt.portable : le zip garde ses donnees dans son propre dossier (keys/,
+exports/), alors que l'exe installe les range dans %LOCALAPPDATA%\\LocalCrypt\\.
 
 Usage : python scripts/package-zip.py [dossier_de_sortie]
 """
@@ -21,6 +23,14 @@ PATTERNS = [
     "THIRD_PARTY_NOTICES.md", "legal", "ui",
     "localcrypt/*.py", "localcrypt/*.json",
 ]
+PORTABLE_MARKER = "LocalCrypt.portable"
+PORTABLE_TEXT = (
+    "This file makes LocalCrypt portable: your vault, keys and exports stay in this folder\n"
+    "(keys/, exports/). Delete it to keep them in %LOCALAPPDATA%\\LocalCrypt\\ instead.\n"
+    "\n"
+    "Ce fichier rend LocalCrypt portable : coffre, cles et exports restent dans ce dossier\n"
+    "(keys/, exports/). Supprimez-le pour les ranger plutot dans %LOCALAPPDATA%\\LocalCrypt\\.\n"
+)
 FORBIDDEN_DIRS = {"keys", "exports", "logs", ".venv", ".venv-build", "build", "dist"}
 FORBIDDEN_EXT = (".vault", ".enc", ".log", ".env")
 
@@ -42,7 +52,8 @@ def main() -> None:
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for f in files:
             z.write(ROOT / f, f"LocalCrypt/{f}")
-    print(f"{out} : {len(files)} fichiers, {out.stat().st_size} octets")
+        z.writestr(f"LocalCrypt/{PORTABLE_MARKER}", PORTABLE_TEXT)
+    print(f"{out} : {len(files) + 1} fichiers, {out.stat().st_size} octets")
 
 
 if __name__ == "__main__":

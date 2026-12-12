@@ -22,3 +22,5 @@ logs/
 .env
 .env.*
 .venv-build/
+# Portable marker: added to the zip by scripts/package-zip.py, never committed
+LocalCrypt.portable

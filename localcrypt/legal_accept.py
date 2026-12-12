@@ -9,13 +9,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from localcrypt.paths import app_root
+from localcrypt.paths import keys_dir
 
 LEGAL_VERSION = "2026.2"
 
 
 def _accept_path() -> Path:
-    return app_root() / "keys" / ".legal-accepted.json"
+    return keys_dir() / ".legal-accepted.json"
 
 
 def is_legal_accepted() -> bool:
