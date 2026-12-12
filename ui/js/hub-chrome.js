@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Mr-Aurevo-X
  * Copied from Dashboard (ui/hub-chrome.js, same author) for LocalCrypt.
- * Changes: resize edges built with DOM calls; the support strip
+ * Changes: resize edges built with DOM calls (edges as of Dashboard commit 67dc18d); the support strip
  * (Discord, crypto) is wired once, by support-crypto.js. */
 /**
  * Frameless window chrome wiring.
@@ -98,6 +98,14 @@
     };
 
     ensureApi().catch(() => {});
+
+    // Maximised (button, double-click, Win+Up or snap): hide the resize edges.
+    const syncMaximized = () => {
+      const max = window.outerWidth >= screen.availWidth && window.outerHeight >= screen.availHeight;
+      document.body.classList.toggle("win-maximized", max);
+    };
+    window.addEventListener("resize", syncMaximized);
+    syncMaximized();
 
     document.getElementById("winMin")?.addEventListener("click", () => call("window_minimize"));
     document.getElementById("winMax")?.addEventListener("click", () => call("window_toggle_maximize"));

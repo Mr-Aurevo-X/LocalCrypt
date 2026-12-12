@@ -1,10 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Mr-Aurevo-X
-# Copied from Dashboard (host/window_chrome.py, same author) for LocalCrypt.
-# Changes: no public set_window(), so the page cannot replace the window object
-# (create_tool_window() binds js_api._window itself); window_toggle_maximize()
-# reads the real window state; after a minimise or maximise, the restored window gets
-# its former bounds back (it came back 14 px smaller, or black after SW_RESTORE).
+# Copied from Dashboard (host/window_chrome.py, same author, as of commit 67dc18d)
+# for LocalCrypt. Change: a maximised window is not moved by a title bar drag either
+# (window_start_drag and pywebview's own drag region).
 
 """Frameless tool chrome helpers for pywebview (EdgeChromium / WinForms).
 
@@ -332,12 +330,22 @@ class WindowChromeMixin:
     def window_start_drag(self) -> dict:
         if sys.platform != "win32":
             return {"ok": False, "error": "unsupported"}
-        return nc_drag(self._resolve_hwnd(), _HTCAPTION)
+        hwnd = self._resolve_hwnd()
+        # Without a native caption, Windows would move the maximised window off its
+        # place instead of restoring it: double-click or MAX restores it first.
+        if self._is_zoomed(hwnd):
+            return {"ok": False, "error": "maximized"}
+        return nc_drag(hwnd, _HTCAPTION)
+
+    def _is_zoomed(self, hwnd: int) -> bool:
+        return bool(hwnd) and sys.platform == "win32" and bool(ctypes.windll.user32.IsZoomed(hwnd))
 
     def window_start_resize(self, edge: str = "right") -> dict:
         """Best-effort native edge resize (needs WS_THICKFRAME). Prefer set_window_bounds."""
         if sys.platform != "win32":
             return {"ok": False, "error": "unsupported"}
+        if self._is_zoomed(self._resolve_hwnd()):
+            return {"ok": False, "error": "maximized"}
         key = str(edge or "right").strip().lower().replace("_", "-")
         ht = _HT_BY_EDGE.get(key)
         if ht is None:
@@ -355,9 +363,15 @@ class WindowChromeMixin:
         if sys.platform != "win32":
             return {"ok": False, "error": "unsupported"}
         hwnd = self._resolve_hwnd()
+        # A maximised window is not resized from its edges: restore it first.
+        if self._is_zoomed(hwnd):
+            return {"ok": False, "error": "maximized"}
         ensure_thickframe(hwnd)
         min_size = getattr(self, "_min_size", None) or TOOL_MIN_SIZE
         return set_window_bounds(hwnd, int(x), int(y), int(w), int(h), tuple(min_size))
+
+
+DRAG_REGION_SELECTOR = "body:not(.win-maximized) .pywebview-drag-region"
 
 
 def create_tool_window(
@@ -386,12 +400,13 @@ def create_tool_window(
         background_color=background_color,
     )
     kwargs.update(extra)
+    # pywebview moves the window itself on a drag of these elements, maximised or not:
+    # hub-chrome.js sets body.win-maximized, and a maximised window is not dragged.
+    webview.settings["DRAG_REGION_SELECTOR"] = DRAG_REGION_SELECTOR
     window = webview.create_window(**kwargs)
-    if hasattr(js_api, "set_window") and callable(getattr(js_api, "set_window")):
-        js_api.set_window(window)
-    else:
-        js_api._window = window
-        js_api._maximized = False
+    # Bound here, never through a js_api method: the page cannot replace the window.
+    js_api._window = window
+    js_api._maximized = False
     js_api._min_size = tuple(min_size)
 
     def _on_loaded() -> None:

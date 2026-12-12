@@ -633,9 +633,3 @@ input.mono {
   inset: var(--hub-titlebar-h, 44px) 0 0 0;
   max-height: calc(100vh - var(--hub-titlebar-h, 44px) - 32px);
 }
-
-/* Resize bands of hub-chrome.css, moved off the title bar buttons: the top band and the
-   top corners covered the upper half of MIN / MAX / CLOSE. */
-.hub-resize-edge.n { top: 0; height: 6px; }
-.hub-resize-edge.nw,
-.hub-resize-edge.ne { top: 0; width: 10px; height: 6px; }
