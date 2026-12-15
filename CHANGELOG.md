@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1
+
+- English: US spelling (Minimize, Maximize, License, startup) and shorter button labels ("Open folder", "Open release", "View release", "Crypto tips").
+- Legal: the in-app terms now say they are governed by Belgian law, like `TERMS.md`.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 1.5.0
 
 - New interface, shared with the other Mr-Aurevo-X apps: a local web page in its own window (pywebview,
