@@ -71,15 +71,17 @@
       "id": "xrp",
       "symbol": "XRP",
       "name": "XRP",
-      "network": "XRP Ledger (no destination tag)",
-      "address": "rEtVrJSb3BTANFKT2aTCS9jUahp74v3U6K"
+      "network": "XRP Ledger",
+      "address": "rEtVrJSb3BTANFKT2aTCS9jUahp74v3U6K",
+      "note": "no_tag"
     },
     {
       "id": "xlm",
       "symbol": "XLM",
       "name": "Stellar",
-      "network": "Stellar (no memo)",
-      "address": "GDISSPFVTPNKMVMX5OSNJBLS2DYBMP4ZTBPRSORHWXI4NJHFS5KKSBRN"
+      "network": "Stellar",
+      "address": "GDISSPFVTPNKMVMX5OSNJBLS2DYBMP4ZTBPRSORHWXI4NJHFS5KKSBRN",
+      "note": "no_memo"
     }
   ]
 }
