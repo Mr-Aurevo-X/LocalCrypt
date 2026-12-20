@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2
+
+- Crypto tips: the dialog now works the same way in every app; the Discord and tips buttons no longer open twice per click; XRP and XLM are shown with no destination tag or memo.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 1.5.1
 
 - English: US spelling (Minimize, Maximize, License, startup) and shorter button labels ("Open folder", "Open release", "View release", "Crypto tips").
