@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.5.3
+
+- **An AES key is now saved in the vault before it encrypts anything.** Until now, a new key stayed in memory until
+  you pressed "Save in the vault". If the vault locked, the app closed or another key took its place first, what it
+  had encrypted could no longer be read, even with the right passphrase. The app now saves the key by itself and says so.
+- **Vault: a new AES key no longer replaces another one of the same name.** Until now, saving two keys under the
+  proposed name kept only the second one, without a word, and what the first had encrypted could no longer be read.
+  Both are now kept: the new one gets a number ("raw-key-2") and the app says so. Importing a key file and
+  migrating the `mes-cles` folder follow the same rule. Keys already lost with an earlier version
+  cannot be recovered by this update.
+- New: change the master password of the vault, on the Keys page.
+- Safer saving: the vault file is fully written to disk before it replaces the previous one, and a failed save
+  leaves the previous file untouched.
+- Migrating the `mes-cles` folder no longer stops at the first unreadable file: these files are listed with the
+  reason and left in place.
+- Copied text now asks Windows to keep it out of the clipboard history (Win+V) and the cloud clipboard.
+- Substitution: tables containing `;`, `=`, `\` or spaces at the edges are kept as they are, and the case-sensitive
+  setting is no longer lost. In the table text, write these characters with a `\` in front.
+- Substitution+: œ and æ become OE and AE instead of being dropped.
+
+Vaults and keys from earlier versions open as before.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 1.5.2
 
 - Crypto tips: the dialog now works the same way in every app; the Discord and tips buttons no longer open twice per click; XRP and XLM are shown with no destination tag or memo.
