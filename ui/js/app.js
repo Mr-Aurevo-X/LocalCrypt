@@ -483,7 +483,7 @@
         const res = await call("key_save_vault", kind, funFieldValue(kind));
         if (!res) return;
         applyState(res.state);
-        setStatus(() => t("savedVault", { file: res.filename }));
+        setStatus(() => t(res.renamed ? "savedVaultRenamed" : "savedVault", { file: res.filename }));
         refreshKeyCount();
       } else if (action === "export-plain") {
         const extra = kind === "aes" && (await aesIsRaw()) ? "\n\n" + t("rawExtra") : "";
@@ -723,7 +723,7 @@
     $("keysImport").addEventListener("click", async (e) => {
       const res = await busy(e.currentTarget, () => call("vault_import_file"));
       if (res && !res.cancelled) {
-        setStatus(() => t("importedVault", { name: res.name }));
+        setStatus(() => (res.renamed ? t("savedVaultRenamed", { file: res.name }) : t("importedVault", { name: res.name })));
         refreshKeyList();
       }
     });

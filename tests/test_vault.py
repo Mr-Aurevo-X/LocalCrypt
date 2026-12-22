@@ -140,6 +140,20 @@ def test_the_same_aes_key_saved_again_makes_no_duplicate(tmp_path: Path):
     assert [e["filename"] for e in v.list_entries()] == ["demo-3.localcrypt-aes.json"]
 
 
+def test_incomplete_or_unnamed_aes_keys_are_not_merged_nor_unnamed(tmp_path: Path):
+    v = _fast_vault(tmp_path / "t.localcrypt.vault")
+    broken = {"localcrypt": 1, "type": "aes-gcm", "name": "o", "kdf": "raw"}
+    v.upsert_key({**broken, "extra": 1}, filename="o.json")
+    v.upsert_key({**broken, "extra": 2}, filename="o.json")
+    assert [e["doc"]["extra"] for e in v.list_entries()] == [1, 2]
+
+    key = _raw_key("zed")
+    unnamed = {k: w for k, w in key.items() if k != "name"}
+    entry_id = v.upsert_key(unnamed, filename="z.json")
+    assert v.upsert_key(key, filename="z.json") == entry_id
+    assert v.get_entry(entry_id)["doc"]["name"] == "zed"
+
+
 def test_migration_keeps_the_key_of_the_vault_and_the_one_of_the_file(tmp_path: Path):
     v = _fast_vault(tmp_path / "t.localcrypt.vault")
     v.upsert_key(key_document("demo", {"A": "1"}), filename="demo.json")

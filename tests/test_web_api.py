@@ -425,7 +425,9 @@ def test_two_aes_keys_with_the_proposed_name_are_both_kept_and_both_decrypt(env)
         texts.append(api.aes_encrypt_text("", word)["output"])
         saved = api.key_save_vault("aes")
         assert saved["ok"]
-        assert api.key_save_vault("aes")["filename"] == saved["filename"]  # saving twice adds nothing
+        assert saved["renamed"] is (word == "second")
+        again = api.key_save_vault("aes")  # saving twice adds nothing
+        assert (again["filename"], again["renamed"]) == (saved["filename"], False)
     entries = api.vault_list()["entries"]
     assert [e["filename"] for e in entries] == ["cle-raw.localcrypt-aes.json", "cle-raw-2.localcrypt-aes.json"]
     assert saved["filename"] == "cle-raw-2.localcrypt-aes.json"
@@ -448,8 +450,9 @@ def test_an_imported_key_never_replaces_one_of_the_vault(env):
     names = []
     for path in files:
         env["dialogs"].open_queue.append(path)
-        names.append(api.vault_import_file()["name"])
-    assert names == ["cle.localcrypt-aes.json", "cle-2.localcrypt-aes.json"]
+        res = api.vault_import_file()
+        names.append((res["name"], res["renamed"]))
+    assert names == [("cle.localcrypt-aes.json", False), ("cle-2.localcrypt-aes.json", True)]
     assert len(api.vault_list()["entries"]) == 2
 
 

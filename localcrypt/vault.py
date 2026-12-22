@@ -38,6 +38,8 @@ def _same_key(a: dict[str, Any], b: dict[str, Any]) -> bool:
     if a.get("type") != b.get("type"):
         return False
     if a.get("type") == "aes-gcm":
+        if not (a.get("key") or a.get("salt")):
+            return False  # incomplete: nothing tells the two apart
         return all(a.get(field) == b.get(field) for field in _AES_SECRET_FIELDS)
     return {k: v for k, v in a.items() if k != "name"} == {k: v for k, v in b.items() if k != "name"}
 
@@ -269,7 +271,7 @@ class SecureVault:
                 (e for e in same_type if _is_numbered_from(str(e.get("filename")), fname) and _same_key(e["doc"], doc)), None
             )
             if found:
-                stored["name"] = found["doc"].get("name")
+                stored["name"] = found["doc"].get("name") or name
             elif fname in taken:
                 n = next(n for n in range(2, len(same_type) + 3) if _numbered(fname, n) not in taken)
                 fname = _numbered(fname, n)
