@@ -417,6 +417,42 @@ def test_substitution_and_substitution_plus_of_the_same_name_are_both_kept(env):
     assert len(api.vault_list()["entries"]) == 2
 
 
+def test_two_aes_keys_with_the_proposed_name_are_both_kept_and_both_decrypt(env):
+    api: Api = env["api"]
+    texts = []
+    for word in ("first", "second"):
+        assert api.aes_new_key("raw", "cle-raw")["ok"]
+        texts.append(api.aes_encrypt_text("", word)["output"])
+        saved = api.key_save_vault("aes")
+        assert saved["ok"]
+        assert api.key_save_vault("aes")["filename"] == saved["filename"]  # saving twice adds nothing
+    entries = api.vault_list()["entries"]
+    assert [e["filename"] for e in entries] == ["cle-raw.localcrypt-aes.json", "cle-raw-2.localcrypt-aes.json"]
+    assert saved["filename"] == "cle-raw-2.localcrypt-aes.json"
+    assert saved["state"]["aes"]["name"] == "cle-raw-2"  # the screen shows the name it was saved under
+    for entry, text, word in zip(entries, texts, ("first", "second")):
+        assert api.vault_load(entry["id"])["ok"]
+        assert api.aes_decrypt_text("", text)["output"] == word
+
+
+def test_an_imported_key_never_replaces_one_of_the_vault(env):
+    from localcrypt import aes_crypto
+
+    api: Api = env["api"]
+    files = []
+    for folder in ("a", "b"):
+        path = env["tmp"] / folder / "cle.localcrypt-aes.json"
+        path.parent.mkdir()
+        path.write_text(json.dumps(aes_crypto.make_raw_key_doc("cle", aes_crypto.generate_raw_key())), encoding="utf-8")
+        files.append(path)
+    names = []
+    for path in files:
+        env["dialogs"].open_queue.append(path)
+        names.append(api.vault_import_file()["name"])
+    assert names == ["cle.localcrypt-aes.json", "cle-2.localcrypt-aes.json"]
+    assert len(api.vault_list()["entries"]) == 2
+
+
 def test_migration_goes_on_after_a_bad_file_and_deletes_only_what_was_imported(env):
     api: Api = env["api"]
     folder = env["tmp"] / "keys" / "mes-cles"

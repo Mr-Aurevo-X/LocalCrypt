@@ -98,6 +98,60 @@ def test_vault_keeps_substitution_and_substitution_plus_of_the_same_name(tmp_pat
     assert v.get_entry(poly_id)["doc"]["keyword"] == "MOTCLELONGEXEMPLE"
 
 
+def _raw_key(name: str = "cle-raw", hint: str = "") -> dict:
+    from localcrypt.aes_crypto import generate_raw_key, make_raw_key_doc
+
+    return make_raw_key_doc(name, generate_raw_key(), hint=hint)
+
+
+def test_a_new_aes_key_never_replaces_another_one_of_the_same_name(tmp_path: Path):
+    from localcrypt.aes_crypto import make_passphrase_key_doc, new_salt
+
+    v = _fast_vault(tmp_path / "t.localcrypt.vault")
+    keys = [_raw_key("demo"), _raw_key("demo"), make_passphrase_key_doc("demo", new_salt()), make_passphrase_key_doc("demo", new_salt())]
+    ids = [v.upsert_key(k, filename="demo.localcrypt-aes.json") for k in keys]
+    assert len(set(ids)) == 4
+    assert [e["filename"] for e in v.list_entries()] == [
+        "demo.localcrypt-aes.json",
+        "demo-2.localcrypt-aes.json",
+        "demo-3.localcrypt-aes.json",
+        "demo-4.localcrypt-aes.json",
+    ]
+    assert [e["doc"]["name"] for e in v.list_entries()] == ["demo", "demo-2", "demo-3", "demo-4"]
+    secret = ("kdf", "key", "salt")
+    assert [[e["doc"].get(f) for f in secret] for e in v.list_entries()] == [[k.get(f) for f in secret] for k in keys]
+
+
+def test_the_same_aes_key_saved_again_makes_no_duplicate(tmp_path: Path):
+    v = _fast_vault(tmp_path / "t.localcrypt.vault")
+    first, second = _raw_key("demo"), _raw_key("demo")
+    v.upsert_key(first, filename="demo.localcrypt-aes.json")
+    second_id = v.upsert_key(second, filename="demo.localcrypt-aes.json")
+    assert v.upsert_key({**second, "hint": "new hint"}, filename="demo.localcrypt-aes.json") == second_id
+    assert len(v.list_entries()) == 2
+    assert v.get_entry(second_id)["doc"]["hint"] == "new hint"
+    assert v.get_entry(second_id)["doc"]["name"] == "demo-2"
+    # still found once the ones before it are gone
+    third = _raw_key("demo")
+    third_id = v.upsert_key(third, filename="demo.localcrypt-aes.json")
+    for entry in v.list_entries()[:2]:
+        v.remove_entry(entry["id"])
+    assert v.upsert_key(third, filename="demo.localcrypt-aes.json") == third_id
+    assert [e["filename"] for e in v.list_entries()] == ["demo-3.localcrypt-aes.json"]
+
+
+def test_migration_keeps_the_key_of_the_vault_and_the_one_of_the_file(tmp_path: Path):
+    v = _fast_vault(tmp_path / "t.localcrypt.vault")
+    v.upsert_key(key_document("demo", {"A": "1"}), filename="demo.json")
+    file = tmp_path / "demo.json"
+    file.write_text(json.dumps(key_document("demo", {"A": "9"})), encoding="utf-8")
+    assert v.import_plaintext_files([file]) == ([file], [])
+    assert [(e["filename"], e["doc"]["map"]["A"]) for e in v.list_entries()] == [("demo.json", "1"), ("demo-2.json", "9")]
+    # the same file again: already there
+    v.import_plaintext_files([file])
+    assert len(v.list_entries()) == 2
+
+
 def test_plaintext_migration_goes_on_after_a_bad_file(tmp_path: Path):
     v = _fast_vault(tmp_path / "t.localcrypt.vault")
     good1 = tmp_path / "a.json"

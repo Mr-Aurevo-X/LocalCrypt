@@ -624,8 +624,9 @@ class Api(WindowChromeMixin):
                 self._apply_poly(value)
             doc = self._doc(kind)
             fname = safe_filename(str(doc.get("name") or "cle"), _VAULT_SUFFIX[kind])
-            self._vault.upsert_key(doc, filename=fname)
-            return {"filename": fname, "state": self._state()}
+            entry = self._vault.get_entry(self._vault.upsert_key(doc, filename=fname)) or {}
+            self._set_doc(kind, entry["doc"])  # its name may now end with a number
+            return {"filename": entry["filename"], "state": self._state()}
 
         return self._call(run)
 
@@ -758,8 +759,8 @@ class Api(WindowChromeMixin):
             if not path:
                 return {"cancelled": True}
             doc = load_any_key(path)
-            self._vault.upsert_key(doc, filename=path.name)
-            return {"name": path.name}
+            entry = self._vault.get_entry(self._vault.upsert_key(doc, filename=path.name, keep_existing=True)) or {}
+            return {"name": entry["filename"]}
 
         return self._call(run)
 

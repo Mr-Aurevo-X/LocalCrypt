@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import uuid
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -26,6 +27,31 @@ from localcrypt.aes_crypto import (
     new_salt,
 )
 from localcrypt.keys import load_any_key, parse_key_dict
+
+
+# What an AES key is made of. Losing one of these loses everything the key encrypted; the name and the hint are only labels.
+_AES_SECRET_FIELDS = ("kdf", "key", "salt", "timeCost", "memoryCost", "parallelism")
+
+
+def _same_key(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """True when both documents hold the same key, whatever its name and hint."""
+    if a.get("type") != b.get("type"):
+        return False
+    if a.get("type") == "aes-gcm":
+        return all(a.get(field) == b.get(field) for field in _AES_SECRET_FIELDS)
+    return {k: v for k, v in a.items() if k != "name"} == {k: v for k, v in b.items() if k != "name"}
+
+
+def _numbered(filename: str, n: int) -> str:
+    """demo.localcrypt.json, 2 -> demo-2.localcrypt.json"""
+    stem, dot, rest = filename.partition(".")
+    return f"{stem}-{n}{dot}{rest}"
+
+
+def _is_numbered_from(candidate: str, filename: str) -> bool:
+    """True for filename itself and for any demo-<n> made from it."""
+    stem, dot, rest = filename.partition(".")
+    return candidate == filename or re.fullmatch(rf"{re.escape(stem)}-\d+{re.escape(dot + rest)}", candidate) is not None
 
 
 class VaultError(ValueError):
@@ -209,8 +235,19 @@ class SecureVault:
                 return deepcopy(e)
         return None
 
-    def upsert_key(self, doc: dict[str, Any], *, filename: str | None = None, entry_id: str | None = None) -> str:
-        """Ajoute ou met à jour une clé dans le coffre. Retourne l'id."""
+    def upsert_key(
+        self,
+        doc: dict[str, Any],
+        *,
+        filename: str | None = None,
+        entry_id: str | None = None,
+        keep_existing: bool = False,
+    ) -> str:
+        """Ajoute ou met à jour une clé dans le coffre. Retourne l'id.
+
+        An AES key never replaces a different one of the same name: both are kept, the new one as name-2.
+        Tables and keywords are edited in place, unless keep_existing asks for the same care (imports).
+        """
         self._require_unlocked()
         parse_key_dict(doc)  # validate
         name = str(doc.get("name") or "cle")
@@ -224,18 +261,32 @@ class SecureVault:
                     self._persist()
                     return entry_id
         # Update existing entry with same filename and type (avoid duplicates on Enregistrer)
-        for e in self._entries:
-            if e.get("filename") == fname and (e.get("doc") or {}).get("type") == doc.get("type"):
-                e["doc"] = deepcopy(doc)
-                e["updated"] = datetime.now(timezone.utc).isoformat()
-                self._persist()
-                return str(e["id"])
+        same_type = [e for e in self._entries if (e.get("doc") or {}).get("type") == doc.get("type")]
+        stored = deepcopy(doc)
+        if keep_existing or doc.get("type") == "aes-gcm":
+            taken = {str(e.get("filename")) for e in same_type}
+            found = next(
+                (e for e in same_type if _is_numbered_from(str(e.get("filename")), fname) and _same_key(e["doc"], doc)), None
+            )
+            if found:
+                stored["name"] = found["doc"].get("name")
+            elif fname in taken:
+                n = next(n for n in range(2, len(same_type) + 3) if _numbered(fname, n) not in taken)
+                fname = _numbered(fname, n)
+                stored["name"] = f"{name}-{n}"
+        else:
+            found = next((e for e in same_type if e.get("filename") == fname), None)
+        if found:
+            found["doc"] = stored
+            found["updated"] = datetime.now(timezone.utc).isoformat()
+            self._persist()
+            return str(found["id"])
         new_id = str(uuid.uuid4())
         self._entries.append(
             {
                 "id": new_id,
                 "filename": fname,
-                "doc": deepcopy(doc),
+                "doc": stored,
                 "updated": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -261,7 +312,7 @@ class SecureVault:
             except (OSError, ValueError) as exc:
                 skipped.append((path, str(exc) or exc.__class__.__name__))
                 continue
-            self.upsert_key(doc, filename=path.name)
+            self.upsert_key(doc, filename=path.name, keep_existing=True)
             imported.append(path)
         return imported, skipped
 
