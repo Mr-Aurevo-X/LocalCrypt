@@ -528,8 +528,11 @@
   }
 
   function showKeptKey(res) {
-    if (!res.keySaved) return;
-    state.aes = res.state.aes; // only this: the fields of the fun page may hold unsaved text
+    if (res.keySaved) showAesKey(res.state);
+  }
+
+  function showAesKey(s) {
+    state.aes = s.aes; // only this: the fields of the fun page may hold unsaved text
     aesLabel();
     refreshKeyCount();
   }
@@ -551,6 +554,10 @@
   async function aesFile(encrypt, button) {
     await busy(button, async () => {
       const res = await call(encrypt ? "aes_encrypt_file" : "aes_decrypt_file", $("aesPassphrase").value);
+      if (!res && encrypt) {
+        const now = await call("key_state"); // the key may be in the vault although the file could not be written
+        if (now) showAesKey(now);
+      }
       if (!res || res.cancelled) return;
       setStatus(() => (encrypt ? t("fileEncrypted", { name: res.name }) : t("fileDecrypted", { original: res.original, name: res.name })) + keyKeptText(res));
       showKeptKey(res);
