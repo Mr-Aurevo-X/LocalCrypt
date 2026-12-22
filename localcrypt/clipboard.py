@@ -30,6 +30,8 @@ def _win_user32_kernel32():
     user32.SetClipboardData.restype = wintypes.HANDLE
     user32.GetClipboardData.argtypes = [wintypes.UINT]
     user32.GetClipboardData.restype = wintypes.HANDLE
+    user32.RegisterClipboardFormatW.argtypes = [wintypes.LPCWSTR]
+    user32.RegisterClipboardFormatW.restype = wintypes.UINT
     kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
     kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
     kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
@@ -42,6 +44,28 @@ def _win_user32_kernel32():
 
 
 _CF_UNICODETEXT = 13
+
+
+# Formats that ask Windows to keep a copy out of the clipboard history (Win+V) and the cloud clipboard.
+_NO_HISTORY_FORMATS = ("ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory")
+
+
+def _put_data_windows(ctypes, user32, kernel32, fmt: int, raw: bytes) -> bool:
+    handle = kernel32.GlobalAlloc(0x0002, len(raw))  # GMEM_MOVEABLE
+    if not handle:
+        return False
+    locked = kernel32.GlobalLock(handle)
+    if not locked:
+        kernel32.GlobalFree(handle)
+        return False
+    try:
+        ctypes.memmove(locked, raw, len(raw))
+    finally:
+        kernel32.GlobalUnlock(handle)
+    if not user32.SetClipboardData(fmt, handle):
+        kernel32.GlobalFree(handle)
+        return False
+    return True
 
 
 def _set_text_windows(text: str) -> None:
@@ -65,6 +89,10 @@ def _set_text_windows(text: str) -> None:
         if not user32.SetClipboardData(_CF_UNICODETEXT, handle):
             kernel32.GlobalFree(handle)
             raise ClipboardError("Presse-papiers inaccessible.")
+        for name in _NO_HISTORY_FORMATS:
+            fmt = user32.RegisterClipboardFormatW(name)
+            if fmt:
+                _put_data_windows(ctypes, user32, kernel32, fmt, b"\x00\x00\x00\x00")
     finally:
         user32.CloseClipboard()
 

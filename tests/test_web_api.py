@@ -53,6 +53,7 @@ EXPOSED = {
     "update_check",
     "update_open",
     "update_set_enabled",
+    "vault_change_password",
     "vault_create",
     "vault_delete",
     "vault_delete_migrated",
@@ -293,7 +294,7 @@ def test_plain_export_and_migration(env):
     plain.parent.mkdir(parents=True, exist_ok=True)
     plain.write_text(target.read_text(encoding="utf-8"), encoding="utf-8")
     assert api.vault_migrate_scan()["count"] == 1
-    assert api.vault_migrate() == {"ok": True, "count": 1}
+    assert api.vault_migrate() == {"ok": True, "count": 1, "skipped": []}
     assert api.vault_delete_migrated() == {"ok": True, "count": 1}
     assert not plain.exists()
 
@@ -363,3 +364,91 @@ def test_file_dialogs_follow_the_language(env):
     api.set_language("en")
     api.key_import_file("aes")
     assert seen == [("Load a key", ("LocalCrypt keys (*.json)", "All files (*.*)"))]
+
+
+def test_case_sensitive_substitution_key_survives_apply_and_save(env):
+    from localcrypt import substitute
+
+    api: Api = env["api"]
+    doc = substitute.key_document("casse", {"a": "1", "A": "2"}, case_sensitive=True)
+    api._vault.upsert_key(doc, filename="casse.localcrypt.json")
+    entry_id = api.vault_list()["entries"][0]["id"]
+    shown = api.vault_load(entry_id)["state"]["subst"]["map"]
+    assert api.subst_apply(shown)["ok"]
+    assert api._subst_doc["caseSensitive"] is True
+    assert api.fun_convert("encode", "subst", "aA", map_text=shown)["output"] == "12"
+    assert api.key_save_vault("subst", shown)["ok"]
+    saved = api._vault.get_entry(entry_id)["doc"]
+    assert saved["caseSensitive"] is True and saved["map"] == {"a": "1", "A": "2"}
+
+
+def test_substitution_table_text_keeps_separators_and_edge_spaces(env):
+    from localcrypt import substitute
+
+    api: Api = env["api"]
+    mapping = {";": "=", "=": ";", "A": "x;y=z", "\\": "\\;", " ": "_", "B": " v ", "C": "\\"}
+    api._vault.upsert_key(substitute.key_document("seps", mapping), filename="seps.localcrypt.json")
+    entry_id = api.vault_list()["entries"][0]["id"]
+    shown = api.vault_load(entry_id)["state"]["subst"]["map"]
+    assert api.subst_apply(shown)["ok"]
+    assert api._subst_doc["map"] == mapping
+    assert api.key_save_vault("subst", shown)["ok"]
+    assert api._vault.get_entry(entry_id)["doc"]["map"] == mapping
+
+
+def test_substitution_table_text_typed_by_hand_still_parses(env):
+    api: Api = env["api"]
+    assert api.subst_apply("A=P; B=+ ;C=9;")["ok"]
+    assert api._subst_doc["map"] == {"A": "P", "B": "+", "C": "9"}
+    assert api.subst_apply("A=\\")["ok"] and api._subst_doc["map"] == {"A": "\\"}
+    assert api.subst_apply("A=\\n;B=x")["ok"] and api._subst_doc["map"] == {"A": "\\n", "B": "x"}
+    assert api.subst_apply("A=P;B")["ok"] is False
+
+
+def test_substitution_and_substitution_plus_of_the_same_name_are_both_kept(env):
+    api: Api = env["api"]
+    api._subst_doc["name"] = "demo"
+    api._poly_doc["name"] = "demo"
+    assert api.key_save_vault("subst", "A=1;B=2")["ok"]
+    assert api.key_save_vault("poly", "MOTCLEDEJEU")["ok"]
+    entries = api.vault_list()["entries"]
+    assert sorted(e["kind"] for e in entries) == ["poly", "subst"]
+    assert api.key_save_vault("subst", "A=1;B=3")["ok"]
+    assert len(api.vault_list()["entries"]) == 2
+
+
+def test_migration_goes_on_after_a_bad_file_and_deletes_only_what_was_imported(env):
+    api: Api = env["api"]
+    folder = env["tmp"] / "keys" / "mes-cles"
+    folder.mkdir(parents=True, exist_ok=True)
+    good = folder / "a.json"
+    good.write_text(json.dumps({"localcrypt": 1, "type": "substitution", "name": "a", "map": {"A": "1"}}), encoding="utf-8")
+    broken = folder / "b.json"
+    broken.write_text("{pas du json", encoding="utf-8")
+    result = api.vault_migrate()
+    assert result["ok"] and result["count"] == 1
+    assert [s["name"] for s in result["skipped"]] == ["b.json"] and result["skipped"][0]["error"]
+    assert [e["filename"] for e in api.vault_list()["entries"]] == ["a.json"]
+    assert api.vault_delete_migrated() == {"ok": True, "count": 1}
+    assert not good.exists() and broken.exists()
+
+
+def test_master_password_can_be_changed_from_the_interface(env):
+    api: Api = env["api"]
+    assert api.key_save_vault("subst", "A=1;B=2")["ok"]
+    new = "un-autre-mot-de-passe"
+    assert api.vault_change_password(MASTER, new, "different") == {
+        "ok": False,
+        "error": "Les mots de passe ne correspondent pas.",
+    }
+    assert api.vault_change_password("pas-le-bon-mot-de-passe", new, new)["ok"] is False
+    assert api.vault_change_password(MASTER, "court", "court")["ok"] is False
+    assert api.vault_change_password(MASTER, new, new) == {"ok": True}
+    api.vault_lock()
+    assert api.vault_unlock(MASTER)["ok"] is False
+    assert api.vault_unlock(new)["ok"] is True
+    assert len(api.vault_list()["entries"]) == 1
+    api.set_language("en")
+    assert api.vault_change_password("x", new, "y")["error"] == "The passwords do not match."
+    api.vault_lock()
+    assert api.vault_change_password(new, new + "2", new + "2") == {"ok": False, "error": "Vault locked."}

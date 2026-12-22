@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import uuid
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -24,7 +25,7 @@ from localcrypt.aes_crypto import (
     encrypt_bytes,
     new_salt,
 )
-from localcrypt.keys import parse_key_dict
+from localcrypt.keys import load_any_key, parse_key_dict
 
 
 class VaultError(ValueError):
@@ -87,6 +88,7 @@ class SecureVault:
             raise VaultError(f"Mot de passe maître : minimum {MIN_MASTER_LEN} caractères.")
         if self.exists():
             raise VaultError("Un coffre existe déjà.")
+        previous_params = dict(self._kdf_params)
         if time_cost is not None:
             self._kdf_params["timeCost"] = time_cost
         if memory_cost is not None:
@@ -103,7 +105,12 @@ class SecureVault:
             parallelism=self._kdf_params["parallelism"],
         )
         self._entries = []
-        self._persist()
+        try:
+            self._persist()
+        except BaseException:
+            self.lock()
+            self._kdf_params = previous_params
+            raise
 
     def unlock(self, master_password: str) -> None:
         if not self.exists():
@@ -181,8 +188,15 @@ class SecureVault:
         }
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".vault.tmp")
-        tmp.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        tmp.replace(self.path)
+        try:
+            with tmp.open("w", encoding="utf-8") as fh:
+                fh.write(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            tmp.replace(self.path)
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
 
     def list_entries(self) -> list[dict[str, Any]]:
         self._require_unlocked()
@@ -209,9 +223,9 @@ class SecureVault:
                     e["updated"] = datetime.now(timezone.utc).isoformat()
                     self._persist()
                     return entry_id
-        # Update existing entry with same filename (avoid duplicates on Enregistrer)
+        # Update existing entry with same filename and type (avoid duplicates on Enregistrer)
         for e in self._entries:
-            if e.get("filename") == fname:
+            if e.get("filename") == fname and (e.get("doc") or {}).get("type") == doc.get("type"):
                 e["doc"] = deepcopy(doc)
                 e["updated"] = datetime.now(timezone.utc).isoformat()
                 self._persist()
@@ -236,37 +250,45 @@ class SecureVault:
             raise VaultError("Entrée introuvable dans le coffre.")
         self._persist()
 
-    def import_plaintext_files(self, paths: list[Path]) -> int:
-        """Importe des JSON en clair dans le coffre (migration)."""
+    def import_plaintext_files(self, paths: list[Path]) -> tuple[list[Path], list[tuple[Path, str]]]:
+        """Importe des JSON en clair dans le coffre (migration). Retourne (importés, ignorés avec la raison)."""
         self._require_unlocked()
-        count = 0
+        imported: list[Path] = []
+        skipped: list[tuple[Path, str]] = []
         for path in paths:
-            raw = json.loads(path.read_text(encoding="utf-8"))
-            doc = parse_key_dict(raw)
+            try:
+                doc = load_any_key(path)
+            except (OSError, ValueError) as exc:
+                skipped.append((path, str(exc) or exc.__class__.__name__))
+                continue
             self.upsert_key(doc, filename=path.name)
-            count += 1
-        return count
+            imported.append(path)
+        return imported, skipped
 
     def change_master_password(self, old_password: str, new_password: str) -> None:
         if len(new_password) < MIN_MASTER_LEN:
             raise VaultError(f"Nouveau mot de passe : minimum {MIN_MASTER_LEN} caractères.")
-        # Re-unlock with old to verify, then re-wrap with new salt
-        if not self.unlocked:
-            self.unlock(old_password)
+        # Verify the old password against the file, then re-wrap with a new salt
+        probe = SecureVault(self.path)
+        probe.unlock(old_password)
+        if self.unlocked:
+            entries = deepcopy(self._entries)
         else:
-            probe = SecureVault(self.path)
-            probe.unlock(old_password)
-            probe.lock()
-        entries = deepcopy(self._entries)
-        self.lock()
+            entries = probe._entries
+        params = dict(probe._kdf_params)
+        probe.lock()
+        previous = (self._master_key, self._meta_salt, self._entries, self._kdf_params)
         salt = new_salt()
-        self._meta_salt = salt
-        self._master_key = derive_key(
+        key = derive_key(
             new_password,
             salt,
-            time_cost=self._kdf_params["timeCost"],
-            memory_cost=self._kdf_params["memoryCost"],
-            parallelism=self._kdf_params["parallelism"],
+            time_cost=params["timeCost"],
+            memory_cost=params["memoryCost"],
+            parallelism=params["parallelism"],
         )
-        self._entries = entries
-        self._persist()
+        self._master_key, self._meta_salt, self._entries, self._kdf_params = key, salt, entries, params
+        try:
+            self._persist()
+        except BaseException:
+            self._master_key, self._meta_salt, self._entries, self._kdf_params = previous
+            raise

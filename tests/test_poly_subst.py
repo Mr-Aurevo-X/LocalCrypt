@@ -33,3 +33,11 @@ def test_poly_keyword_too_short():
         assert False
     except Exception:
         pass
+
+
+def test_ligatures_are_spelled_out_in_the_text_but_not_in_the_keyword():
+    assert normalize_plaintext("cœur de l'œuvre, Æther, Straße") == "COEURDELOEUVREAETHERSTRASSE"
+    # a keyword written with a ligature keeps the letters it always had: already encrypted texts stay readable
+    from localcrypt.poly_subst import normalize_keyword
+
+    assert normalize_keyword("ŒUVRE-COMPLETE") == "UVRECOMPLETE"

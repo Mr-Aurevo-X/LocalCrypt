@@ -1,0 +1,101 @@
+{
+  "master": "motdepasse-maitre-long",
+  "entries": {
+    "casse.localcrypt.json": {
+      "localcrypt": 1,
+      "type": "substitution",
+      "name": "casse",
+      "caseSensitive": true,
+      "map": {
+        "a": "1",
+        "A": "2",
+        "b": "3",
+        ";": "Z",
+        "=": "Y"
+      }
+    },
+    "simple.localcrypt.json": {
+      "localcrypt": 1,
+      "type": "substitution",
+      "name": "simple",
+      "caseSensitive": false,
+      "map": {
+        "A": "P",
+        "B": "+",
+        "C": "9"
+      }
+    },
+    "secret.localcrypt.json": {
+      "localcrypt": 1,
+      "type": "poly-subst",
+      "name": "secret",
+      "variant": "autokey",
+      "keyword": "MOTCLELONGEXEMPLE",
+      "stripNonLetters": true,
+      "groupSize": 5
+    },
+    "aes-pass.localcrypt-aes.json": {
+      "localcrypt": 1,
+      "type": "aes-gcm",
+      "name": "aes-pass",
+      "kdf": "Argon2id",
+      "timeCost": 1,
+      "memoryCost": 8192,
+      "parallelism": 1,
+      "salt": "MDEyMzQ1Njc4OWFiY2RlZg==",
+      "hint": "indice"
+    },
+    "aes-raw.localcrypt-aes.json": {
+      "localcrypt": 1,
+      "type": "aes-gcm",
+      "name": "aes-raw",
+      "kdf": "raw",
+      "key": "sha256:905f28def18eaac05ae6f12b2c3452744afaf626da1343d57b395b544e0519b6",
+      "hint": ""
+    }
+  },
+  "aes": {
+    "passphrase": "bonne passphrase",
+    "pass_payload": {
+      "localcrypt": 1,
+      "type": "aes-ciphertext",
+      "iv": "oo7ueud0P8n7qEhR",
+      "ct": "o3g+sjO7CSRlWjxWSoL1X1w5hqTDCVHc9Dyeae0qpTnhd54iqPRs",
+      "keyRef": "aes-pass"
+    },
+    "pass_plain": "message déjà chiffré",
+    "raw_payload": {
+      "localcrypt": 1,
+      "type": "aes-ciphertext",
+      "iv": "sJJQsd4ztboehDMu",
+      "ct": "ZpLdlopbxwFK1qZ0d1Dc4GEZJmyh3FaeUUKm",
+      "keyRef": "aes-raw"
+    },
+    "raw_plain": "message raw"
+  },
+  "subst": {
+    "text": "Aa bB ;=x",
+    "doc": "casse.localcrypt.json",
+    "encoded": "21 3B ZYx",
+    "simple_encoded": "P+9 P+9"
+  },
+  "poly": {
+    "keyword": "MOTCLELONGEXEMPLE",
+    "encoded": {
+      "Bonjour le monde": "NCGLZ YCZRS SKHQ",
+      "Café crème": "OOYGN VPAR",
+      "Attaque à l'aube, vers 5 h": "MHMCB YPOYG YYIHT CWH",
+      "ÀÉÎÕÜ ñ ç": "MSBQF RN",
+      "cœur de l'œuvre æther ß Straße": "OIKFP PFJEK XEIDH DWVLR VWP"
+    },
+    "ligature_keyword_used": "UVRECOMPLETE",
+    "ligature_encoded": {
+      "Bonjour le monde": "VJENQ IDAPQ HRES",
+      "Café crème": "WVWIE FQBP",
+      "Attaque à l'aube, vers 5 h": "UOKES IQPWE NFEOX RIB",
+      "ÀÉÎÕÜ ñ ç": "UZZSW BO",
+      "cœur de l'œuvre æther ß Straße": "WPIHG ZGKCI MLGLJ VWELV JWX"
+    },
+    "ligature_decoded": "BONJOURLEMONDE"
+  }
+}

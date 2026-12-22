@@ -1,0 +1,9 @@
+{
+  "localcrypt": 1,
+  "type": "poly-subst",
+  "name": "ligature",
+  "variant": "autokey",
+  "keyword": "ŒUVRE-COMPLETE",
+  "stripNonLetters": true,
+  "groupSize": 5
+}

@@ -309,6 +309,7 @@
               <button type="button" class="btn" id="keysRefresh" data-i18n="refresh">Actualiser</button>
               <button type="button" class="btn" id="keysImport" data-i18n="keysImport">Importer un fichier dans le coffre…</button>
               <button type="button" class="btn" id="keysMigrate" data-i18n="keysMigrate">Migrer mes-cles/ dans le coffre…</button>
+              <button type="button" class="btn" id="keysChangePw" data-i18n="changePwBtn">Changer le mot de passe maître…</button>
               <button type="button" class="btn ghost" id="keysOpenFolder" data-i18n="openFolder">Ouvrir le dossier</button>
             </div>
           </div>
@@ -350,6 +351,29 @@
       <div class="btn-row spread">
         <button type="button" class="btn ghost" data-close="no" data-i18n="cancel">Annuler</button>
         <button type="submit" class="btn accent" value="yes" data-i18n="create">Créer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="pwDialog">
+    <form class="modal-card" id="pwForm" autocomplete="off">
+      <h3 data-i18n="changePwTitle">Changer le mot de passe maître</h3>
+      <label class="field">
+        <span data-i18n="changePwOld">Mot de passe actuel</span>
+        <input type="password" id="pwOld" autocomplete="current-password" />
+      </label>
+      <label class="field">
+        <span data-i18n="changePwNew">Nouveau mot de passe</span>
+        <input type="password" id="pwNew" autocomplete="new-password" />
+      </label>
+      <label class="field">
+        <span data-i18n="changePwConfirm">Confirmer le nouveau mot de passe</span>
+        <input type="password" id="pwConfirm" autocomplete="new-password" />
+      </label>
+      <p class="form-error" id="pwError" role="alert"></p>
+      <div class="btn-row spread">
+        <button type="button" class="btn ghost" data-close="no" data-i18n="cancel">Annuler</button>
+        <button type="submit" class="btn accent" id="pwSubmit" data-i18n="changePwSubmit">Changer</button>
       </div>
     </form>
   </dialog>

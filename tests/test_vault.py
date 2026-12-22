@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Mr-Aurevo-X
 
+import json
 from pathlib import Path
+
+import pytest
 
 from localcrypt.substitute import key_document
 from localcrypt.vault import SecureVault, VaultError
@@ -73,3 +76,111 @@ def test_vault_malformed_file_raises_vault_error(tmp_path: Path):
         assert False
     except VaultError:
         pass
+
+
+def _fast_vault(path: Path) -> SecureVault:
+    v = SecureVault(path)
+    v.create("motdepasseassezlong", time_cost=1, memory_cost=8192, parallelism=1)
+    return v
+
+
+def test_vault_keeps_substitution_and_substitution_plus_of_the_same_name(tmp_path: Path):
+    from localcrypt.poly_subst import key_document as poly_document
+
+    v = _fast_vault(tmp_path / "t.localcrypt.vault")
+    subst_id = v.upsert_key(key_document("demo", {"A": "1", "B": "2"}), filename="demo.localcrypt.json")
+    poly_id = v.upsert_key(poly_document("demo", "MOTCLELONGEXEMPLE"), filename="demo.localcrypt.json")
+    assert subst_id != poly_id
+    assert sorted(e["doc"]["type"] for e in v.list_entries()) == ["poly-subst", "substitution"]
+    # saving again replaces only the entry of the same type
+    assert v.upsert_key(key_document("demo", {"A": "9", "B": "8"}), filename="demo.localcrypt.json") == subst_id
+    assert len(v.list_entries()) == 2
+    assert v.get_entry(poly_id)["doc"]["keyword"] == "MOTCLELONGEXEMPLE"
+
+
+def test_plaintext_migration_goes_on_after_a_bad_file(tmp_path: Path):
+    v = _fast_vault(tmp_path / "t.localcrypt.vault")
+    good1 = tmp_path / "a.json"
+    good1.write_text(json.dumps(key_document("a", {"A": "1"})), encoding="utf-8")
+    broken = tmp_path / "b.json"
+    broken.write_text("{pas du json", encoding="utf-8")
+    not_a_key = tmp_path / "c.json"
+    not_a_key.write_text("[1, 2]", encoding="utf-8")
+    not_utf8 = tmp_path / "d.json"
+    not_utf8.write_bytes(b"\xff\xfe\x00")
+    good2 = tmp_path / "e.json"
+    good2.write_text(json.dumps(key_document("e", {"A": "2"})), encoding="utf-8")
+    imported, skipped = v.import_plaintext_files([good1, broken, not_a_key, not_utf8, good2])
+    assert imported == [good1, good2]
+    assert [p for p, _reason in skipped] == [broken, not_a_key, not_utf8]
+    assert all(reason for _p, reason in skipped)
+    assert sorted(e["filename"] for e in v.list_entries()) == ["a.json", "e.json"]
+    v.lock()
+    v.unlock("motdepasseassezlong")
+    assert len(v.list_entries()) == 2
+
+
+def test_create_that_cannot_write_leaves_the_vault_locked(tmp_path: Path, monkeypatch):
+    v = SecureVault(tmp_path / "t.localcrypt.vault")
+
+    def refuse(self, target):
+        raise OSError("disque plein")
+
+    monkeypatch.setattr(Path, "replace", refuse)
+    with pytest.raises(OSError):
+        v.create("motdepasseassezlong", time_cost=1, memory_cost=8192, parallelism=1)
+    assert v.unlocked is False
+    assert not v.exists()
+    assert list(tmp_path.iterdir()) == []
+    monkeypatch.undo()
+    v.create("motdepasseassezlong", time_cost=1, memory_cost=8192, parallelism=1)
+    assert v.unlocked and v.exists()
+
+
+def test_change_master_password(tmp_path: Path):
+    path = tmp_path / "t.localcrypt.vault"
+    v = _fast_vault(path)
+    v.upsert_key(key_document("demo", {"A": "1"}), filename="demo.json")
+    v.change_master_password("motdepasseassezlong", "nouveau-mot-de-passe")
+    assert v.unlocked
+    v.upsert_key(key_document("autre", {"A": "2"}), filename="autre.json")
+    v.lock()
+    with pytest.raises(VaultError):
+        SecureVault(path).unlock("motdepasseassezlong")
+    v2 = SecureVault(path)
+    v2.unlock("nouveau-mot-de-passe")
+    assert sorted(e["filename"] for e in v2.list_entries()) == ["autre.json", "demo.json"]
+
+
+def test_change_master_password_refuses_a_wrong_old_password_or_a_short_new_one(tmp_path: Path):
+    path = tmp_path / "t.localcrypt.vault"
+    v = _fast_vault(path)
+    before = path.read_bytes()
+    with pytest.raises(VaultError):
+        v.change_master_password("pas-le-bon-mot-de-passe", "nouveau-mot-de-passe")
+    with pytest.raises(VaultError):
+        v.change_master_password("motdepasseassezlong", "court")
+    assert v.unlocked and path.read_bytes() == before
+
+
+def test_change_master_password_that_cannot_write_keeps_the_old_vault(tmp_path: Path, monkeypatch):
+    path = tmp_path / "t.localcrypt.vault"
+    v = _fast_vault(path)
+    v.upsert_key(key_document("demo", {"A": "1"}), filename="demo.json")
+    before = path.read_bytes()
+
+    def refuse(self, target):
+        raise OSError("disque plein")
+
+    monkeypatch.setattr(Path, "replace", refuse)
+    with pytest.raises(OSError):
+        v.change_master_password("motdepasseassezlong", "nouveau-mot-de-passe")
+    monkeypatch.undo()
+    assert path.read_bytes() == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["t.localcrypt.vault"]
+    # still open with its old key, and the old password still works
+    assert v.unlocked and len(v.list_entries()) == 1
+    v.upsert_key(key_document("autre", {"A": "2"}), filename="autre.json")
+    v2 = SecureVault(path)
+    v2.unlock("motdepasseassezlong")
+    assert len(v2.list_entries()) == 2

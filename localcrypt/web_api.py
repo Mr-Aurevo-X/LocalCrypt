@@ -142,23 +142,61 @@ class WebviewDialogs:
         return Path(result if isinstance(result, str) else result[0])
 
 
+_MAP_ESCAPED = "\\;="
+
+
+def _escape_map_part(text: str) -> str:
+    """Escapes what the table text uses as separators, and the spaces that parsing would trim."""
+    out = []
+    for i, ch in enumerate(text):
+        edge = ch.isspace() and (i == 0 or i == len(text) - 1)
+        out.append("\\" + ch if ch in _MAP_ESCAPED or edge else ch)
+    return "".join(out)
+
+
 def _map_to_text(mapping: dict[str, str]) -> str:
-    return ";".join(f"{k}={v}" for k, v in mapping.items())
+    return ";".join(f"{_escape_map_part(k)}={_escape_map_part(v)}" for k, v in mapping.items())
+
+
+def _split_map_text(raw: str) -> list[list[tuple[str, bool]]]:
+    """The entries of a table text, each a list of (character, escaped) pairs."""
+    parts: list[list[tuple[str, bool]]] = [[]]
+    i = 0
+    while i < len(raw):
+        ch = raw[i]
+        if ch == "\\" and i + 1 < len(raw) and (raw[i + 1] in _MAP_ESCAPED or raw[i + 1].isspace()):
+            parts[-1].append((raw[i + 1], True))
+            i += 2
+            continue
+        if ch == ";":
+            parts.append([])
+        else:
+            parts[-1].append((ch, False))
+        i += 1
+    return parts
+
+
+def _trim_map_part(chars: list[tuple[str, bool]]) -> list[tuple[str, bool]]:
+    while chars and chars[0][0].isspace() and not chars[0][1]:
+        chars = chars[1:]
+    while chars and chars[-1][0].isspace() and not chars[-1][1]:
+        chars = chars[:-1]
+    return chars
 
 
 def _parse_map_text(raw: str) -> dict[str, str]:
-    raw = (raw or "").strip()
-    if not raw:
+    if not (raw or "").strip():
         raise SubstitutionError("Map vide.")
     mapping: dict[str, str] = {}
-    for part in raw.split(";"):
-        part = part.strip()
-        if not part:
+    for chars in _split_map_text(raw):
+        chars = _trim_map_part(chars)
+        if not chars:
             continue
-        if "=" not in part:
-            raise SubstitutionError(f"Entrée invalide : {part!r}")
-        k, v = part.split("=", 1)
-        mapping[k.strip()] = v
+        cut = next((n for n, (ch, escaped) in enumerate(chars) if ch == "=" and not escaped), None)
+        if cut is None:
+            raise SubstitutionError(f"Entrée invalide : {''.join(ch for ch, _ in chars)!r}")
+        key = "".join(ch for ch, _ in _trim_map_part(chars[:cut]))
+        mapping[key] = "".join(ch for ch, _ in chars[cut + 1 :])
     return mapping
 
 
@@ -289,7 +327,9 @@ class Api(WindowChromeMixin):
 
     def _apply_subst(self, map_text: str) -> None:
         mapping = _parse_map_text(map_text)
-        self._subst_doc = subst_key_document(self._subst_doc.get("name") or "cle", mapping)
+        self._subst_doc = subst_key_document(
+            self._subst_doc.get("name") or "cle", mapping, case_sensitive=bool(self._subst_doc.get("caseSensitive"))
+        )
 
     def _apply_poly(self, keyword: str) -> None:
         self._poly_doc = poly_key_document(
@@ -387,6 +427,16 @@ class Api(WindowChromeMixin):
             self._vault.unlock(password)
             self._reset_docs()
             return {"vaultFile": vault_path().name}
+
+        return self._call(run)
+
+    def vault_change_password(self, old_password: str, new_password: str, confirm: str) -> dict[str, Any]:
+        def run() -> dict[str, Any]:
+            self._require_unlocked()
+            if new_password != confirm:
+                raise VaultError("Les mots de passe ne correspondent pas.")
+            self._vault.change_master_password(old_password, new_password)
+            return {}
 
         return self._call(run)
 
@@ -725,9 +775,12 @@ class Api(WindowChromeMixin):
         def run() -> dict[str, Any]:
             self._require_unlocked()
             files = sorted(user_keys_dir().glob("*.json"))
-            count = self._vault.import_plaintext_files(files)
-            self._migrated = files
-            return {"count": count}
+            imported, skipped = self._vault.import_plaintext_files(files)
+            self._migrated = imported
+            return {
+                "count": len(imported),
+                "skipped": [{"name": path.name, "error": self._t(reason)} for path, reason in skipped],
+            }
 
         return self._call(run)
 

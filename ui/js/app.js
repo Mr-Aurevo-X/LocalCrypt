@@ -184,6 +184,36 @@
     });
   }
 
+  function clearPasswordFields() {
+    for (const id of ["pwOld", "pwNew", "pwConfirm"]) $(id).value = "";
+  }
+
+  function openPasswordDialog() {
+    clearPasswordFields();
+    $("pwError").textContent = "";
+    $("pwDialog").showModal();
+    $("pwOld").focus();
+  }
+
+  async function submitPasswordChange(ev) {
+    ev.preventDefault();
+    $("pwError").textContent = "";
+    const res = await busy($("pwSubmit"), async () => {
+      const api = await hostApi();
+      try {
+        return await api.vault_change_password($("pwOld").value, $("pwNew").value, $("pwConfirm").value);
+      } catch (_) {
+        return { ok: false, error: t("noResponse") };
+      }
+    });
+    if (!res || !res.ok) {
+      $("pwError").textContent = (res && res.error) || t("error");
+      return;
+    }
+    $("pwDialog").close();
+    setStatus(() => t("changePwDone"));
+  }
+
   function closeDialogs() {
     document.querySelectorAll("dialog[open]").forEach((d) => d.close());
     $("qrImage").removeAttribute("src");
@@ -547,6 +577,11 @@
       if (!res) return;
       refreshKeyList();
       setStatus(() => t("migrated", { n: res.count }));
+      if (res.skipped && res.skipped.length) {
+        const list = res.skipped.map((s) => `${s.name} : ${s.error}`).join("\n");
+        await confirmBox(t("vaultTitleShort"), t("migrateSkipped", { n: res.skipped.length, list }), t("close"));
+      }
+      if (!res.count) return;
       if (await confirmBox(t("vaultTitleShort"), t("migrateDeleteQ", { n: res.count }), t("deleteBtn"))) {
         const del = await call("vault_delete_migrated");
         if (del) setStatus(() => t("migratedDeleted", { n: res.count, d: del.count }));
@@ -693,6 +728,9 @@
       }
     });
     $("keysMigrate").addEventListener("click", (e) => migrate(e.currentTarget));
+    $("keysChangePw").addEventListener("click", openPasswordDialog);
+    $("pwForm").addEventListener("submit", submitPasswordChange);
+    $("pwDialog").addEventListener("close", clearPasswordFields);
     $("keysOpenFolder").addEventListener("click", async () => {
       const res = await call("open_keys_folder");
       if (res) setStatus(() => t("folderOpened", { path: res.path }));

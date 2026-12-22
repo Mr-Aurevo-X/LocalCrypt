@@ -35,7 +35,7 @@ def normalize_keyword(keyword: str) -> str:
 
 
 def normalize_plaintext(text: str, *, strip_non_letters: bool = True) -> str:
-    folded = _fold_letters(text)
+    folded = _fold_letters(text.replace("œ", "oe").replace("Œ", "OE").replace("æ", "ae").replace("Æ", "AE"))
     return "".join(c for c in folded if c in ALPHABET)
 
 
