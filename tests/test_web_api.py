@@ -422,9 +422,9 @@ def test_two_aes_keys_with_the_proposed_name_are_both_kept_and_both_decrypt(env)
     texts = []
     for word in ("first", "second"):
         assert api.aes_new_key("raw", "cle-raw")["ok"]
-        texts.append(api.aes_encrypt_text("", word)["output"])
         saved = api.key_save_vault("aes")
         assert saved["ok"]
+        texts.append(api.aes_encrypt_text("", word)["output"])
         assert saved["renamed"] is (word == "second")
         again = api.key_save_vault("aes")  # saving twice adds nothing
         assert (again["filename"], again["renamed"]) == (saved["filename"], False)

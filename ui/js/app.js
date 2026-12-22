@@ -522,6 +522,18 @@
     setStatus(() => t("newKeyCreated"));
   }
 
+  // The host saves a new key in the vault before it encrypts anything with it.
+  function keyKeptText(res) {
+    return res.keySaved ? t("keyKept", { file: res.keySaved }) : "";
+  }
+
+  function showKeptKey(res) {
+    if (!res.keySaved) return;
+    state.aes = res.state.aes; // only this: the fields of the fun page may hold unsaved text
+    aesLabel();
+    refreshKeyCount();
+  }
+
   async function aesText(encrypt, button) {
     await busy(button, async () => {
       setStatus(() => t(encrypt ? "encrypting" : "decrypting"));
@@ -531,7 +543,8 @@
         : await call("aes_decrypt_text", pass, $("aesCipher").value);
       if (!res) return;
       $(encrypt ? "aesCipher" : "aesPlain").value = res.output;
-      setStatus(() => t(encrypt ? "textEncrypted" : "textDecrypted"));
+      setStatus(() => t(encrypt ? "textEncrypted" : "textDecrypted") + keyKeptText(res));
+      showKeptKey(res);
     });
   }
 
@@ -539,7 +552,8 @@
     await busy(button, async () => {
       const res = await call(encrypt ? "aes_encrypt_file" : "aes_decrypt_file", $("aesPassphrase").value);
       if (!res || res.cancelled) return;
-      setStatus(() => encrypt ? t("fileEncrypted", { name: res.name }) : t("fileDecrypted", { original: res.original, name: res.name }));
+      setStatus(() => (encrypt ? t("fileEncrypted", { name: res.name }) : t("fileDecrypted", { original: res.original, name: res.name })) + keyKeptText(res));
+      showKeptKey(res);
     });
   }
 

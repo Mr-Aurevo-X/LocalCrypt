@@ -24,7 +24,8 @@ The interface is in French and English (FR / EN switch in the sidebar). Formerly
 
 - AES-256-GCM for text and files (pyca `cryptography`), a fresh random nonce for every message.
 - Keys from a passphrase with Argon2id (random salt), or a random 256-bit raw key.
-- Secure vault: one encrypted file for all your keys, locked after 5 minutes of inactivity.
+- Secure vault: one encrypted file for all your keys, locked after 5 minutes of inactivity. An AES key is saved there
+  before it encrypts anything.
 - Secrets copied to the clipboard are cleared after 30 seconds.
 - Sharing keys as JSON, QR code or ZIP kit (a deliberate export in clear, with a warning).
 

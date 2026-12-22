@@ -237,6 +237,19 @@ class SecureVault:
                 return deepcopy(e)
         return None
 
+    def has_key(self, doc: dict[str, Any]) -> bool:
+        """True when the vault holds this very key, under any name."""
+        self._require_unlocked()
+        return any(_same_key(e.get("doc") or {}, doc) for e in self._entries)
+
+    def _persist_or_undo(self, before: list[dict[str, Any]]) -> None:
+        """Writes the vault; when that fails, memory goes back to what the file still holds."""
+        try:
+            self._persist()
+        except BaseException:
+            self._entries = before
+            raise
+
     def upsert_key(
         self,
         doc: dict[str, Any],
@@ -252,6 +265,7 @@ class SecureVault:
         """
         self._require_unlocked()
         parse_key_dict(doc)  # validate
+        before = deepcopy(self._entries)
         name = str(doc.get("name") or "cle")
         fname = filename or f"{name}.json"
         if entry_id:
@@ -260,7 +274,7 @@ class SecureVault:
                     e["doc"] = deepcopy(doc)
                     e["filename"] = fname
                     e["updated"] = datetime.now(timezone.utc).isoformat()
-                    self._persist()
+                    self._persist_or_undo(before)
                     return entry_id
         # Update existing entry with same filename and type (avoid duplicates on Enregistrer)
         same_type = [e for e in self._entries if (e.get("doc") or {}).get("type") == doc.get("type")]
@@ -281,7 +295,7 @@ class SecureVault:
         if found:
             found["doc"] = stored
             found["updated"] = datetime.now(timezone.utc).isoformat()
-            self._persist()
+            self._persist_or_undo(before)
             return str(found["id"])
         new_id = str(uuid.uuid4())
         self._entries.append(
@@ -292,16 +306,16 @@ class SecureVault:
                 "updated": datetime.now(timezone.utc).isoformat(),
             }
         )
-        self._persist()
+        self._persist_or_undo(before)
         return new_id
 
     def remove_entry(self, entry_id: str) -> None:
         self._require_unlocked()
-        before = len(self._entries)
-        self._entries = [e for e in self._entries if e.get("id") != entry_id]
-        if len(self._entries) == before:
+        before = self._entries
+        self._entries = [e for e in before if e.get("id") != entry_id]
+        if len(self._entries) == len(before):
             raise VaultError("Entrée introuvable dans le coffre.")
-        self._persist()
+        self._persist_or_undo(before)
 
     def import_plaintext_files(self, paths: list[Path]) -> tuple[list[Path], list[tuple[Path, str]]]:
         """Importe des JSON en clair dans le coffre (migration). Retourne (importés, ignorés avec la raison)."""

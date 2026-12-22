@@ -523,11 +523,33 @@ class Api(WindowChromeMixin):
 
         return self._call(run)
 
+    def _keep_aes_key(self) -> str | None:
+        """Puts the key in use in the vault before it encrypts anything. Returns its file name if it was not there yet.
+
+        What it encrypts holds neither the key nor its salt: with the key only in memory, the idle lock, a new key
+        or closing the app would make the result unreadable for good, even with the right passphrase.
+        """
+        self._require_unlocked()
+        doc = self._doc("aes")
+        if self._vault.has_key(doc):
+            return None
+        return self._store("aes")["filename"]
+
+    def _store(self, kind: str) -> dict[str, Any]:
+        """Saves the key in use in the vault; its name may then end with a number."""
+        doc = self._doc(kind)
+        fname = safe_filename(str(doc.get("name") or "cle"), _VAULT_SUFFIX[kind])
+        entry = self._vault.get_entry(self._vault.upsert_key(doc, filename=fname)) or {}
+        self._set_doc(kind, entry["doc"])
+        return {"filename": entry["filename"], "renamed": entry["filename"] != fname}
+
     def aes_encrypt_text(self, passphrase: str, text: str) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             key = self._aes_key(passphrase)
+            saved = self._keep_aes_key()
             payload = aes_crypto.encrypt_text(text, key, key_ref=str(self._doc("aes").get("name", "")))
-            return {"output": json.dumps(payload, ensure_ascii=False, indent=2)}
+            output = json.dumps(payload, ensure_ascii=False, indent=2)
+            return {"output": output, "keySaved": saved, "state": self._state()}
 
         return self._call(run)
 
@@ -558,8 +580,9 @@ class Api(WindowChromeMixin):
             )
             if not dest:
                 return {"cancelled": True}
+            saved = self._keep_aes_key()
             aes_crypto.encrypt_file(src, dest, key, key_ref=str(self._doc("aes").get("name", "")))
-            return self._remember_export(dest)
+            return {**self._remember_export(dest), "keySaved": saved, "state": self._state()}
 
         return self._call(run)
 
@@ -622,11 +645,7 @@ class Api(WindowChromeMixin):
                 self._apply_subst(value)
             elif kind == "poly":
                 self._apply_poly(value)
-            doc = self._doc(kind)
-            fname = safe_filename(str(doc.get("name") or "cle"), _VAULT_SUFFIX[kind])
-            entry = self._vault.get_entry(self._vault.upsert_key(doc, filename=fname)) or {}
-            self._set_doc(kind, entry["doc"])  # its name may now end with a number
-            return {"filename": entry["filename"], "renamed": entry["filename"] != fname, "state": self._state()}
+            return {**self._store(kind), "state": self._state()}
 
         return self._call(run)
 
