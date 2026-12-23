@@ -3,7 +3,7 @@
 
 """LocalCrypt — codage et chiffrement 100 % locaux."""
 
-__version__ = "1.5.3"
+__version__ = "1.5.4"
 
 APP_NAME = "LocalCrypt"
 BUILD_ORIGIN = "mr-aurevo-x/localcrypt"

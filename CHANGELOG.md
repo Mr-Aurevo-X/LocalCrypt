@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.4
+
+- New app icon.
+- Close button translated.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 1.5.3
 
 - **An AES key is now saved in the vault before it encrypts anything.** Until now, a new key stayed in memory until
