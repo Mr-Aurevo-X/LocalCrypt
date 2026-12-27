@@ -1,10 +1,10 @@
 # Privacy Policy: LocalCrypt
 
-Publisher: Mr-Aurevo-X · Product: LocalCrypt · Copyright (C) 2026 Mr-Aurevo-X
+Publisher: Mr-Aurevo · Product: LocalCrypt · Copyright (C) 2026 Mr-Aurevo
 
 ## 1. What the publisher collects: nothing
 
-LocalCrypt has no account, no analytics, no telemetry, no crash reporting and no Mr-Aurevo-X server.
+LocalCrypt has no account, no analytics, no telemetry, no crash reporting and no Mr-Aurevo server.
 The publisher receives no data from the app.
 
 ## 2. Local processing

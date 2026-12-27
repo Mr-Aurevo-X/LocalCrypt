@@ -95,3 +95,11 @@ def test_safety_messages_are_visible():
 def test_fonts_ship_with_their_licence():
     assert (UI / "fonts" / "OFL-Outfit.txt").is_file()
     assert (UI / "fonts" / "OFL-JetBrainsMono.txt").is_file()
+
+
+def test_title_bar_is_name_and_version_only():
+    HTML = INDEX.read_text(encoding="utf-8")
+    bar = HTML.split('id="hubTitlebar"', 1)[1].split("</header>", 1)[0]
+    assert "Mr-Aurevo" not in bar and ">MX<" not in bar
+    assert 'class="hub-tool-version" id="hubVersion"></span>' in bar
+    assert '$("hubVersion").textContent' in (UI / "js" / "app.js").read_text(encoding="utf-8")

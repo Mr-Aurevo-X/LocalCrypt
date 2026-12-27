@@ -19,10 +19,9 @@
 </head>
 <body class="theme-void-glow">
   <header class="pcd-nav" id="hubTitlebar">
-    <div class="brand pywebview-drag-region" title="Mr-Aurevo-X">
-      <span class="mark" aria-hidden="true">MX</span>
-      <strong class="brand-title"><span class="brand-atelier">Mr-Aurevo-X</span></strong>
-      <span class="hub-tool-name">LocalCrypt</span>
+    <div class="brand pywebview-drag-region" id="hubBrand">
+      <strong class="hub-tool-name">LocalCrypt</strong>
+      <span class="hub-tool-version" id="hubVersion"></span>
     </div>
     <div class="nav-spacer pywebview-drag-region" aria-hidden="true"></div>
     <div class="nav-right">
@@ -49,7 +48,7 @@
         <img src="assets/app-icon.svg" width="48" height="48" alt="" />
         <div>
           <h1 data-i18n="legalTitle">LocalCrypt · conditions d'utilisation</h1>
-          <p class="muted">© 2026 Mr-Aurevo-X · GPL-3.0-or-later</p>
+          <p class="muted">© 2026 Mr-Aurevo · GPL-3.0-or-later</p>
         </div>
         <div class="hub-lang-switch gate-lang" role="group" data-i18n-aria="langSwitchAria" aria-label="Langue">
           <button type="button" class="hub-lang-seg is-active" data-lang="fr" aria-pressed="true">FR</button>
@@ -151,7 +150,7 @@
           </div>
         </div>
         <button type="button" class="btn small ghost" id="btnAbout" data-i18n="aboutBtn">À propos</button>
-        <p class="copyright">© 2026 Mr-Aurevo-X · GPL-3.0-or-later<br /><span id="sideVersion">v—</span></p>
+        <p class="copyright">© 2026 Mr-Aurevo · GPL-3.0-or-later<br /><span id="sideVersion">v—</span></p>
       </div>
     </aside>
 
@@ -402,7 +401,7 @@
           <img src="assets/brand-icon.png" width="48" height="48" alt="" class="editor-mark" />
           <div>
             <h3 data-i18n="aboutEditor">Éditeur</h3>
-            <p data-i18n="aboutLicense">© 2026 Mr-Aurevo-X · logiciel libre, GPL-3.0-or-later</p>
+            <p data-i18n="aboutLicense">© 2026 Mr-Aurevo · logiciel libre, GPL-3.0-or-later</p>
             <p class="muted small-text">
               <span data-i18n="aboutSource">Code source :</span> <span class="mono" id="aboutSourceUrl"></span>
               <button type="button" class="btn small ghost" id="aboutOpenSource" data-i18n="open">Ouvrir</button>

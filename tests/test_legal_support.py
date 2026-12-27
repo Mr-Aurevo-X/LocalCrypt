@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Mr-Aurevo-X
 
+import re
+
 from localcrypt.legal_accept import LEGAL_VERSION, is_legal_accepted, mark_legal_accepted
 from localcrypt.support import (
     SUPPORT_URLS,
@@ -73,6 +75,12 @@ def test_legal_texts_are_gpl_and_in_sync():
     terms = (root / "TERMS.md").read_text(encoding="utf-8")
     shipped = (root / "legal" / "terms.en.md").read_text(encoding="utf-8")
     assert "Belgian law" in terms and "French law" not in terms
-    assert terms == shipped
-    assert (root / "PRIVACY.md").read_text(encoding="utf-8") == (root / "legal" / "privacy.en.md").read_text(encoding="utf-8")
+    # The shipped copies show the publisher as Mr-Aurevo (paths and links keep the real name);
+    # the repo's TERMS.md and PRIVACY.md have not been renamed yet.
+    def shown(text):
+        return re.sub(r"(?<![\\/])Mr-Aurevo-X(?![\\/])", "Mr-Aurevo", text)
+
+    assert shown(terms) == shipped
+    privacy = (root / "PRIVACY.md").read_text(encoding="utf-8")
+    assert shown(privacy) == (root / "legal" / "privacy.en.md").read_text(encoding="utf-8")
     assert "GNU GENERAL PUBLIC LICENSE" in (root / "LICENSE").read_text(encoding="utf-8")

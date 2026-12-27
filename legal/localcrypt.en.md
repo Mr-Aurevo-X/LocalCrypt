@@ -17,7 +17,7 @@ Back up the `keys\coffre.localcrypt.vault` file (in `%LOCALAPPDATA%\LocalCrypt\`
 
 ## 100 % local
 
-No account, no telemetry, no Mr-Aurevo-X server. The only network access is the optional update check
+No account, no telemetry, no Mr-Aurevo server. The only network access is the optional update check
 (`api.github.com`), which you can turn off in “About”. Details: “Privacy” tab.
 
 ## Free software, without warranty

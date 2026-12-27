@@ -653,7 +653,7 @@
     state.aboutClicks += 1;
     if (state.aboutClicks === 5) {
       $("aboutTitle").textContent =
-        state.boot.appName + " " + state.boot.version + " · crafted by Mr-Aurevo-X (" + state.boot.buildOrigin + ")";
+        state.boot.appName + " " + state.boot.version + " · crafted by Mr-Aurevo (" + state.boot.buildOrigin + ")";
     }
   }
 
@@ -794,6 +794,7 @@
     }
     state.boot = boot;
     $("sideVersion").textContent = boot.version;
+    $("hubVersion").textContent = String(boot.version || "").replace(/^v/i, "");
     I18N.setLang(boot.language);
     refreshTexts();
     if (!boot.legalAccepted) await showLegalGate();

@@ -17,7 +17,7 @@ Sauvegardez le fichier `keys\coffre.localcrypt.vault` (dans `%LOCALAPPDATA%\Loca
 
 ## 100 % local
 
-Pas de compte, pas de télémétrie, pas de serveur Mr-Aurevo-X. Le seul accès réseau est la vérification
+Pas de compte, pas de télémétrie, pas de serveur Mr-Aurevo. Le seul accès réseau est la vérification
 facultative des mises à jour (`api.github.com`), désactivable dans « À propos ». Détails : onglet
 « Confidentialité ».
 

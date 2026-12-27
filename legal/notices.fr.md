@@ -1,6 +1,6 @@
 # Licences : LocalCrypt
 
-LocalCrypt : GNU General Public License v3.0 ou ultérieure (`LICENSE`). Copyright (C) 2026 Mr-Aurevo-X.
+LocalCrypt : GNU General Public License v3.0 ou ultérieure (`LICENSE`). Copyright (C) 2026 Mr-Aurevo.
 Code source : https://github.com/Mr-Aurevo-X/LocalCrypt
 
 Composants tiers utilisés par LocalCrypt (inclus dans l'exe Windows), chacun sous sa propre licence :

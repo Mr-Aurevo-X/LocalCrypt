@@ -1,10 +1,10 @@
 # Politique de confidentialité : LocalCrypt
 
-Éditeur : Mr-Aurevo-X · Produit : LocalCrypt · Copyright (C) 2026 Mr-Aurevo-X
+Éditeur : Mr-Aurevo · Produit : LocalCrypt · Copyright (C) 2026 Mr-Aurevo
 
 ## 1. Ce que l'éditeur collecte : rien
 
-LocalCrypt n'a ni compte, ni statistiques, ni télémétrie, ni rapport de plantage, ni serveur Mr-Aurevo-X.
+LocalCrypt n'a ni compte, ni statistiques, ni télémétrie, ni rapport de plantage, ni serveur Mr-Aurevo.
 L'éditeur ne reçoit aucune donnée de l'application.
 
 ## 2. Traitement local

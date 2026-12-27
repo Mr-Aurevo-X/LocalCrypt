@@ -1,8 +1,8 @@
 # Legal notice: LocalCrypt
 
 - Product: LocalCrypt
-- Publisher: Mr-Aurevo-X
-- Copyright (C) 2026 Mr-Aurevo-X
+- Publisher: Mr-Aurevo
+- Copyright (C) 2026 Mr-Aurevo
 - License: GNU General Public License v3.0 or later (GPL-3.0-or-later), file `LICENSE`
 - Source code: https://github.com/Mr-Aurevo-X/LocalCrypt
 - Code and release hosting: GitHub (Microsoft)
@@ -11,4 +11,4 @@
 Provided as is, without warranty. No update is guaranteed.
 A lost master password or passphrase means the encrypted data is lost.
 
-The LocalCrypt and Mr-Aurevo-X names and the logo are not covered by the GPL: see `TRADEMARK.md`.
+The LocalCrypt and Mr-Aurevo names and the logo are not covered by the GPL: see `TRADEMARK.md`.

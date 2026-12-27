@@ -137,7 +137,7 @@
       // about
       aboutTagline: "Chiffrement local : AES-256-GCM, coffre de clés, codages ludiques.",
       aboutEditor: "Éditeur",
-      aboutLicense: "© 2026 Mr-Aurevo-X · logiciel libre, GPL-3.0-or-later",
+      aboutLicense: "© 2026 Mr-Aurevo · logiciel libre, GPL-3.0-or-later",
       aboutSource: "Code source :",
       aboutAsIs: "Fourni « en l'état », sans garantie.",
       aboutNoTelemetry: "Aucune collecte de données, aucune télémétrie.",
@@ -337,7 +337,7 @@
       qrTitle: "QR code of the key “{name}”",
       aboutTagline: "Local encryption: AES-256-GCM, key vault, fun encodings.",
       aboutEditor: "Publisher",
-      aboutLicense: "© 2026 Mr-Aurevo-X · free software, GPL-3.0-or-later",
+      aboutLicense: "© 2026 Mr-Aurevo · free software, GPL-3.0-or-later",
       aboutSource: "Source code:",
       aboutAsIs: "Provided “as is”, without warranty.",
       aboutNoTelemetry: "No data collection, no telemetry.",

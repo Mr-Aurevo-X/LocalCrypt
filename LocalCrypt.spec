@@ -26,11 +26,11 @@ version_info = VSVersionInfo(
     kids=[
         StringFileInfo([
             StringTable('040904B0', [
-                StringStruct('CompanyName', 'Mr-Aurevo-X'),
+                StringStruct('CompanyName', 'Mr-Aurevo'),
                 StringStruct('FileDescription', 'LocalCrypt'),
                 StringStruct('FileVersion', _version),
                 StringStruct('InternalName', 'LocalCrypt'),
-                StringStruct('LegalCopyright', 'Copyright (C) 2026 Mr-Aurevo-X. GPL-3.0-or-later.'),
+                StringStruct('LegalCopyright', 'Copyright (C) 2026 Mr-Aurevo. GPL-3.0-or-later.'),
                 StringStruct('OriginalFilename', 'LocalCrypt.exe'),
                 StringStruct('ProductName', 'LocalCrypt'),
                 StringStruct('ProductVersion', _version),
