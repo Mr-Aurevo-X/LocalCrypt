@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.5
+
+- **Security: encrypting with an AES passphrase now requires at least 10 characters.** Anything already encrypted with a
+  shorter passphrase can still be decrypted.
+- Making a share kit no longer reuses or empties a folder that was already there.
+- The title bar shows the app name and version.
+- The author's name is now shown as Mr-Aurevo.
+- Updates: release pages are also accepted from the project's new GitHub home, MrAurevo. Install this version so that the
+  button of an update notice keeps opening the release page after the move; earlier versions refuse the new address.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 1.5.4
 
 - New app icon.
