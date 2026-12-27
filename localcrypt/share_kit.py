@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import tempfile
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -49,9 +50,9 @@ LocalCrypt runs 100 % locally, with no network.
 
 def export_share_kit(dest_zip: Path, key_doc: dict[str, Any], *, key_filename: str) -> None:
     dest_zip.parent.mkdir(parents=True, exist_ok=True)
-    tmp_dir = dest_zip.with_suffix(".kit_tmp")
-    tmp_dir.mkdir(exist_ok=True)
-    try:
+    # A new folder of its own: nothing that was already there is used or deleted.
+    with tempfile.TemporaryDirectory(prefix=dest_zip.stem + ".", dir=dest_zip.parent) as tmp:
+        tmp_dir = Path(tmp)
         json_path = tmp_dir / key_filename
         save_json(json_path, key_doc)
         png_path = tmp_dir / (Path(key_filename).stem + ".png")
@@ -76,10 +77,6 @@ def export_share_kit(dest_zip: Path, key_doc: dict[str, Any], *, key_filename: s
             zf.write(readme_path, arcname="LISEZMOI.txt")
             if qr_ok and png_path.exists():
                 zf.write(png_path, arcname=png_path.name)
-    finally:
-        for p in tmp_dir.glob("*"):
-            p.unlink(missing_ok=True)
-        tmp_dir.rmdir()
 
 
 def kit_has_expected_members(zip_path: Path) -> bool:

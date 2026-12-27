@@ -131,6 +131,7 @@ PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"^Caractère non mappé : (.*)$", re.S), "Character not in the table: {0}"),
     (re.compile(r"^Symbole inconnu à la position (.*)$", re.S), "Unknown symbol at position {0}"),
     (re.compile(r"^Mot de passe maître : minimum (.*) caractères\.$", re.S), "Master password: at least {0} characters."),
+    (re.compile(r"^Passphrase : minimum (.*) caractères pour chiffrer\.$", re.S), "Passphrase: at least {0} characters to encrypt."),
     (re.compile(r"^Nouveau mot de passe : minimum (.*) caractères\.$", re.S), "New password: at least {0} characters."),
     (re.compile(r"^(.*) \(coffre\)$", re.S), "{0} (vault)"),
     (re.compile(r"^Entrée invalide : (.*)$", re.S), "Invalid entry: {0}"),

@@ -523,6 +523,12 @@ class Api(WindowChromeMixin):
 
         return self._call(run)
 
+    def _aes_encrypt_key(self, passphrase: str) -> bytes:
+        """Encrypting needs a real passphrase; decrypting takes any, for what older versions encrypted."""
+        if self._doc("aes").get("kdf") != "raw" and len(passphrase or "") < MIN_MASTER_LEN:
+            raise AesError(f"Passphrase : minimum {MIN_MASTER_LEN} caractères pour chiffrer.")
+        return self._aes_key(passphrase)
+
     def _keep_aes_key(self) -> str | None:
         """Puts the key in use in the vault before it encrypts anything. Returns its file name if it was not there yet.
 
@@ -545,7 +551,7 @@ class Api(WindowChromeMixin):
 
     def aes_encrypt_text(self, passphrase: str, text: str) -> dict[str, Any]:
         def run() -> dict[str, Any]:
-            key = self._aes_key(passphrase)
+            key = self._aes_encrypt_key(passphrase)
             saved = self._keep_aes_key()
             payload = aes_crypto.encrypt_text(text, key, key_ref=str(self._doc("aes").get("name", "")))
             output = json.dumps(payload, ensure_ascii=False, indent=2)
@@ -568,7 +574,7 @@ class Api(WindowChromeMixin):
 
     def aes_encrypt_file(self, passphrase: str) -> dict[str, Any]:
         def run() -> dict[str, Any]:
-            key = self._aes_key(passphrase)
+            key = self._aes_encrypt_key(passphrase)
             src = self._dialog_open_file("Fichier à chiffrer", ("Tous les fichiers (*.*)",), None)
             if not src:
                 return {"cancelled": True}

@@ -192,14 +192,14 @@ def test_aes_file_roundtrip_through_the_dialogs(env):
     enc = tmp / "note.txt.localcrypt.enc"
     out = tmp / "note-out.txt"
     dialogs.open_queue, dialogs.save_queue = [src], [enc]
-    assert api.aes_encrypt_file("pp")["ok"]
+    assert api.aes_encrypt_file("bonne passphrase")["ok"]
     assert b"contenu du fichier" not in enc.read_bytes()
     dialogs.open_queue, dialogs.save_queue = [enc], [out]
-    result = api.aes_decrypt_file("pp")
+    result = api.aes_decrypt_file("bonne passphrase")
     assert result["ok"] and result["original"] == "note.txt"
     assert out.read_bytes() == b"contenu du fichier"
     dialogs.open_queue = [None]
-    assert api.aes_encrypt_file("pp") == {"ok": True, "cancelled": True}
+    assert api.aes_encrypt_file("bonne passphrase") == {"ok": True, "cancelled": True}
 
 
 @pytest.mark.parametrize(
@@ -491,3 +491,26 @@ def test_master_password_can_be_changed_from_the_interface(env):
     assert api.vault_change_password("x", new, "y")["error"] == "The passwords do not match."
     api.vault_lock()
     assert api.vault_change_password(new, new + "2", new + "2") == {"ok": False, "error": "Vault locked."}
+
+
+def test_a_short_passphrase_still_decrypts_but_no_longer_encrypts(env, monkeypatch):
+    api: Api = env["api"]
+    _fast_passphrase_key(api)
+    with monkeypatch.context() as before:
+        before.setattr("localcrypt.web_api.MIN_MASTER_LEN", 1)
+        old = api.aes_encrypt_text("pp", "ancien")
+    assert api.aes_decrypt_text("pp", old["output"])["output"] == "ancien"
+    for refused in (api.aes_encrypt_text("pp", "x"), api.aes_encrypt_file("123456789")):
+        assert refused["ok"] is False and "minimum 10" in refused["error"]
+
+
+def test_share_kit_leaves_an_existing_folder_alone(tmp_path):
+    from localcrypt.share_kit import export_share_kit, kit_has_expected_members
+
+    mine = tmp_path / "kit.kit_tmp"
+    mine.mkdir()
+    (mine / "note.txt").write_text("à moi", encoding="utf-8")
+    export_share_kit(tmp_path / "kit.zip", {"kdf": "raw", "name": "x"}, key_filename="x.localcrypt-aes.json")
+    assert kit_has_expected_members(tmp_path / "kit.zip")
+    assert [p.name for p in mine.iterdir()] == ["note.txt"]
+    assert {p.name for p in tmp_path.iterdir()} == {"kit.kit_tmp", "kit.zip"}
