@@ -36,11 +36,12 @@ def open_support(kind: str) -> bool:
 def open_source_url() -> bool:
     """Open the source code page (GPL: the source must stay one click away)."""
     from localcrypt import SOURCE_URL
+    from localcrypt.release_notice import _ALLOWED_RELEASE_ORGS
 
     parsed = urlparse(SOURCE_URL)
     if parsed.scheme != "https" or (parsed.hostname or "").lower() != "github.com":
         return False
-    if not parsed.path.lower().startswith("/mr-aurevo-x/"):
+    if parsed.path.strip("/").split("/")[0].lower() not in _ALLOWED_RELEASE_ORGS:
         return False
     webbrowser.open(SOURCE_URL)
     return True
