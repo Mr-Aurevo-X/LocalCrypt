@@ -4,9 +4,9 @@ Encrypt text and files with AES-256-GCM, keep your keys in an encrypted vault, a
 
 > **Beta.** LocalCrypt is beta software: it works, but it may still have bugs and change between versions.
 > Keep a backup of your vault and of anything you encrypt, and report problems in
-> [Issues](https://github.com/Mr-Aurevo-X/LocalCrypt/issues).
+> [Issues](https://github.com/MrAurevo/LocalCrypt/issues).
 
-[![Release](https://img.shields.io/github/v/release/Mr-Aurevo-X/LocalCrypt?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/LocalCrypt/releases/latest)
+[![Release](https://img.shields.io/github/v/release/MrAurevo/LocalCrypt?style=flat-square&label=&color=e53935)](https://github.com/MrAurevo/LocalCrypt/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 [![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-informational?style=flat-square)](#download)
 
@@ -45,7 +45,7 @@ a real secret.
 
 ## Download
 
-Get the installer from the [latest release](https://github.com/Mr-Aurevo-X/LocalCrypt/releases/latest):
+Get the installer from the [latest release](https://github.com/MrAurevo/LocalCrypt/releases/latest):
 `LocalCrypt-Setup-<version>.exe`, for Windows, per user, **no admin rights** needed. It installs into
 `%LOCALAPPDATA%\Programs\LocalCrypt\` and can be removed from Settings > Apps. On Linux, run LocalCrypt from
 the source (see [Build from source](#build-from-source)).
@@ -113,7 +113,7 @@ Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Support the project
 
-Donations are welcome: https://github.com/Mr-Aurevo-X#user-content-support (addresses can also be copied
+Donations are welcome: https://mraurevo.com/#support (addresses can also be copied
 from « À propos » in the app). A donation is voluntary, not a license fee: it buys no support, update or
 right.
 
@@ -134,4 +134,4 @@ Name and logo: [TRADEMARK.md](TRADEMARK.md). Third-party components: [THIRD_PART
 
 ---
 
-[mr-aurevo-x.github.io](https://mr-aurevo-x.github.io)
+[mraurevo.com](https://mraurevo.com)
