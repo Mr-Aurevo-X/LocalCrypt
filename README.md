@@ -50,11 +50,14 @@ Get the installer from the [latest release](https://github.com/MrAurevo/LocalCry
 `%LOCALAPPDATA%\Programs\LocalCrypt\` and can be removed from Settings > Apps. On Linux, run LocalCrypt from
 the source (see [Build from source](#build-from-source)).
 
-Check the download against the SHA-256 published in the release notes:
+Check the download against the SHA-256 published with the release (`SHA256SUMS.txt`):
 
 ```powershell
 Get-FileHash .\LocalCrypt-Setup-<version>.exe -Algorithm SHA256
 ```
+
+> [!NOTE]
+> **SmartScreen or antivirus warning?** The app is not code-signed, so Windows SmartScreen may warn about an unknown publisher, and an antivirus may flag it by mistake (false positive). Check that the file comes from the [releases](https://github.com/MrAurevo/LocalCrypt/releases) and that its SHA-256 matches the one published there, then choose "More info" › "Run anyway". If it does not match, do not run it. Never turn off your antivirus for it: when in doubt, build it from source.
 
 Your vault and exports are kept in `%LOCALAPPDATA%\LocalCrypt\` (`keys\`, `exports\`). They are never part
 of the installer, and uninstalling does not delete them. To update, run the new setup: data that an older
@@ -124,6 +127,13 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 ## Contributing
 
 Issues are welcome (bugs, ideas). Pull requests are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Disclaimer
+
+> [!IMPORTANT]
+> **Provided as is, without warranty of any kind.** You use it at your own risk. To the extent permitted by law, the author is not liable for any damage or loss of data.
+>
+> **The only official downloads are the [releases of this repository](https://github.com/MrAurevo/LocalCrypt/releases).** The author is not responsible for copies, modified versions or downloads offered anywhere else.
 
 ## License
 
