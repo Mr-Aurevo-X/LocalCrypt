@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.6
+
+- About shows the project's new address: github.com/MrAurevo/LocalCrypt.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 1.5.5
 
 - **Security: encrypting with an AES passphrase now requires at least 10 characters.** Anything already encrypted with a
