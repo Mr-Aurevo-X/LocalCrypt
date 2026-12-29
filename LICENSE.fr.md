@@ -4,7 +4,7 @@
 > Seul le texte anglais du fichier [`LICENSE`](LICENSE) (GNU General Public License v3.0) fait foi.
 > Traductions non officielles de la GPL : <https://www.gnu.org/licenses/translations.html>.
 
-Produit : **LocalCrypt** · Copyright (C) 2026 Mr-Aurevo-X · Code source : <https://github.com/Mr-Aurevo-X/LocalCrypt>
+Produit : **LocalCrypt** · Copyright (C) 2026 Mr-Aurevo-X · Code source : <https://github.com/MrAurevo/LocalCrypt>
 
 ## En résumé
 

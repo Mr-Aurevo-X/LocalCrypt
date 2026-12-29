@@ -20,7 +20,7 @@ from typing import Any
 from localcrypt import USER_AGENT
 from localcrypt.paths import app_root
 
-GITHUB_REPO = "Mr-Aurevo-X/LocalCrypt"
+GITHUB_REPO = "MrAurevo/LocalCrypt"
 _ALLOWED_API_HOSTS = frozenset({"api.github.com"})
 _ALLOWED_RELEASE_HOSTS = frozenset({"github.com", "www.github.com"})
 # The repositories are moving from Mr-Aurevo-X to MrAurevo. GitHub redirects the old address, and

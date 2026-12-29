@@ -23,4 +23,4 @@ No account, no telemetry, no Mr-Aurevo server. The only network access is the op
 ## Free software, without warranty
 
 LocalCrypt is licensed under GPL-3.0-or-later and provided “as is”, without any warranty.
-Source code: https://github.com/Mr-Aurevo-X/LocalCrypt
+Source code: https://github.com/MrAurevo/LocalCrypt

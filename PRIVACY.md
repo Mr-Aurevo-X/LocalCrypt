@@ -18,7 +18,7 @@ LocalCrypt makes **one** kind of network request, and only if the update check i
 
 | Domain | When | What is sent |
 |---|---|---|
-| `api.github.com` | at startup and when you open About | an HTTPS GET for the latest LocalCrypt release. GitHub (Microsoft) receives your IP address and the User-Agent `LocalCrypt/<version> (+https://github.com/Mr-Aurevo-X/LocalCrypt)`. Nothing else. |
+| `api.github.com` | at startup and when you open About | an HTTPS GET for the latest LocalCrypt release. GitHub (Microsoft) receives your IP address and the User-Agent `LocalCrypt/<version> (+https://github.com/MrAurevo/LocalCrypt)`. Nothing else. |
 
 Turn it off in **About → Updates** (untick the box). Nothing is ever downloaded or installed.
 
@@ -58,4 +58,4 @@ permanently.
 
 ## 6. Contact
 
-GitHub: https://github.com/Mr-Aurevo-X/LocalCrypt (issues; security reports: see `SECURITY.md`)
+GitHub: https://github.com/MrAurevo/LocalCrypt (issues; security reports: see `SECURITY.md`)

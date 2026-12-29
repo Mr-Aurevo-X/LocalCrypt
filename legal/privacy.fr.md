@@ -20,7 +20,7 @@ active (elle l'est par défaut) :
 - Domaine : `api.github.com`
 - Quand : au démarrage et à l'ouverture de « À propos »
 - Ce qui est envoyé : une requête HTTPS GET sur la dernière release de LocalCrypt. GitHub (Microsoft)
-  reçoit votre adresse IP et le User-Agent `LocalCrypt/<version> (+https://github.com/Mr-Aurevo-X/LocalCrypt)`.
+  reçoit votre adresse IP et le User-Agent `LocalCrypt/<version> (+https://github.com/MrAurevo/LocalCrypt)`.
   Rien d'autre.
 
 Pour la désactiver : **À propos → Mises à jour** (décocher la case). Rien n'est jamais téléchargé ni installé.
@@ -64,4 +64,4 @@ clés qu'il contient.
 
 ## 6. Contact
 
-GitHub : https://github.com/Mr-Aurevo-X/LocalCrypt (issues ; failles de sécurité : voir `SECURITY.md`)
+GitHub : https://github.com/MrAurevo/LocalCrypt (issues ; failles de sécurité : voir `SECURITY.md`)

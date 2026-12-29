@@ -4,7 +4,7 @@
 - Publisher: Mr-Aurevo
 - Copyright (C) 2026 Mr-Aurevo
 - License: GNU General Public License v3.0 or later (GPL-3.0-or-later), file `LICENSE`
-- Source code: https://github.com/Mr-Aurevo-X/LocalCrypt
+- Source code: https://github.com/MrAurevo/LocalCrypt
 - Code and release hosting: GitHub (Microsoft)
 - Contact: https://github.com/Mr-Aurevo-X (issues) · Discord (optional): https://discord.com/users/406891052516114442
 

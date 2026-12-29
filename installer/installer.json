@@ -7,7 +7,7 @@
   "source": "dist/LocalCrypt.exe",
   "icon": "localcrypt.ico",
   "privileges": "lowest",
-  "url": "https://github.com/Mr-Aurevo-X/LocalCrypt",
+  "url": "https://github.com/MrAurevo/LocalCrypt",
   "extraFiles": ["LICENSE", "NOTICE", "LICENSE.fr.md", "TRADEMARK.md", "SECURITY.md", "TERMS.md", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"],
   "licenseFile": "LICENSE",
   "desktopIconChecked": false,

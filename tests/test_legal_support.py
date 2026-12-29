@@ -60,7 +60,7 @@ def test_open_source_url_points_to_official_repo(monkeypatch):
     from localcrypt.support import open_source_url
 
     assert open_source_url() is True
-    assert opened == [SOURCE_URL] == ["https://github.com/Mr-Aurevo-X/LocalCrypt"]
+    assert opened == [SOURCE_URL] == ["https://github.com/MrAurevo/LocalCrypt"]
 
 
 def test_legal_texts_are_gpl_and_in_sync():

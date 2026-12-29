@@ -75,7 +75,7 @@ def test_open_release_url_rejects_evil(monkeypatch):
 def test_user_agent_names_app_version_and_source():
     from localcrypt import USER_AGENT, __version__
 
-    assert USER_AGENT == f"LocalCrypt/{__version__} (+https://github.com/Mr-Aurevo-X/LocalCrypt)"
+    assert USER_AGENT == f"LocalCrypt/{__version__} (+https://github.com/MrAurevo/LocalCrypt)"
 
 
 def test_version_json_matches_package_version():

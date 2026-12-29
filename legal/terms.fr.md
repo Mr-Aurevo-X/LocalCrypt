@@ -1,7 +1,7 @@
 # Conditions d'utilisation : LocalCrypt
 
 Éditeur : Mr-Aurevo · Produit : LocalCrypt · Copyright (C) 2026 Mr-Aurevo
-Code source : https://github.com/Mr-Aurevo-X/LocalCrypt
+Code source : https://github.com/MrAurevo/LocalCrypt
 
 Ces conditions expliquent comment LocalCrypt est fourni. Ce n'est **pas** une licence et elles ne
 limitent pas les droits que vous donne la licence publique générale GNU.

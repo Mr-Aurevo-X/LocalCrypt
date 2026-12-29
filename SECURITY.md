@@ -8,16 +8,16 @@ encodes, encrypts or stores stays on your machine.
 
 - **No telemetry**, no analytics, no account, no Mr-Aurevo-X server.
 - Outbound network happens only in these cases:
-  - an **optional**, read-only check of the latest GitHub release of `Mr-Aurevo-X/LocalCrypt`
+  - an **optional**, read-only check of the latest GitHub release of `MrAurevo/LocalCrypt`
     (host allowlisted, nothing is downloaded or installed; can be turned off in About);
   - **support links** (Discord, crypto tips), opened in your browser only when you click them.
-- Official builds are only the Releases of `Mr-Aurevo-X/LocalCrypt`. Forks and modified
+- Official builds are only the Releases of `MrAurevo/LocalCrypt`. Forks and modified
   copies are not covered by this policy.
 
 ## Reporting a vulnerability
 
 - Use **private vulnerability reporting** on GitHub:
-  https://github.com/Mr-Aurevo-X/LocalCrypt/security/advisories/new
+  https://github.com/MrAurevo/LocalCrypt/security/advisories/new
 - If that is not possible: a private message on Discord, https://discord.com/users/406891052516114442
 - Please do **not** open a public issue with exploit details or sample secrets.
 

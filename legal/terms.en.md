@@ -1,7 +1,7 @@
 # Terms of Use: LocalCrypt
 
 Publisher: Mr-Aurevo · Product: LocalCrypt · Copyright (C) 2026 Mr-Aurevo
-Source code: https://github.com/Mr-Aurevo-X/LocalCrypt
+Source code: https://github.com/MrAurevo/LocalCrypt
 
 These terms explain how LocalCrypt is provided. They are **not** a license and do not limit the rights
 that the GNU General Public License gives you.

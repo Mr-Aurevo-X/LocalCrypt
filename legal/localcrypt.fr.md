@@ -24,4 +24,4 @@ facultative des mises à jour (`api.github.com`), désactivable dans « À propo
 ## Logiciel libre, sans garantie
 
 LocalCrypt est sous licence GPL-3.0-or-later et fourni « en l'état », sans aucune garantie.
-Code source : https://github.com/Mr-Aurevo-X/LocalCrypt
+Code source : https://github.com/MrAurevo/LocalCrypt
